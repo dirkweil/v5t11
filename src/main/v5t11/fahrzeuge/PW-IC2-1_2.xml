@@ -66,5 +66,5 @@
             <beschreibung>A2 Zeitwert für Sonderfunktion</beschreibung>
         </konfiguration>
     </fahrzeugdecoder>
-    <geschwindigkeit/>
+    <v-profil/>
 </fahrzeug>

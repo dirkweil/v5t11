@@ -130,1018 +130,259 @@
     </beschreibung>
         </konfiguration>
     </fahrzeugdecoder>
-    <geschwindigkeit>
-        <entry>
-            <key>-1</key>
-            <value>5059</value>
-        </entry>
-        <entry>
-            <key>0</key>
-            <value>0</value>
-        </entry>
-        <entry>
-            <key>1</key>
-            <value>5100</value>
-        </entry>
-        <entry>
-            <key>-2</key>
-            <value>5909</value>
-        </entry>
-        <entry>
-            <key>-3</key>
-            <value>6757</value>
-        </entry>
-        <entry>
-            <key>2</key>
-            <value>5883</value>
-        </entry>
-        <entry>
-            <key>-4</key>
-            <value>7605</value>
-        </entry>
-        <entry>
-            <key>3</key>
-            <value>6666</value>
-        </entry>
-        <entry>
-            <key>-5</key>
-            <value>8453</value>
-        </entry>
-        <entry>
-            <key>4</key>
-            <value>7449</value>
-        </entry>
-        <entry>
-            <key>-6</key>
-            <value>9301</value>
-        </entry>
-        <entry>
-            <key>5</key>
-            <value>8232</value>
-        </entry>
-        <entry>
-            <key>-7</key>
-            <value>10149</value>
-        </entry>
-        <entry>
-            <key>6</key>
-            <value>9015</value>
-        </entry>
-        <entry>
-            <key>-8</key>
-            <value>10997</value>
-        </entry>
-        <entry>
-            <key>7</key>
-            <value>9798</value>
-        </entry>
-        <entry>
-            <key>-9</key>
-            <value>11845</value>
-        </entry>
-        <entry>
-            <key>8</key>
-            <value>10581</value>
-        </entry>
-        <entry>
-            <key>-10</key>
-            <value>12693</value>
-        </entry>
-        <entry>
-            <key>9</key>
-            <value>11364</value>
-        </entry>
-        <entry>
-            <key>10</key>
-            <value>12152</value>
-        </entry>
-        <entry>
-            <key>-11</key>
-            <value>13561</value>
-        </entry>
-        <entry>
-            <key>-12</key>
-            <value>14423</value>
-        </entry>
-        <entry>
-            <key>11</key>
-            <value>13036</value>
-        </entry>
-        <entry>
-            <key>-13</key>
-            <value>15285</value>
-        </entry>
-        <entry>
-            <key>12</key>
-            <value>13920</value>
-        </entry>
-        <entry>
-            <key>-14</key>
-            <value>16147</value>
-        </entry>
-        <entry>
-            <key>13</key>
-            <value>14804</value>
-        </entry>
-        <entry>
-            <key>-15</key>
-            <value>17009</value>
-        </entry>
-        <entry>
-            <key>14</key>
-            <value>15688</value>
-        </entry>
-        <entry>
-            <key>-16</key>
-            <value>17871</value>
-        </entry>
-        <entry>
-            <key>15</key>
-            <value>16572</value>
-        </entry>
-        <entry>
-            <key>-17</key>
-            <value>18733</value>
-        </entry>
-        <entry>
-            <key>16</key>
-            <value>17456</value>
-        </entry>
-        <entry>
-            <key>-18</key>
-            <value>19595</value>
-        </entry>
-        <entry>
-            <key>17</key>
-            <value>18340</value>
-        </entry>
-        <entry>
-            <key>-19</key>
-            <value>20457</value>
-        </entry>
-        <entry>
-            <key>18</key>
-            <value>19224</value>
-        </entry>
-        <entry>
-            <key>-20</key>
-            <value>21319</value>
-        </entry>
-        <entry>
-            <key>19</key>
-            <value>20108</value>
-        </entry>
-        <entry>
-            <key>20</key>
-            <value>20996</value>
-        </entry>
-        <entry>
-            <key>-21</key>
-            <value>22322</value>
-        </entry>
-        <entry>
-            <key>-22</key>
-            <value>23317</value>
-        </entry>
-        <entry>
-            <key>21</key>
-            <value>21977</value>
-        </entry>
-        <entry>
-            <key>-23</key>
-            <value>24312</value>
-        </entry>
-        <entry>
-            <key>22</key>
-            <value>22958</value>
-        </entry>
-        <entry>
-            <key>-24</key>
-            <value>25307</value>
-        </entry>
-        <entry>
-            <key>23</key>
-            <value>23939</value>
-        </entry>
-        <entry>
-            <key>-25</key>
-            <value>26302</value>
-        </entry>
-        <entry>
-            <key>24</key>
-            <value>24920</value>
-        </entry>
-        <entry>
-            <key>-26</key>
-            <value>27297</value>
-        </entry>
-        <entry>
-            <key>25</key>
-            <value>25901</value>
-        </entry>
-        <entry>
-            <key>-27</key>
-            <value>28292</value>
-        </entry>
-        <entry>
-            <key>26</key>
-            <value>26882</value>
-        </entry>
-        <entry>
-            <key>-28</key>
-            <value>29287</value>
-        </entry>
-        <entry>
-            <key>27</key>
-            <value>27863</value>
-        </entry>
-        <entry>
-            <key>-29</key>
-            <value>30282</value>
-        </entry>
-        <entry>
-            <key>28</key>
-            <value>28844</value>
-        </entry>
-        <entry>
-            <key>-30</key>
-            <value>31277</value>
-        </entry>
-        <entry>
-            <key>29</key>
-            <value>29825</value>
-        </entry>
-        <entry>
-            <key>30</key>
-            <value>30815</value>
-        </entry>
-        <entry>
-            <key>-31</key>
-            <value>32477</value>
-        </entry>
-        <entry>
-            <key>-32</key>
-            <value>33673</value>
-        </entry>
-        <entry>
-            <key>31</key>
-            <value>31901</value>
-        </entry>
-        <entry>
-            <key>-33</key>
-            <value>34869</value>
-        </entry>
-        <entry>
-            <key>32</key>
-            <value>32987</value>
-        </entry>
-        <entry>
-            <key>-34</key>
-            <value>36065</value>
-        </entry>
-        <entry>
-            <key>33</key>
-            <value>34073</value>
-        </entry>
-        <entry>
-            <key>-35</key>
-            <value>37261</value>
-        </entry>
-        <entry>
-            <key>34</key>
-            <value>35159</value>
-        </entry>
-        <entry>
-            <key>-36</key>
-            <value>38457</value>
-        </entry>
-        <entry>
-            <key>35</key>
-            <value>36245</value>
-        </entry>
-        <entry>
-            <key>-37</key>
-            <value>39653</value>
-        </entry>
-        <entry>
-            <key>36</key>
-            <value>37331</value>
-        </entry>
-        <entry>
-            <key>-38</key>
-            <value>40849</value>
-        </entry>
-        <entry>
-            <key>37</key>
-            <value>38417</value>
-        </entry>
-        <entry>
-            <key>-39</key>
-            <value>42045</value>
-        </entry>
-        <entry>
-            <key>38</key>
-            <value>39503</value>
-        </entry>
-        <entry>
-            <key>-40</key>
-            <value>43241</value>
-        </entry>
-        <entry>
-            <key>39</key>
-            <value>40589</value>
-        </entry>
-        <entry>
-            <key>40</key>
-            <value>41682</value>
-        </entry>
-        <entry>
-            <key>-41</key>
-            <value>44460</value>
-        </entry>
-        <entry>
-            <key>-42</key>
-            <value>45677</value>
-        </entry>
-        <entry>
-            <key>41</key>
-            <value>43019</value>
-        </entry>
-        <entry>
-            <key>-43</key>
-            <value>46894</value>
-        </entry>
-        <entry>
-            <key>42</key>
-            <value>44356</value>
-        </entry>
-        <entry>
-            <key>-44</key>
-            <value>48111</value>
-        </entry>
-        <entry>
-            <key>43</key>
-            <value>45693</value>
-        </entry>
-        <entry>
-            <key>-45</key>
-            <value>49328</value>
-        </entry>
-        <entry>
-            <key>44</key>
-            <value>47030</value>
-        </entry>
-        <entry>
-            <key>-46</key>
-            <value>50545</value>
-        </entry>
-        <entry>
-            <key>45</key>
-            <value>48367</value>
-        </entry>
-        <entry>
-            <key>-47</key>
-            <value>51762</value>
-        </entry>
-        <entry>
-            <key>46</key>
-            <value>49704</value>
-        </entry>
-        <entry>
-            <key>-48</key>
-            <value>52979</value>
-        </entry>
-        <entry>
-            <key>47</key>
-            <value>51041</value>
-        </entry>
-        <entry>
-            <key>-49</key>
-            <value>54196</value>
-        </entry>
-        <entry>
-            <key>48</key>
-            <value>52378</value>
-        </entry>
-        <entry>
-            <key>-50</key>
-            <value>55413</value>
-        </entry>
-        <entry>
-            <key>49</key>
-            <value>53715</value>
-        </entry>
-        <entry>
-            <key>50</key>
-            <value>55057</value>
-        </entry>
-        <entry>
-            <key>-51</key>
-            <value>56696</value>
-        </entry>
-        <entry>
-            <key>-52</key>
-            <value>57970</value>
-        </entry>
-        <entry>
-            <key>51</key>
-            <value>56366</value>
-        </entry>
-        <entry>
-            <key>-53</key>
-            <value>59244</value>
-        </entry>
-        <entry>
-            <key>52</key>
-            <value>57675</value>
-        </entry>
-        <entry>
-            <key>-54</key>
-            <value>60518</value>
-        </entry>
-        <entry>
-            <key>53</key>
-            <value>58984</value>
-        </entry>
-        <entry>
-            <key>-55</key>
-            <value>61792</value>
-        </entry>
-        <entry>
-            <key>54</key>
-            <value>60293</value>
-        </entry>
-        <entry>
-            <key>-56</key>
-            <value>63066</value>
-        </entry>
-        <entry>
-            <key>55</key>
-            <value>61602</value>
-        </entry>
-        <entry>
-            <key>-57</key>
-            <value>64340</value>
-        </entry>
-        <entry>
-            <key>56</key>
-            <value>62911</value>
-        </entry>
-        <entry>
-            <key>-58</key>
-            <value>65614</value>
-        </entry>
-        <entry>
-            <key>57</key>
-            <value>64220</value>
-        </entry>
-        <entry>
-            <key>-59</key>
-            <value>66888</value>
-        </entry>
-        <entry>
-            <key>58</key>
-            <value>65529</value>
-        </entry>
-        <entry>
-            <key>-60</key>
-            <value>68162</value>
-        </entry>
-        <entry>
-            <key>59</key>
-            <value>66838</value>
-        </entry>
-        <entry>
-            <key>60</key>
-            <value>68148</value>
-        </entry>
-        <entry>
-            <key>-61</key>
-            <value>69883</value>
-        </entry>
-        <entry>
-            <key>-62</key>
-            <value>71595</value>
-        </entry>
-        <entry>
-            <key>61</key>
-            <value>69699</value>
-        </entry>
-        <entry>
-            <key>-63</key>
-            <value>73307</value>
-        </entry>
-        <entry>
-            <key>62</key>
-            <value>71250</value>
-        </entry>
-        <entry>
-            <key>-64</key>
-            <value>75019</value>
-        </entry>
-        <entry>
-            <key>63</key>
-            <value>72801</value>
-        </entry>
-        <entry>
-            <key>-65</key>
-            <value>76731</value>
-        </entry>
-        <entry>
-            <key>64</key>
-            <value>74352</value>
-        </entry>
-        <entry>
-            <key>-66</key>
-            <value>78443</value>
-        </entry>
-        <entry>
-            <key>65</key>
-            <value>75903</value>
-        </entry>
-        <entry>
-            <key>-67</key>
-            <value>80155</value>
-        </entry>
-        <entry>
-            <key>66</key>
-            <value>77454</value>
-        </entry>
-        <entry>
-            <key>-68</key>
-            <value>81867</value>
-        </entry>
-        <entry>
-            <key>67</key>
-            <value>79005</value>
-        </entry>
-        <entry>
-            <key>-69</key>
-            <value>83579</value>
-        </entry>
-        <entry>
-            <key>68</key>
-            <value>80556</value>
-        </entry>
-        <entry>
-            <key>-70</key>
-            <value>85291</value>
-        </entry>
-        <entry>
-            <key>69</key>
-            <value>82107</value>
-        </entry>
-        <entry>
-            <key>70</key>
-            <value>83667</value>
-        </entry>
-        <entry>
-            <key>-71</key>
-            <value>87577</value>
-        </entry>
-        <entry>
-            <key>-72</key>
-            <value>89856</value>
-        </entry>
-        <entry>
-            <key>71</key>
-            <value>86229</value>
-        </entry>
-        <entry>
-            <key>-73</key>
-            <value>92135</value>
-        </entry>
-        <entry>
-            <key>72</key>
-            <value>88791</value>
-        </entry>
-        <entry>
-            <key>-74</key>
-            <value>94414</value>
-        </entry>
-        <entry>
-            <key>73</key>
-            <value>91353</value>
-        </entry>
-        <entry>
-            <key>-75</key>
-            <value>96693</value>
-        </entry>
-        <entry>
-            <key>74</key>
-            <value>93915</value>
-        </entry>
-        <entry>
-            <key>-76</key>
-            <value>98972</value>
-        </entry>
-        <entry>
-            <key>75</key>
-            <value>96477</value>
-        </entry>
-        <entry>
-            <key>-77</key>
-            <value>101251</value>
-        </entry>
-        <entry>
-            <key>76</key>
-            <value>99039</value>
-        </entry>
-        <entry>
-            <key>-78</key>
-            <value>103530</value>
-        </entry>
-        <entry>
-            <key>77</key>
-            <value>101601</value>
-        </entry>
-        <entry>
-            <key>-79</key>
-            <value>105809</value>
-        </entry>
-        <entry>
-            <key>78</key>
-            <value>104163</value>
-        </entry>
-        <entry>
-            <key>-80</key>
-            <value>108088</value>
-        </entry>
-        <entry>
-            <key>79</key>
-            <value>106725</value>
-        </entry>
-        <entry>
-            <key>80</key>
-            <value>109287</value>
-        </entry>
-        <entry>
-            <key>-81</key>
-            <value>110390</value>
-        </entry>
-        <entry>
-            <key>-82</key>
-            <value>112683</value>
-        </entry>
-        <entry>
-            <key>81</key>
-            <value>111490</value>
-        </entry>
-        <entry>
-            <key>-83</key>
-            <value>114976</value>
-        </entry>
-        <entry>
-            <key>82</key>
-            <value>113693</value>
-        </entry>
-        <entry>
-            <key>-84</key>
-            <value>117269</value>
-        </entry>
-        <entry>
-            <key>83</key>
-            <value>115896</value>
-        </entry>
-        <entry>
-            <key>-85</key>
-            <value>119562</value>
-        </entry>
-        <entry>
-            <key>84</key>
-            <value>118099</value>
-        </entry>
-        <entry>
-            <key>-86</key>
-            <value>121855</value>
-        </entry>
-        <entry>
-            <key>85</key>
-            <value>120302</value>
-        </entry>
-        <entry>
-            <key>-87</key>
-            <value>124148</value>
-        </entry>
-        <entry>
-            <key>86</key>
-            <value>122505</value>
-        </entry>
-        <entry>
-            <key>-88</key>
-            <value>126441</value>
-        </entry>
-        <entry>
-            <key>87</key>
-            <value>124708</value>
-        </entry>
-        <entry>
-            <key>-89</key>
-            <value>128734</value>
-        </entry>
-        <entry>
-            <key>88</key>
-            <value>126911</value>
-        </entry>
-        <entry>
-            <key>-90</key>
-            <value>131027</value>
-        </entry>
-        <entry>
-            <key>89</key>
-            <value>129114</value>
-        </entry>
-        <entry>
-            <key>90</key>
-            <value>131325</value>
-        </entry>
-        <entry>
-            <key>-91</key>
-            <value>134033</value>
-        </entry>
-        <entry>
-            <key>-92</key>
-            <value>137038</value>
-        </entry>
-        <entry>
-            <key>91</key>
-            <value>134374</value>
-        </entry>
-        <entry>
-            <key>-93</key>
-            <value>140043</value>
-        </entry>
-        <entry>
-            <key>92</key>
-            <value>137423</value>
-        </entry>
-        <entry>
-            <key>-94</key>
-            <value>143048</value>
-        </entry>
-        <entry>
-            <key>93</key>
-            <value>140472</value>
-        </entry>
-        <entry>
-            <key>-95</key>
-            <value>146053</value>
-        </entry>
-        <entry>
-            <key>94</key>
-            <value>143521</value>
-        </entry>
-        <entry>
-            <key>-96</key>
-            <value>149058</value>
-        </entry>
-        <entry>
-            <key>95</key>
-            <value>146570</value>
-        </entry>
-        <entry>
-            <key>-97</key>
-            <value>152063</value>
-        </entry>
-        <entry>
-            <key>96</key>
-            <value>149619</value>
-        </entry>
-        <entry>
-            <key>-98</key>
-            <value>155068</value>
-        </entry>
-        <entry>
-            <key>97</key>
-            <value>152668</value>
-        </entry>
-        <entry>
-            <key>-99</key>
-            <value>158073</value>
-        </entry>
-        <entry>
-            <key>98</key>
-            <value>155717</value>
-        </entry>
-        <entry>
-            <key>-100</key>
-            <value>161078</value>
-        </entry>
-        <entry>
-            <key>99</key>
-            <value>158766</value>
-        </entry>
-        <entry>
-            <key>100</key>
-            <value>161820</value>
-        </entry>
-        <entry>
-            <key>-101</key>
-            <value>164332</value>
-        </entry>
-        <entry>
-            <key>-102</key>
-            <value>167578</value>
-        </entry>
-        <entry>
-            <key>101</key>
-            <value>164547</value>
-        </entry>
-        <entry>
-            <key>-103</key>
-            <value>170824</value>
-        </entry>
-        <entry>
-            <key>102</key>
-            <value>167274</value>
-        </entry>
-        <entry>
-            <key>-104</key>
-            <value>174070</value>
-        </entry>
-        <entry>
-            <key>103</key>
-            <value>170001</value>
-        </entry>
-        <entry>
-            <key>-105</key>
-            <value>177316</value>
-        </entry>
-        <entry>
-            <key>104</key>
-            <value>172728</value>
-        </entry>
-        <entry>
-            <key>-106</key>
-            <value>180562</value>
-        </entry>
-        <entry>
-            <key>105</key>
-            <value>175455</value>
-        </entry>
-        <entry>
-            <key>-107</key>
-            <value>183808</value>
-        </entry>
-        <entry>
-            <key>106</key>
-            <value>178182</value>
-        </entry>
-        <entry>
-            <key>-108</key>
-            <value>187054</value>
-        </entry>
-        <entry>
-            <key>107</key>
-            <value>180909</value>
-        </entry>
-        <entry>
-            <key>-109</key>
-            <value>190300</value>
-        </entry>
-        <entry>
-            <key>108</key>
-            <value>183636</value>
-        </entry>
-        <entry>
-            <key>-110</key>
-            <value>193546</value>
-        </entry>
-        <entry>
-            <key>109</key>
-            <value>186363</value>
-        </entry>
-        <entry>
-            <key>110</key>
-            <value>189091</value>
-        </entry>
-        <entry>
-            <key>-111</key>
-            <value>198616</value>
-        </entry>
-        <entry>
-            <key>-112</key>
-            <value>203678</value>
-        </entry>
-        <entry>
-            <key>111</key>
-            <value>194503</value>
-        </entry>
-        <entry>
-            <key>-113</key>
-            <value>208740</value>
-        </entry>
-        <entry>
-            <key>112</key>
-            <value>199915</value>
-        </entry>
-        <entry>
-            <key>-114</key>
-            <value>213802</value>
-        </entry>
-        <entry>
-            <key>113</key>
-            <value>205327</value>
-        </entry>
-        <entry>
-            <key>-115</key>
-            <value>218864</value>
-        </entry>
-        <entry>
-            <key>114</key>
-            <value>210739</value>
-        </entry>
-        <entry>
-            <key>-116</key>
-            <value>223926</value>
-        </entry>
-        <entry>
-            <key>115</key>
-            <value>216151</value>
-        </entry>
-        <entry>
-            <key>-117</key>
-            <value>228988</value>
-        </entry>
-        <entry>
-            <key>116</key>
-            <value>221563</value>
-        </entry>
-        <entry>
-            <key>-118</key>
-            <value>234050</value>
-        </entry>
-        <entry>
-            <key>117</key>
-            <value>226975</value>
-        </entry>
-        <entry>
-            <key>-119</key>
-            <value>239112</value>
-        </entry>
-        <entry>
-            <key>118</key>
-            <value>232387</value>
-        </entry>
-        <entry>
-            <key>-120</key>
-            <value>244174</value>
-        </entry>
-        <entry>
-            <key>119</key>
-            <value>237799</value>
-        </entry>
-        <entry>
-            <key>120</key>
-            <value>243212</value>
-        </entry>
-        <entry>
-            <key>-121</key>
-            <value>250248</value>
-        </entry>
-        <entry>
-            <key>-122</key>
-            <value>256322</value>
-        </entry>
-        <entry>
-            <key>121</key>
-            <value>248738</value>
-        </entry>
-        <entry>
-            <key>-123</key>
-            <value>262396</value>
-        </entry>
-        <entry>
-            <key>122</key>
-            <value>254264</value>
-        </entry>
-        <entry>
-            <key>-124</key>
-            <value>268470</value>
-        </entry>
-        <entry>
-            <key>123</key>
-            <value>259790</value>
-        </entry>
-        <entry>
-            <key>-125</key>
-            <value>274544</value>
-        </entry>
-        <entry>
-            <key>124</key>
-            <value>265316</value>
-        </entry>
-        <entry>
-            <key>-126</key>
-            <value>280618</value>
-        </entry>
-        <entry>
-            <key>125</key>
-            <value>270842</value>
-        </entry>
-        <entry>
-            <key>126</key>
-            <value>276373</value>
-        </entry>
-    </geschwindigkeit>
+    <v-profil>
+        <v fahrstufe="-1">5059</v>
+        <v fahrstufe="0">0</v>
+        <v fahrstufe="1">5100</v>
+        <v fahrstufe="-2">5909</v>
+        <v fahrstufe="-3">6757</v>
+        <v fahrstufe="2">5883</v>
+        <v fahrstufe="-4">7605</v>
+        <v fahrstufe="3">6666</v>
+        <v fahrstufe="-5">8453</v>
+        <v fahrstufe="4">7449</v>
+        <v fahrstufe="-6">9301</v>
+        <v fahrstufe="5">8232</v>
+        <v fahrstufe="-7">10149</v>
+        <v fahrstufe="6">9015</v>
+        <v fahrstufe="-8">10997</v>
+        <v fahrstufe="7">9798</v>
+        <v fahrstufe="-9">11845</v>
+        <v fahrstufe="8">10581</v>
+        <v fahrstufe="-10">12693</v>
+        <v fahrstufe="9">11364</v>
+        <v fahrstufe="10">12152</v>
+        <v fahrstufe="-11">13561</v>
+        <v fahrstufe="-12">14423</v>
+        <v fahrstufe="11">13036</v>
+        <v fahrstufe="-13">15285</v>
+        <v fahrstufe="12">13920</v>
+        <v fahrstufe="-14">16147</v>
+        <v fahrstufe="13">14804</v>
+        <v fahrstufe="-15">17009</v>
+        <v fahrstufe="14">15688</v>
+        <v fahrstufe="-16">17871</v>
+        <v fahrstufe="15">16572</v>
+        <v fahrstufe="-17">18733</v>
+        <v fahrstufe="16">17456</v>
+        <v fahrstufe="-18">19595</v>
+        <v fahrstufe="17">18340</v>
+        <v fahrstufe="-19">20457</v>
+        <v fahrstufe="18">19224</v>
+        <v fahrstufe="-20">21319</v>
+        <v fahrstufe="19">20108</v>
+        <v fahrstufe="20">20996</v>
+        <v fahrstufe="-21">22322</v>
+        <v fahrstufe="-22">23317</v>
+        <v fahrstufe="21">21977</v>
+        <v fahrstufe="-23">24312</v>
+        <v fahrstufe="22">22958</v>
+        <v fahrstufe="-24">25307</v>
+        <v fahrstufe="23">23939</v>
+        <v fahrstufe="-25">26302</v>
+        <v fahrstufe="24">24920</v>
+        <v fahrstufe="-26">27297</v>
+        <v fahrstufe="25">25901</v>
+        <v fahrstufe="-27">28292</v>
+        <v fahrstufe="26">26882</v>
+        <v fahrstufe="-28">29287</v>
+        <v fahrstufe="27">27863</v>
+        <v fahrstufe="-29">30282</v>
+        <v fahrstufe="28">28844</v>
+        <v fahrstufe="-30">31277</v>
+        <v fahrstufe="29">29825</v>
+        <v fahrstufe="30">30815</v>
+        <v fahrstufe="-31">32477</v>
+        <v fahrstufe="-32">33673</v>
+        <v fahrstufe="31">31901</v>
+        <v fahrstufe="-33">34869</v>
+        <v fahrstufe="32">32987</v>
+        <v fahrstufe="-34">36065</v>
+        <v fahrstufe="33">34073</v>
+        <v fahrstufe="-35">37261</v>
+        <v fahrstufe="34">35159</v>
+        <v fahrstufe="-36">38457</v>
+        <v fahrstufe="35">36245</v>
+        <v fahrstufe="-37">39653</v>
+        <v fahrstufe="36">37331</v>
+        <v fahrstufe="-38">40849</v>
+        <v fahrstufe="37">38417</v>
+        <v fahrstufe="-39">42045</v>
+        <v fahrstufe="38">39503</v>
+        <v fahrstufe="-40">43241</v>
+        <v fahrstufe="39">40589</v>
+        <v fahrstufe="40">41682</v>
+        <v fahrstufe="-41">44460</v>
+        <v fahrstufe="-42">45677</v>
+        <v fahrstufe="41">43019</v>
+        <v fahrstufe="-43">46894</v>
+        <v fahrstufe="42">44356</v>
+        <v fahrstufe="-44">48111</v>
+        <v fahrstufe="43">45693</v>
+        <v fahrstufe="-45">49328</v>
+        <v fahrstufe="44">47030</v>
+        <v fahrstufe="-46">50545</v>
+        <v fahrstufe="45">48367</v>
+        <v fahrstufe="-47">51762</v>
+        <v fahrstufe="46">49704</v>
+        <v fahrstufe="-48">52979</v>
+        <v fahrstufe="47">51041</v>
+        <v fahrstufe="-49">54196</v>
+        <v fahrstufe="48">52378</v>
+        <v fahrstufe="-50">55413</v>
+        <v fahrstufe="49">53715</v>
+        <v fahrstufe="50">55057</v>
+        <v fahrstufe="-51">56696</v>
+        <v fahrstufe="-52">57970</v>
+        <v fahrstufe="51">56366</v>
+        <v fahrstufe="-53">59244</v>
+        <v fahrstufe="52">57675</v>
+        <v fahrstufe="-54">60518</v>
+        <v fahrstufe="53">58984</v>
+        <v fahrstufe="-55">61792</v>
+        <v fahrstufe="54">60293</v>
+        <v fahrstufe="-56">63066</v>
+        <v fahrstufe="55">61602</v>
+        <v fahrstufe="-57">64340</v>
+        <v fahrstufe="56">62911</v>
+        <v fahrstufe="-58">65614</v>
+        <v fahrstufe="57">64220</v>
+        <v fahrstufe="-59">66888</v>
+        <v fahrstufe="58">65529</v>
+        <v fahrstufe="-60">68162</v>
+        <v fahrstufe="59">66838</v>
+        <v fahrstufe="60">68148</v>
+        <v fahrstufe="-61">69883</v>
+        <v fahrstufe="-62">71595</v>
+        <v fahrstufe="61">69699</v>
+        <v fahrstufe="-63">73307</v>
+        <v fahrstufe="62">71250</v>
+        <v fahrstufe="-64">75019</v>
+        <v fahrstufe="63">72801</v>
+        <v fahrstufe="-65">76731</v>
+        <v fahrstufe="64">74352</v>
+        <v fahrstufe="-66">78443</v>
+        <v fahrstufe="65">75903</v>
+        <v fahrstufe="-67">80155</v>
+        <v fahrstufe="66">77454</v>
+        <v fahrstufe="-68">81867</v>
+        <v fahrstufe="67">79005</v>
+        <v fahrstufe="-69">83579</v>
+        <v fahrstufe="68">80556</v>
+        <v fahrstufe="-70">85291</v>
+        <v fahrstufe="69">82107</v>
+        <v fahrstufe="70">83667</v>
+        <v fahrstufe="-71">87577</v>
+        <v fahrstufe="-72">89856</v>
+        <v fahrstufe="71">86229</v>
+        <v fahrstufe="-73">92135</v>
+        <v fahrstufe="72">88791</v>
+        <v fahrstufe="-74">94414</v>
+        <v fahrstufe="73">91353</v>
+        <v fahrstufe="-75">96693</v>
+        <v fahrstufe="74">93915</v>
+        <v fahrstufe="-76">98972</v>
+        <v fahrstufe="75">96477</v>
+        <v fahrstufe="-77">101251</v>
+        <v fahrstufe="76">99039</v>
+        <v fahrstufe="-78">103530</v>
+        <v fahrstufe="77">101601</v>
+        <v fahrstufe="-79">105809</v>
+        <v fahrstufe="78">104163</v>
+        <v fahrstufe="-80">108088</v>
+        <v fahrstufe="79">106725</v>
+        <v fahrstufe="80">109287</v>
+        <v fahrstufe="-81">110390</v>
+        <v fahrstufe="-82">112683</v>
+        <v fahrstufe="81">111490</v>
+        <v fahrstufe="-83">114976</v>
+        <v fahrstufe="82">113693</v>
+        <v fahrstufe="-84">117269</v>
+        <v fahrstufe="83">115896</v>
+        <v fahrstufe="-85">119562</v>
+        <v fahrstufe="84">118099</v>
+        <v fahrstufe="-86">121855</v>
+        <v fahrstufe="85">120302</v>
+        <v fahrstufe="-87">124148</v>
+        <v fahrstufe="86">122505</v>
+        <v fahrstufe="-88">126441</v>
+        <v fahrstufe="87">124708</v>
+        <v fahrstufe="-89">128734</v>
+        <v fahrstufe="88">126911</v>
+        <v fahrstufe="-90">131027</v>
+        <v fahrstufe="89">129114</v>
+        <v fahrstufe="90">131325</v>
+        <v fahrstufe="-91">134033</v>
+        <v fahrstufe="-92">137038</v>
+        <v fahrstufe="91">134374</v>
+        <v fahrstufe="-93">140043</v>
+        <v fahrstufe="92">137423</v>
+        <v fahrstufe="-94">143048</v>
+        <v fahrstufe="93">140472</v>
+        <v fahrstufe="-95">146053</v>
+        <v fahrstufe="94">143521</v>
+        <v fahrstufe="-96">149058</v>
+        <v fahrstufe="95">146570</v>
+        <v fahrstufe="-97">152063</v>
+        <v fahrstufe="96">149619</v>
+        <v fahrstufe="-98">155068</v>
+        <v fahrstufe="97">152668</v>
+        <v fahrstufe="-99">158073</v>
+        <v fahrstufe="98">155717</v>
+        <v fahrstufe="-100">161078</v>
+        <v fahrstufe="99">158766</v>
+        <v fahrstufe="100">161820</v>
+        <v fahrstufe="-101">164332</v>
+        <v fahrstufe="-102">167578</v>
+        <v fahrstufe="101">164547</v>
+        <v fahrstufe="-103">170824</v>
+        <v fahrstufe="102">167274</v>
+        <v fahrstufe="-104">174070</v>
+        <v fahrstufe="103">170001</v>
+        <v fahrstufe="-105">177316</v>
+        <v fahrstufe="104">172728</v>
+        <v fahrstufe="-106">180562</v>
+        <v fahrstufe="105">175455</v>
+        <v fahrstufe="-107">183808</v>
+        <v fahrstufe="106">178182</v>
+        <v fahrstufe="-108">187054</v>
+        <v fahrstufe="107">180909</v>
+        <v fahrstufe="-109">190300</v>
+        <v fahrstufe="108">183636</v>
+        <v fahrstufe="-110">193546</v>
+        <v fahrstufe="109">186363</v>
+        <v fahrstufe="110">189091</v>
+        <v fahrstufe="-111">198616</v>
+        <v fahrstufe="-112">203678</v>
+        <v fahrstufe="111">194503</v>
+        <v fahrstufe="-113">208740</v>
+        <v fahrstufe="112">199915</v>
+        <v fahrstufe="-114">213802</v>
+        <v fahrstufe="113">205327</v>
+        <v fahrstufe="-115">218864</v>
+        <v fahrstufe="114">210739</v>
+        <v fahrstufe="-116">223926</v>
+        <v fahrstufe="115">216151</v>
+        <v fahrstufe="-117">228988</v>
+        <v fahrstufe="116">221563</v>
+        <v fahrstufe="-118">234050</v>
+        <v fahrstufe="117">226975</v>
+        <v fahrstufe="-119">239112</v>
+        <v fahrstufe="118">232387</v>
+        <v fahrstufe="-120">244174</v>
+        <v fahrstufe="119">237799</v>
+        <v fahrstufe="120">243212</v>
+        <v fahrstufe="-121">250248</v>
+        <v fahrstufe="-122">256322</v>
+        <v fahrstufe="121">248738</v>
+        <v fahrstufe="-123">262396</v>
+        <v fahrstufe="122">254264</v>
+        <v fahrstufe="-124">268470</v>
+        <v fahrstufe="123">259790</v>
+        <v fahrstufe="-125">274544</v>
+        <v fahrstufe="124">265316</v>
+        <v fahrstufe="-126">280618</v>
+        <v fahrstufe="125">270842</v>
+        <v fahrstufe="126">276373</v>
+    </v-profil>
 </fahrzeug>

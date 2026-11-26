@@ -22,258 +22,69 @@
     </beschreibung>
         </konfiguration>
     </fahrzeugdecoder>
-    <geschwindigkeit>
-        <entry>
-            <key>-1</key>
-            <value>4649</value>
-        </entry>
-        <entry>
-            <key>0</key>
-            <value>0</value>
-        </entry>
-        <entry>
-            <key>1</key>
-            <value>4986</value>
-        </entry>
-        <entry>
-            <key>-2</key>
-            <value>5999</value>
-        </entry>
-        <entry>
-            <key>-3</key>
-            <value>7346</value>
-        </entry>
-        <entry>
-            <key>2</key>
-            <value>6454</value>
-        </entry>
-        <entry>
-            <key>-4</key>
-            <value>8693</value>
-        </entry>
-        <entry>
-            <key>3</key>
-            <value>7922</value>
-        </entry>
-        <entry>
-            <key>-5</key>
-            <value>10040</value>
-        </entry>
-        <entry>
-            <key>4</key>
-            <value>9390</value>
-        </entry>
-        <entry>
-            <key>5</key>
-            <value>10858</value>
-        </entry>
-        <entry>
-            <key>-6</key>
-            <value>11950</value>
-        </entry>
-        <entry>
-            <key>-7</key>
-            <value>13859</value>
-        </entry>
-        <entry>
-            <key>6</key>
-            <value>12935</value>
-        </entry>
-        <entry>
-            <key>-8</key>
-            <value>15768</value>
-        </entry>
-        <entry>
-            <key>7</key>
-            <value>15012</value>
-        </entry>
-        <entry>
-            <key>-9</key>
-            <value>17677</value>
-        </entry>
-        <entry>
-            <key>8</key>
-            <value>17089</value>
-        </entry>
-        <entry>
-            <key>-10</key>
-            <value>19586</value>
-        </entry>
-        <entry>
-            <key>9</key>
-            <value>19166</value>
-        </entry>
-        <entry>
-            <key>10</key>
-            <value>21245</value>
-        </entry>
-        <entry>
-            <key>-11</key>
-            <value>22272</value>
-        </entry>
-        <entry>
-            <key>-12</key>
-            <value>24954</value>
-        </entry>
-        <entry>
-            <key>11</key>
-            <value>24195</value>
-        </entry>
-        <entry>
-            <key>-13</key>
-            <value>27636</value>
-        </entry>
-        <entry>
-            <key>12</key>
-            <value>27145</value>
-        </entry>
-        <entry>
-            <key>-14</key>
-            <value>30318</value>
-        </entry>
-        <entry>
-            <key>13</key>
-            <value>30095</value>
-        </entry>
-        <entry>
-            <key>-15</key>
-            <value>33000</value>
-        </entry>
-        <entry>
-            <key>14</key>
-            <value>33045</value>
-        </entry>
-        <entry>
-            <key>15</key>
-            <value>35999</value>
-        </entry>
-        <entry>
-            <key>-16</key>
-            <value>36427</value>
-        </entry>
-        <entry>
-            <key>-17</key>
-            <value>39852</value>
-        </entry>
-        <entry>
-            <key>16</key>
-            <value>39726</value>
-        </entry>
-        <entry>
-            <key>-18</key>
-            <value>43277</value>
-        </entry>
-        <entry>
-            <key>17</key>
-            <value>43453</value>
-        </entry>
-        <entry>
-            <key>-19</key>
-            <value>46702</value>
-        </entry>
-        <entry>
-            <key>18</key>
-            <value>47180</value>
-        </entry>
-        <entry>
-            <key>-20</key>
-            <value>50127</value>
-        </entry>
-        <entry>
-            <key>19</key>
-            <value>50907</value>
-        </entry>
-        <entry>
-            <key>20</key>
-            <value>54635</value>
-        </entry>
-        <entry>
-            <key>-21</key>
-            <value>55500</value>
-        </entry>
-        <entry>
-            <key>-22</key>
-            <value>60871</value>
-        </entry>
-        <entry>
-            <key>21</key>
-            <value>61377</value>
-        </entry>
-        <entry>
-            <key>-23</key>
-            <value>66242</value>
-        </entry>
-        <entry>
-            <key>22</key>
-            <value>68119</value>
-        </entry>
-        <entry>
-            <key>-24</key>
-            <value>71613</value>
-        </entry>
-        <entry>
-            <key>23</key>
-            <value>74861</value>
-        </entry>
-        <entry>
-            <key>-25</key>
-            <value>76984</value>
-        </entry>
-        <entry>
-            <key>24</key>
-            <value>81603</value>
-        </entry>
-        <entry>
-            <key>25</key>
-            <value>88346</value>
-        </entry>
-        <entry>
-            <key>-26</key>
-            <value>86450</value>
-        </entry>
-        <entry>
-            <key>-27</key>
-            <value>95914</value>
-        </entry>
-        <entry>
-            <key>26</key>
-            <value>96650</value>
-        </entry>
-        <entry>
-            <key>-28</key>
-            <value>105378</value>
-        </entry>
-        <entry>
-            <key>27</key>
-            <value>104954</value>
-        </entry>
-        <entry>
-            <key>-29</key>
-            <value>114842</value>
-        </entry>
-        <entry>
-            <key>28</key>
-            <value>113258</value>
-        </entry>
-        <entry>
-            <key>-30</key>
-            <value>124306</value>
-        </entry>
-        <entry>
-            <key>29</key>
-            <value>121562</value>
-        </entry>
-        <entry>
-            <key>-31</key>
-            <value>135239</value>
-        </entry>
-        <entry>
-            <key>30</key>
-            <value>129869</value>
-        </entry>
-        <entry>
-            <key>31</key>
-            <value>138331</value>
-        </entry>
-    </geschwindigkeit>
+    <v-profil>
+        <v fahrstufe="-1">4649</v>
+        <v fahrstufe="0">0</v>
+        <v fahrstufe="1">4986</v>
+        <v fahrstufe="-2">5999</v>
+        <v fahrstufe="-3">7346</v>
+        <v fahrstufe="2">6454</v>
+        <v fahrstufe="-4">8693</v>
+        <v fahrstufe="3">7922</v>
+        <v fahrstufe="-5">10040</v>
+        <v fahrstufe="4">9390</v>
+        <v fahrstufe="5">10858</v>
+        <v fahrstufe="-6">11950</v>
+        <v fahrstufe="-7">13859</v>
+        <v fahrstufe="6">12935</v>
+        <v fahrstufe="-8">15768</v>
+        <v fahrstufe="7">15012</v>
+        <v fahrstufe="-9">17677</v>
+        <v fahrstufe="8">17089</v>
+        <v fahrstufe="-10">19586</v>
+        <v fahrstufe="9">19166</v>
+        <v fahrstufe="10">21245</v>
+        <v fahrstufe="-11">22272</v>
+        <v fahrstufe="-12">24954</v>
+        <v fahrstufe="11">24195</v>
+        <v fahrstufe="-13">27636</v>
+        <v fahrstufe="12">27145</v>
+        <v fahrstufe="-14">30318</v>
+        <v fahrstufe="13">30095</v>
+        <v fahrstufe="-15">33000</v>
+        <v fahrstufe="14">33045</v>
+        <v fahrstufe="15">35999</v>
+        <v fahrstufe="-16">36427</v>
+        <v fahrstufe="-17">39852</v>
+        <v fahrstufe="16">39726</v>
+        <v fahrstufe="-18">43277</v>
+        <v fahrstufe="17">43453</v>
+        <v fahrstufe="-19">46702</v>
+        <v fahrstufe="18">47180</v>
+        <v fahrstufe="-20">50127</v>
+        <v fahrstufe="19">50907</v>
+        <v fahrstufe="20">54635</v>
+        <v fahrstufe="-21">55500</v>
+        <v fahrstufe="-22">60871</v>
+        <v fahrstufe="21">61377</v>
+        <v fahrstufe="-23">66242</v>
+        <v fahrstufe="22">68119</v>
+        <v fahrstufe="-24">71613</v>
+        <v fahrstufe="23">74861</v>
+        <v fahrstufe="-25">76984</v>
+        <v fahrstufe="24">81603</v>
+        <v fahrstufe="25">88346</v>
+        <v fahrstufe="-26">86450</v>
+        <v fahrstufe="-27">95914</v>
+        <v fahrstufe="26">96650</v>
+        <v fahrstufe="-28">105378</v>
+        <v fahrstufe="27">104954</v>
+        <v fahrstufe="-29">114842</v>
+        <v fahrstufe="28">113258</v>
+        <v fahrstufe="-30">124306</v>
+        <v fahrstufe="29">121562</v>
+        <v fahrstufe="-31">135239</v>
+        <v fahrstufe="30">129869</v>
+        <v fahrstufe="31">138331</v>
+    </v-profil>
 </fahrzeug>

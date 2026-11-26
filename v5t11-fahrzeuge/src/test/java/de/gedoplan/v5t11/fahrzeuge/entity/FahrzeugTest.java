@@ -26,6 +26,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import static de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion.FahrzeugFunktionsGruppe.BG;
 import static de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion.FahrzeugFunktionsGruppe.FG;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 @TestProfile(V5T11Test.class)
@@ -76,7 +77,7 @@ public class FahrzeugTest {
                 <beschreibung>Niederwertiger Teil der langen Adresse</beschreibung>
             </konfiguration>
         </fahrzeugdecoder>
-        <geschwindigkeit/>
+        <v-profil/>
     </fahrzeug>
     """;
 
@@ -159,6 +160,31 @@ public class FahrzeugTest {
     this.logger.debugf("XML string:\n%s", xmlString);
 
     assertEquals(lok112_491_6XmlString, xmlString);
+  }
+
+  @Test
+  public void testGeschwindigkeitsprofilXml() throws Exception {
+    Fahrzeug fahrzeug = Fahrzeug.builder()
+      .betriebsnummer("112 491-6")
+      .fahrzeugTyp(FahrzeugTyp.LOK)
+      .systemTyp(SystemTyp.DCC)
+      .adresse(1112)
+      .build();
+    fahrzeug.getGeschwindigkeit().put(1, 2655L);
+    fahrzeug.getGeschwindigkeit().put(-1, 3589L);
+    fahrzeug.getGeschwindigkeit().put(0, 0L);
+
+    String xmlString = XmlConverter.toXml(fahrzeug);
+    String expected = String.join("\n",
+      "    <v-profil>",
+      "        <v fahrstufe=\"-1\">3589</v>",
+      "        <v fahrstufe=\"0\">0</v>",
+      "        <v fahrstufe=\"1\">2655</v>",
+      "    </v-profil>");
+    assertTrue(xmlString.contains(expected), xmlString);
+
+    Fahrzeug gelesen = XmlConverter.fromXml(Fahrzeug.class, new StringReader(xmlString));
+    assertEquals(fahrzeug.getGeschwindigkeit(), gelesen.getGeschwindigkeit());
   }
 
   @ParameterizedTest

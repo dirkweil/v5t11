@@ -216,5 +216,5 @@
             <beschreibung>RGB5Zeitwert für Sonderfunktion</beschreibung>
         </konfiguration>
     </fahrzeugdecoder>
-    <geschwindigkeit/>
+    <v-profil/>
 </fahrzeug>

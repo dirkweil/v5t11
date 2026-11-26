@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import de.gedoplan.baselibs.persistence.entity.SingleIdEntity;
 import de.gedoplan.baselibs.utils.inject.InjectionUtil;
@@ -32,13 +33,18 @@ import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
+import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
+import jakarta.xml.bind.annotation.XmlValue;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -141,10 +147,22 @@ public class Fahrzeug extends SingleIdEntity<String> {
    * Positive Keys gelten für Vorwärtsfahrt, negative für Rückwärtsfahrt.
    */
   @Getter
+  @XmlTransient
   @JsonbTransient
   @ElementCollection(fetch = FetchType.EAGER)
   @CollectionTable(name = Fahrzeug.TABLE_NAME_GESCHWINDIGKEIT)
   private Map<Integer, Long> geschwindigkeit = new HashMap<>();
+
+  /**
+   * XML-Darstellung des Geschwindigkeitsprofils.
+   * Wird nur für (Un-)Marshalling genutzt: beforeMarshal füllt es aus {@link #geschwindigkeit},
+   * afterUnmarshal überträgt es dorthin.
+   */
+  @XmlElementWrapper(name = "v-profil")
+  @XmlElement(name = "v")
+  @Transient
+  @JsonbTransient
+  private List<VEintrag> vProfil;
 
   /**
    * Id des Gleises, auf dem sich das Fahrzeug befindet.
@@ -297,7 +315,25 @@ public class Fahrzeug extends SingleIdEntity<String> {
   private List<FahrzeugKonfiguration> oldKonfigurationen;
 
   @SuppressWarnings("unused")
+  private void beforeMarshal(Marshaller marshaller) {
+    this.vProfil = this.geschwindigkeit.entrySet().stream()
+      .sorted(Map.Entry.comparingByKey())
+      .map(e -> new VEintrag(e.getKey(), e.getValue()))
+      .collect(Collectors.toCollection(ArrayList::new));
+  }
+
+  @SuppressWarnings("unused")
+  private void afterMarshal(Marshaller marshaller) {
+    this.vProfil = null;
+  }
+
+  @SuppressWarnings("unused")
   private void afterUnmarshal(Unmarshaller unmarshaller, Object parent) {
+    if (this.vProfil != null) {
+      this.vProfil.forEach(e -> this.geschwindigkeit.put(e.fahrstufe, e.v));
+      this.vProfil = null;
+    }
+
     if (this.fahrzeugTyp == null) {
       this.fahrzeugTyp =
         this.betriebsnummer.startsWith("RW-")
@@ -330,6 +366,21 @@ public class Fahrzeug extends SingleIdEntity<String> {
 
   private Fahrzeugdecoder createFahrzeugdecoder() {
     return new Fahrzeugdecoder(null, null, new ArrayList<>(), new ArrayList<>());
+  }
+
+  /**
+   * Eintrag des Geschwindigkeitsprofils in der XML-Darstellung:
+   * <code>&lt;v fahrstufe="-1"&gt;3589&lt;/v&gt;</code>.
+   */
+  @NoArgsConstructor
+  @AllArgsConstructor
+  @XmlAccessorType(XmlAccessType.FIELD)
+  private static class VEintrag {
+    @XmlAttribute
+    int fahrstufe;
+
+    @XmlValue
+    long v;
   }
 
 }

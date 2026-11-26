@@ -150,5 +150,5 @@
             <beschreibung>Funktionsmapping F20</beschreibung>
         </konfiguration>
     </fahrzeugdecoder>
-    <geschwindigkeit/>
+    <v-profil/>
 </fahrzeug>

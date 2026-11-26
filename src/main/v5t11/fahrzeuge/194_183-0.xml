@@ -135,5 +135,5 @@
     </beschreibung>
         </konfiguration>
     </fahrzeugdecoder>
-    <geschwindigkeit/>
+    <v-profil/>
 </fahrzeug>
