@@ -2,8 +2,7 @@
 <fahrzeug>
     <betriebsnummer>217 001-7</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <beschreibung>Diesel-Lok für Personen- und Güterzüge, 1965-2011, 140 km/h</beschreibung>
-    <laenge>102</laenge>
+    <laenge>0</laenge>
     <fahrzeugdecoder>
         <decoderName>D&amp;H SDxxx</decoderName>
         <decoderAdr>1217@SX2</decoderAdr>

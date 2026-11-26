@@ -89,10 +89,10 @@
             <horn>false</horn>
             <fader>false</fader>
         </funktion>
-        <konfiguration nr="1" soll="17">
+        <konfiguration nr="1" soll="50">
             <beschreibung>Adresse Einer- u. Zehner-Stelle</beschreibung>
         </konfiguration>
-        <konfiguration nr="2" soll="12">
+        <konfiguration nr="2" soll="10">
             <beschreibung>Adresse Hunderter- u. Tausender-Stelle</beschreibung>
         </konfiguration>
         <konfiguration nr="11" soll="5">
