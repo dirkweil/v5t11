@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import de.gedoplan.baselibs.persistence.entity.SingleIdEntity;
@@ -202,8 +203,9 @@ public class Fahrzeug extends SingleIdEntity<String> {
     this.betriebsnummer = betriebsnummer;
   }
 
-  public Fahrzeug(String betriebsnummer, FahrzeugTyp fahrzeugTyp, String beschreibung, int laenge, String decoderName, DecoderAdr decoderAdr, List<FahrzeugFunktion> funktionen,
-    List<FahrzeugKonfiguration> konfigurationen) {
+  public Fahrzeug(String betriebsnummer, FahrzeugTyp fahrzeugTyp, String beschreibung, int laenge, String decoderName,
+      DecoderAdr decoderAdr, List<FahrzeugFunktion> funktionen,
+      List<FahrzeugKonfiguration> konfigurationen) {
     this.betriebsnummer = betriebsnummer;
     this.fahrzeugTyp = fahrzeugTyp;
     this.beschreibung = beschreibung;
@@ -212,10 +214,12 @@ public class Fahrzeug extends SingleIdEntity<String> {
   }
 
   @Builder
-  public Fahrzeug(String betriebsnummer, FahrzeugTyp fahrzeugTyp, String beschreibung, int laenge, String decoderName, @NotNull SystemTyp systemTyp, int adresse,
-    @Singular("funktion") List<FahrzeugFunktion> funktionen,
-    @Singular("konfiguration") List<FahrzeugKonfiguration> konfigurationen) {
-    this(betriebsnummer, fahrzeugTyp, beschreibung, laenge, decoderName, new DecoderAdr(systemTyp, adresse), funktionen, konfigurationen);
+  public Fahrzeug(String betriebsnummer, FahrzeugTyp fahrzeugTyp, String beschreibung, int laenge, String decoderName,
+      @NotNull SystemTyp systemTyp, int adresse,
+      @Singular("funktion") List<FahrzeugFunktion> funktionen,
+      @Singular("konfiguration") List<FahrzeugKonfiguration> konfigurationen) {
+    this(betriebsnummer, fahrzeugTyp, beschreibung, laenge, decoderName, new DecoderAdr(systemTyp, adresse), funktionen,
+        konfigurationen);
   }
 
   @Override
@@ -226,6 +230,45 @@ public class Fahrzeug extends SingleIdEntity<String> {
 
   public void injectFields() {
     InjectionUtil.injectFields(this);
+  }
+
+  /**
+   * Modellgeschwindigkeit für eine (vorzeichenlose) Fahrstufe in µm/s ermitteln.
+   * Fehlende Stützstellen werden linear interpoliert; oberhalb der größten Stützstelle gilt deren Wert.
+   *
+   * @param fahrstufe        Fahrstufe
+   * @param rueckwaerts      Gibt an, ob das Fahrzeug rückwärts fährt 
+   * @return Geschwindigkeit in µm/s; 0 bei Fahrstufe 0 oder fehlendem Profil
+   */
+  public long getGeschwindigkeit(int fahrstufe, boolean rueckwaerts) {
+    // Stillstand
+    if (fahrstufe == 0) {
+      return 0;
+    }
+
+    // fahrstufe/rueckwaerts in vorzeichenbehaftete Fahrstufe umrechnen
+    int fs = Math.abs(fahrstufe);
+    if (rueckwaerts) {
+      fs = -fs;
+    }
+
+    // zugehörige Geschwindigkeit aus dem Profil ermitteln
+    Long v = this.geschwindigkeit.get(fs);
+    if (v != null) {
+      return v;
+    }
+
+    // bei fehlendem Profileintrag Interpolation versuchen
+    TreeMap<Integer, Long> profil = new TreeMap<>(this.geschwindigkeit);
+    Map.Entry<Integer, Long> low = profil.floorEntry(fs);
+    Map.Entry<Integer, Long> high = profil.ceilingEntry(fs);
+    if (high == null) {
+      return low!=null ? low.getValue() : 0L;
+    }
+    if (low == null) {
+      return high.getValue();
+    }
+    return low.getValue() + (high.getValue() - low.getValue()) * (fs - low.getKey()) / (high.getKey() - low.getKey());
   }
 
   /*
@@ -317,9 +360,9 @@ public class Fahrzeug extends SingleIdEntity<String> {
   @SuppressWarnings("unused")
   private void beforeMarshal(Marshaller marshaller) {
     this.vProfil = this.geschwindigkeit.entrySet().stream()
-      .sorted(Map.Entry.comparingByKey())
-      .map(e -> new VEintrag(e.getKey(), e.getValue()))
-      .collect(Collectors.toCollection(ArrayList::new));
+        .sorted(Map.Entry.comparingByKey())
+        .map(e -> new VEintrag(e.getKey(), e.getValue()))
+        .collect(Collectors.toCollection(ArrayList::new));
   }
 
   @SuppressWarnings("unused")
@@ -335,12 +378,11 @@ public class Fahrzeug extends SingleIdEntity<String> {
     }
 
     if (this.fahrzeugTyp == null) {
-      this.fahrzeugTyp =
-        this.betriebsnummer.startsWith("RW-")
+      this.fahrzeugTyp = this.betriebsnummer.startsWith("RW-")
           ? FahrzeugTyp.WAGEN
           : this.betriebsnummer.endsWith("est")
-            ? FahrzeugTyp.SONSTIGES
-            : FahrzeugTyp.LOK;
+              ? FahrzeugTyp.SONSTIGES
+              : FahrzeugTyp.LOK;
     }
 
     if (this.oldFunktionen != null) {

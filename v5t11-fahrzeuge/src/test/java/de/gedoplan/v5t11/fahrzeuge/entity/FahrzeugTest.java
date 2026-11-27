@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import static de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion.FahrzeugFunktionsGruppe.BG;
@@ -185,6 +186,53 @@ public class FahrzeugTest {
 
     Fahrzeug gelesen = XmlConverter.fromXml(Fahrzeug.class, new StringReader(xmlString));
     assertEquals(fahrzeug.getGeschwindigkeit(), gelesen.getGeschwindigkeit());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    // Stillstand
+    "0,  false, 0",
+    "0,  true,  0",
+    // exakte Stützstellen
+    "1,  false, 1000",
+    "3,  true,  4500",
+    // Interpolation
+    "2,  false, 2000",
+    "4,  false, 4000",
+    "2,  true,  3000",
+    // oberhalb der größten Stützstelle
+    "10, false, 5000",
+    "10, true,  4500",
+    // Vorzeichen der Fahrstufe wird ignoriert
+    "-3, false, 3000"
+  })
+  public void testGetGeschwindigkeit(int fahrstufe, boolean rueckwaerts, long erwartet) {
+    Fahrzeug fahrzeug = Fahrzeug.builder()
+      .betriebsnummer("112 491-6")
+      .fahrzeugTyp(FahrzeugTyp.LOK)
+      .systemTyp(SystemTyp.DCC)
+      .adresse(1112)
+      .build();
+    fahrzeug.getGeschwindigkeit().put(1, 1000L);
+    fahrzeug.getGeschwindigkeit().put(3, 3000L);
+    fahrzeug.getGeschwindigkeit().put(5, 5000L);
+    fahrzeug.getGeschwindigkeit().put(-1, 1500L);
+    fahrzeug.getGeschwindigkeit().put(-3, 4500L);
+
+    assertEquals(erwartet, fahrzeug.getGeschwindigkeit(fahrstufe, rueckwaerts));
+  }
+
+  @Test
+  public void testGetGeschwindigkeitOhneProfil() {
+    Fahrzeug fahrzeug = Fahrzeug.builder()
+      .betriebsnummer("112 491-6")
+      .fahrzeugTyp(FahrzeugTyp.LOK)
+      .systemTyp(SystemTyp.DCC)
+      .adresse(1112)
+      .build();
+
+    assertEquals(0L, fahrzeug.getGeschwindigkeit(5, false));
+    assertEquals(0L, fahrzeug.getGeschwindigkeit(5, true));
   }
 
   @ParameterizedTest
