@@ -445,7 +445,7 @@ public class GeschwindigkeitsMessService {
         long vDiff = vHigh - vLow;
         this.logger.debugf("Interpolation: %d/%d -> %d,%d", fsLow, vLow, fsHigh, vHigh);
         for (int fs = fsLow + 1; fs < fsHigh; ++fs) {
-          long v = vLow + vDiff / fsDiff * (fs - fsLow);
+          long v = vLow + vDiff * (fs - fsLow) / fsDiff;
           this.logger.debugf("  %d/%d", fs, v);
           this.fahrzeug.getGeschwindigkeit().put(fs, v);
         }
