@@ -331,29 +331,29 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     gleisField.setItems(this.parcoursService.getGleise());
     gleisField.setItemLabelGenerator(gleis -> gleis.getId().toString());
     gleisField.setClearButtonVisible(true);
-    if (this.fahrzeug.getGleisId() != null) {
-      gleisField.setValue(this.parcoursService.findGleisById(this.fahrzeug.getGleisId()).orElse(null));
+    if (this.fahrzeug.getPosition().getGleisId() != null) {
+      gleisField.setValue(this.parcoursService.findGleisById(this.fahrzeug.getPosition().getGleisId()).orElse(null));
     }
 
-    IntegerField positionField = new IntegerField("Position [mm]");
-    positionField.setValue(this.fahrzeug.getGleisPosition());
+    IntegerField abstandField = new IntegerField("Abstand vom Gleisbeginn [mm]");
+    abstandField.setValue(this.fahrzeug.getPosition().getAbstand());
 
     Checkbox richtungField = new Checkbox();
     richtungField.addClassName("toggle-buttons");
-    richtungField.setValue(this.fahrzeug.isGleisZaehlrichtung());
+    richtungField.setValue(this.fahrzeug.getPosition().isZaehlrichtung());
     richtungField.setLabel(richtungField.getValue() ? "in Zählrichtung vorwärts" : "in Zählrichtung rückwärts");
     richtungField.addValueChangeListener(
       event -> richtungField.setLabel(event.getValue() ? "in Zählrichtung vorwärts" : "in Zählrichtung rückwärts"));
 
-    VerticalLayout formLayout = new VerticalLayout(gleisField, positionField, richtungField);
+    VerticalLayout formLayout = new VerticalLayout(gleisField, abstandField, richtungField);
     formLayout.setPadding(false);
     dialog.add(formLayout);
 
     Button saveButton = new Button("speichern", event -> {
       Gleis gleis = gleisField.getValue();
-      this.fahrzeug.setGleisId(gleis == null ? null : gleis.getId());
-      this.fahrzeug.setGleisPosition(positionField.getValue() == null ? 0 : positionField.getValue());
-      this.fahrzeug.setGleisZaehlrichtung(richtungField.getValue());
+      this.fahrzeug.getPosition().setGleisId(gleis == null ? null : gleis.getId());
+      this.fahrzeug.getPosition().setAbstand(abstandField.getValue() == null ? 0 : abstandField.getValue());
+      this.fahrzeug.getPosition().setZaehlrichtung(richtungField.getValue());
       if (saveFahrzeug()) {
         dialog.close();
       }
@@ -602,15 +602,15 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
   }
 
   private String getPositionsbeschreibung() {
-    BereichselementId gleisId = this.fahrzeug.getGleisId();
+    BereichselementId gleisId = this.fahrzeug.getPosition().getGleisId();
     if (gleisId == null) {
       return "unbekannt";
     }
 
     return String.format("%s, %d mm, in Zählrichtung %s",
       gleisId,
-      this.fahrzeug.getGleisPosition(),
-      this.fahrzeug.isGleisZaehlrichtung() ? "vorwärts" : "rückwärts");
+      this.fahrzeug.getPosition().getAbstand(),
+      this.fahrzeug.getPosition().isZaehlrichtung() ? "vorwärts" : "rückwärts");
   }
 
   private DecoderAdr decoderAdr() {

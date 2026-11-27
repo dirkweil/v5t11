@@ -8,16 +8,17 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+import com.vaadin.flow.component.dnd.EffectAllowed;
+
 import de.gedoplan.baselibs.persistence.entity.SingleIdEntity;
 import de.gedoplan.baselibs.utils.inject.InjectionUtil;
-import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.domain.attribute.DecoderAdr;
 import de.gedoplan.v5t11.util.domain.attribute.SystemTyp;
 import de.gedoplan.v5t11.util.jsonb.JsonbShort;
 import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
-import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -30,7 +31,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderColumn;
+import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
@@ -165,48 +168,22 @@ public class Fahrzeug extends SingleIdEntity<String> {
   @JsonbTransient
   private List<VEintrag> vProfil;
 
-  /**
-   * Id des Gleises, auf dem sich das Fahrzeug befindet.
-   * <code>null</code> bedeutet "unbekannt".
-   */
-  @Getter
-  @Setter
-  @XmlTransient
+  @Getter 
+  @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+  @PrimaryKeyJoinColumn 
+  @XmlTransient 
   @JsonbTransient
-  @AttributeOverride(name = "bereich", column = @Column(name = "GLEIS_BEREICH"))
-  @AttributeOverride(name = "name", column = @Column(name = "GLEIS_NAME"))
-  private BereichselementId gleisId;
-
-  /**
-   * Position auf dem Gleis.
-   * Gemessen in mm vom Beginn des Gleises (in Zählrichtung) zur Mitte des Fahrzeugs.
-   */
-  @Getter
-  @Setter
-  @XmlTransient
-  @JsonbTransient
-  @Column(name = "GLEIS_POSITION")
-  private int gleisPosition;
-
-  /**
-   * Ist das Fahrzeug in Zählrichtung auf dem Gleis?
-   * Ein Fahrzeug ist in Zählrichtung, wenn es bei Vorwärtsfahrt in Zählrichtung fährt.
-   */
-  @Getter
-  @Setter
-  @XmlTransient
-  @JsonbTransient
-  @Column(name = "GLEIS_ZAEHLRICHTUNG")
-  private boolean gleisZaehlrichtung;
+  private FahrzeugPosition position;
 
   public Fahrzeug(String betriebsnummer) {
     this.betriebsnummer = betriebsnummer;
+    this.position = new FahrzeugPosition(betriebsnummer);
   }
 
   public Fahrzeug(String betriebsnummer, FahrzeugTyp fahrzeugTyp, String beschreibung, int laenge, String decoderName,
       DecoderAdr decoderAdr, List<FahrzeugFunktion> funktionen,
       List<FahrzeugKonfiguration> konfigurationen) {
-    this.betriebsnummer = betriebsnummer;
+    this(betriebsnummer);
     this.fahrzeugTyp = fahrzeugTyp;
     this.beschreibung = beschreibung;
     this.laenge = laenge;
@@ -372,6 +349,10 @@ public class Fahrzeug extends SingleIdEntity<String> {
 
   @SuppressWarnings("unused")
   private void afterUnmarshal(Unmarshaller unmarshaller, Object parent) {
+    if (this.position == null) {
+      this.position = new FahrzeugPosition(this.betriebsnummer);
+    }
+
     if (this.vProfil != null) {
       this.vProfil.forEach(e -> this.geschwindigkeit.put(e.fahrstufe, e.v));
       this.vProfil = null;
