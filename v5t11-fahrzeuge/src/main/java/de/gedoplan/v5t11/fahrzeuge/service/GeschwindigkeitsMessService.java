@@ -35,6 +35,9 @@ public class GeschwindigkeitsMessService {
   ParcoursService parcoursService;
 
   @Inject
+  ConfigService configService;
+
+  @Inject
   @RestClient
   StatusGateway statusGateway;
 
@@ -95,12 +98,27 @@ public class GeschwindigkeitsMessService {
 
   @PostConstruct
   void init() {
-    // TODO Messstrecke konfigurierbar?
-    this.messGleis = this.parcoursService.findGleisById(new BereichselementId("HBf", "506")).get();
-    this.linkesUmkehrGleis = this.parcoursService.findGleisById(new BereichselementId("HBf", "6")).get();
-    this.linkesAnschlussGleis = this.parcoursService.findGleisVor(messGleis);
-    this.rechtesAnschlussGleis = this.parcoursService.findGleisNach(messGleis);
-    this.rechtesUmkehrGleis = this.parcoursService.findGleisById(new BereichselementId("SBf", "1004")).get();
+    String[] strecke = this.configService.getFahrzeugeMessungStrecke().orElse(null);
+    if (strecke == null || strecke.length != 5) {
+      this.logger.warnf("Property %s muss 5 Gleis-Ids enthalten; Geschwindigkeitsmessung nicht möglich", ConfigService.PROPERTY_FAHRZEUGE_MESSUNG_STRECKE);
+      return;
+    }
+
+    Gleis[] gleise = new Gleis[5];
+    for (int i = 0; i < gleise.length; i++) {
+      String id = strecke[i].trim();
+      gleise[i] = this.parcoursService.findGleisById(BereichselementId.fromString(id)).orElse(null);
+      if (gleise[i] == null) {
+        this.logger.warnf("Gleis %s aus Property %s nicht gefunden; Geschwindigkeitsmessung nicht möglich", id, ConfigService.PROPERTY_FAHRZEUGE_MESSUNG_STRECKE);
+        return;
+      }
+    }
+
+    this.linkesUmkehrGleis = gleise[0];
+    this.linkesAnschlussGleis = gleise[1];
+    this.messGleis = gleise[2];
+    this.rechtesAnschlussGleis = gleise[3];
+    this.rechtesUmkehrGleis = gleise[4];
   }
 
   public void attachObserver(Runnable observer) {
@@ -172,8 +190,27 @@ public class GeschwindigkeitsMessService {
   }
 
   private void start(String name) {
+    if (this.messGleis == null) {
+      this.logger.errorf("%s nicht möglich: Messstrecke nicht korrekt konfiguriert (Property %s)", name, ConfigService.PROPERTY_FAHRZEUGE_MESSUNG_STRECKE);
+      this.statusDescription = "Messstrecke nicht korrekt konfiguriert";
+      if (this.observer != null) {
+        this.observer.run();
+      }
+      return;
+    }
+
     if (isAktiv()) {
       this.logger.errorf("Mess-Service ist bereits im Status %s", this.status.name());
+      return;
+    }
+
+    Integer messGleisLaenge = this.messGleis.getLaenge();
+    if (messGleisLaenge == null || messGleisLaenge <= 0) {
+      this.logger.errorf("%s nicht möglich: Messgleis %s hat keine Länge > 0", name, this.messGleis.getId());
+      this.statusDescription = "Messgleis hat keine Länge";
+      if (this.observer != null) {
+        this.observer.run();
+      }
       return;
     }
 

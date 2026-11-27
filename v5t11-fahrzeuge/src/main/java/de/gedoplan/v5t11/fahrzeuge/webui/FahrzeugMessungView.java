@@ -32,8 +32,10 @@ import com.vaadin.flow.router.Route;
 import jakarta.annotation.PostConstruct;
 import jakarta.inject.Inject;
 
-import java.util.Locale;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Vaadin-Pendant zur ehemaligen {@code view/fahrzeugMessung.xhtml} + {@code FahrzeugMessungPresenter} (beide nach
@@ -169,10 +171,21 @@ public class FahrzeugMessungView extends VerticalLayout implements BeforeEnterOb
     form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 2));
 
     Gleis messGleis = this.geschwindigkeitsMessService.getMessGleis();
+    String strecke = messGleis == null
+        ? ""
+        : Stream.of(
+            this.geschwindigkeitsMessService.getLinkesUmkehrGleis(),
+            this.geschwindigkeitsMessService.getLinkesAnschlussGleis(),
+            messGleis,
+            this.geschwindigkeitsMessService.getRechtesAnschlussGleis(),
+            this.geschwindigkeitsMessService.getRechtesUmkehrGleis())
+            .map(this::gleisLabel)
+            .collect(Collectors.joining(" - "));
+    FormLayout.FormItem streckeItem = form.addFormItem(new Span(strecke), "Messstrecke:");
+    form.setColspan(streckeItem, 2);
+
     form.addFormItem(new Span(gleisLabel(messGleis)), "Messgleis:");
     form.addFormItem(new Span(messGleis == null ? "" : formatLaenge(messGleis.getLaenge())), "Länge:");
-    form.addFormItem(new Span(gleisLabel(this.geschwindigkeitsMessService.getLinkesAnschlussGleis())), "Gleis links:");
-    form.addFormItem(new Span(gleisLabel(this.geschwindigkeitsMessService.getRechtesAnschlussGleis())), "Gleis rechts:");
 
     return form;
   }
@@ -202,14 +215,14 @@ public class FahrzeugMessungView extends VerticalLayout implements BeforeEnterOb
   private void selectHoechstgeschwindigkeitMessen() {
     setSelectedAktion(
       "Höchstgeschwindigkeit messen",
-      "Messgleis und angrenzende Gleise räumen. Fahrzeug auf einem der Umkehrgleise so aufstellen, dass es in Richtung Messgleis fahren wird.",
+      "Messstrecke räumen. Weichen passend stellen. Fahrzeug auf einem der Umkehrgleise so aufstellen, dass es in Richtung Messgleis fahren wird.",
       () -> this.geschwindigkeitsMessService.startHoechstgeschwindigkeitsMessung(this.fahrzeug));
   }
 
   private void selectGeschwindigkeitsprofilErstellen() {
     setSelectedAktion(
       "Geschwindigkeitsprofil erstellen",
-      "Messgleis und angrenzende Gleise räumen. Fahrzeug auf einem der Umkehrgleise so aufstellen, dass es in Richtung Messgleis fahren wird.",
+      "Messstrecke räumen. Weichen passend stellen. Fahrzeug auf einem der Umkehrgleise so aufstellen, dass es in Richtung Messgleis fahren wird.",
       () -> this.geschwindigkeitsMessService.startProfilMessung(this.fahrzeug));
   }
 

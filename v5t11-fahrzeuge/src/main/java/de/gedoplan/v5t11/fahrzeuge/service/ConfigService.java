@@ -26,9 +26,20 @@ public class ConfigService extends ConfigBase {
   @Getter
   String fahrzeugeWebUrl;
 
+  public static final String PROPERTY_FAHRZEUGE_MESSUNG_STRECKE = "v5t11.fahrzeuge.messung.strecke";
+
   @Inject
   @ConfigProperty(name = PROPERTY_FAHRZEUGE_INIT_DIR)
   Optional<String> fahrzeugeInitDir;
+
+  /**
+   * Gleise der Messstrecke (Gleis-Ids im Format <code>name@bereich</code>):
+   * linkesUmkehrGleis, linkesAnschlussGleis, messGleis, rechtesAnschlussGleis, rechtesUmkehrGleis.
+   */
+  @Inject
+  @ConfigProperty(name = PROPERTY_FAHRZEUGE_MESSUNG_STRECKE)
+  @Getter
+  Optional<String[]> fahrzeugeMessungStrecke;
 
   public Optional<Path> getFahrzeugeInitPath() {
     if (fahrzeugeInitDir.isEmpty()) {
