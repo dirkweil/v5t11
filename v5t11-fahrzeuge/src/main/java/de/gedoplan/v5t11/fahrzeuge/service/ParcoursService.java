@@ -127,14 +127,15 @@ public class ParcoursService {
       tmpFs.forEach(this::removeUnusedElements);
       completeFahrstrassen(tmpFs);
 
-      tmpFs.forEach(fs -> this.logger.debugf("Loaded %s: %s", fs.getKey(), fs.getElemente().stream().map(fe -> fe.getId() + "(" + fe.getTyp() + ")").toList()));
+      tmpFs.forEach(fs -> this.logger.debugf("Loaded %s: %s", fs.getKey(),
+          fs.getElemente().stream().map(fe -> fe.getId() + "(" + fe.getTyp() + ")").toList()));
 
       tmpFs.forEach(Fahrstrasse::injectFields);
 
       tmpFs
-        .stream()
-        .flatMap(fs -> fs.getElemente().stream())
-        .forEach(Fahrstrassenelement::associateFahrwegelement);
+          .stream()
+          .flatMap(fs -> fs.getElemente().stream())
+          .forEach(Fahrstrassenelement::associateFahrwegelement);
 
       tmpFs.forEach(this.fahrstrasseRepository::merge);
       success = true;
@@ -162,7 +163,8 @@ public class ParcoursService {
   }
 
   private void completeFahrstrassen(Set<Fahrstrasse> fahrstrassen) {
-    Set<Fahrstrasse> umkehrFahrstrassen = fahrstrassen.stream().map(Fahrstrasse::createUmkehrung).collect(Collectors.toSet());
+    Set<Fahrstrasse> umkehrFahrstrassen = fahrstrassen.stream().map(Fahrstrasse::createUmkehrung)
+        .collect(Collectors.toSet());
     fahrstrassen.addAll(umkehrFahrstrassen);
   }
 
@@ -226,36 +228,48 @@ public class ParcoursService {
       return List.of();
     }
     return this.fahrstrassen
-      .values()
-      .stream()
-      .filter(fs -> fs.getStart().getId().equals(start.getId()))
-      .toList();
+        .values()
+        .stream()
+        .filter(fs -> fs.getStart().getId().equals(start.getId()))
+        .toList();
+  }
+
+  /**
+   * Nachbargleis.
+   *
+   * @param gleis         Nachbargleis
+   * @param zaehlrichtung {@code true}, wenn das Nachbargleis bei der Fahrt vom Ausgangsgleis in seiner Zählrichtung durchfahren wird
+   */
+  public record Nachbar(Gleis gleis, boolean zaehlrichtung) {
+  }
+
+  /**
+   * Nachbargleis in oder gegen Zählrichtung suchen (abhängig von den aktuellen Weichenstellungen).
+   *
+   * @param gleis           Ausgangsgleis
+   * @param inZaehlrichtung {@code true}: Nachbar nach (in Zählrichtung), {@code false}: Nachbar vor (gegen Zählrichtung)
+   * @return Nachbar oder leer, wenn keiner existiert (z. B. Stumpfgleis)
+   */
+  public Optional<Nachbar> findNachbar(Gleis gleis, boolean inZaehlrichtung) {
+    return findFahrstrassen(gleis)
+        .stream()
+        .filter(fs -> fs.getStart().isZaehlrichtung() == inZaehlrichtung)
+        .filter(this::weichenstellungKorrekt)
+        .map(fs -> findGleisById(fs.getEnde().getId()).map(g -> new Nachbar(g, fs.getEnde().isZaehlrichtung())))
+        .flatMap(Optional::stream)
+        .findAny();
   }
 
   public Gleis findGleisVor(Gleis gleis) {
-    return findFahrstrassen(gleis)
-      .stream()
-      .filter(fs -> !fs.getStart().isZaehlrichtung())
-      .filter(this::weichenstellungKorrekt)
-      .map(fs -> fs.getEnde().getId())
-      .findAny()
-      .flatMap(this::findGleisById)
-      .orElse(null);
+    return findNachbar(gleis, false).map(Nachbar::gleis).orElse(null);
   }
 
   public Gleis findGleisNach(Gleis gleis) {
-    return findFahrstrassen(gleis)
-      .stream()
-      .filter(fs -> fs.getStart().isZaehlrichtung())
-      .filter(this::weichenstellungKorrekt)
-      .map(fs -> fs.getEnde().getId())
-      .findAny()
-      .flatMap(this::findGleisById)
-      .orElse(null);
+    return findNachbar(gleis, true).map(Nachbar::gleis).orElse(null);
   }
 
   private boolean weichenstellungKorrekt(Fahrstrasse fahrstrasse) {
-    for (Fahrstrassenelement fse: fahrstrasse.getElemente()) {
+    for (Fahrstrassenelement fse : fahrstrasse.getElemente()) {
       if (fse.getTyp() == FahrstrassenelementTyp.WEICHE) {
         Weiche weiche = this.weichen.get(fse.getId());
         if (weiche.getStellung() != fse.getWeichenstellung()) {
