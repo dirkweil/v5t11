@@ -3,6 +3,7 @@ package de.gedoplan.v5t11.fahrzeuge.webui;
 import de.gedoplan.baselibs.utils.util.ResourceUtil;
 import de.gedoplan.baselibs.utils.xml.XmlConverter;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
+import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugPosition;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion.FahrzeugFunktionsGruppe;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
@@ -162,6 +163,8 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
 
   private void onChanged(Object changed) {
     if (changed instanceof Fahrzeug f && (f.getId().equals(this.fahrzeug.getId()) || this.funktionenBereiche.containsKey(f.getId()))) {
+      getUI().ifPresent(ui -> ui.access(this::refreshAll));
+    } else if (changed instanceof FahrzeugPosition p && p.getId().equals(this.fahrzeug.getId())) {
       getUI().ifPresent(ui -> ui.access(this::refreshAll));
     }
   }
@@ -341,9 +344,9 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     Checkbox richtungField = new Checkbox();
     richtungField.addClassName("toggle-buttons");
     richtungField.setValue(this.fahrzeug.getPosition().isZaehlrichtung());
-    richtungField.setLabel(richtungField.getValue() ? "in Zählrichtung vorwärts" : "in Zählrichtung rückwärts");
+    richtungField.setLabel(richtungField.getValue() ? "in Zählrichtung" : "gegen Zählrichtung");
     richtungField.addValueChangeListener(
-      event -> richtungField.setLabel(event.getValue() ? "in Zählrichtung vorwärts" : "in Zählrichtung rückwärts"));
+      event -> richtungField.setLabel(event.getValue() ? "in Zählrichtung" : "gegen Zählrichtung"));
 
     VerticalLayout formLayout = new VerticalLayout(gleisField, abstandField, richtungField);
     formLayout.setPadding(false);
@@ -607,10 +610,10 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
       return "unbekannt";
     }
 
-    return String.format("%s, %d mm, in Zählrichtung %s",
+    return String.format("%s, %d mm, %s Zählrichtung",
       gleisId,
       this.fahrzeug.getPosition().getAbstand(),
-      this.fahrzeug.getPosition().isZaehlrichtung() ? "vorwärts" : "rückwärts");
+      this.fahrzeug.getPosition().isZaehlrichtung() ? "in" : "gegen");
   }
 
   private DecoderAdr decoderAdr() {
