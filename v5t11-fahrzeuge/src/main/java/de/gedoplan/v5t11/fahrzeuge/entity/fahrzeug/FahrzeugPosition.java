@@ -7,6 +7,7 @@ import de.gedoplan.v5t11.util.jsonb.JsonbShort;
 import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
@@ -17,6 +18,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * FahrzeugPosition.
+ * Enthält zu einem Fahrzeug seine letzte bekannte Position, Fahrstufe und Richtung.
+ */
 @Entity
 @Access(AccessType.FIELD)
 @Table(name = FahrzeugPosition.TABLE_NAME)
@@ -58,6 +63,26 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
   @JsonbTransient
   private boolean zaehlrichtung;
 
+  // Fahrstufe (letzter Stand), 0 falls nicht aktiv
+  @Getter
+  @Setter
+  @JsonbTransient 
+  private int fahrstufe;
+
+  // Rückwärtsfahrt (letzter Stand)
+  @Getter
+  @Setter
+  @JsonbTransient 
+  private boolean rueckwaerts;
+
+  // Letzte Änderung in Millis seit 1970
+  @Getter
+  @Setter
+  @JsonbTransient
+  @Column(name = "LAST_CHANGE_MS")
+  private long lastChangeMillis;
+
+  // Zugehöriges Fahrzeug (Mapping über Betriebsnummer)
   @OneToOne(mappedBy = "position")
   @JsonbTransient
   private Fahrzeug fahrzeug;
