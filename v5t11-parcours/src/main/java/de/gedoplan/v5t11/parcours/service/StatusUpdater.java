@@ -80,7 +80,7 @@ public class StatusUpdater {
   }
 
   private void copyStatus(Fahrwegelement to, Fahrwegelement from) {
-    if (to != null) {
+    if (to != null && from.getLastChangeMillis() > to.getLastChangeMillis()) {
       if (to.copyStatus(from)) {
         if (this.logger.isDebugEnabled()) {
           this.logger.debug(to);
