@@ -1,5 +1,7 @@
 package de.gedoplan.v5t11.fahrzeuge.service;
 
+import org.jboss.logging.Logger;
+
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Weiche;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
@@ -9,13 +11,10 @@ import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
 import de.gedoplan.v5t11.util.cdi.Changed;
 import de.gedoplan.v5t11.util.cdi.EventFirer;
 import de.gedoplan.v5t11.util.cdi.Received;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.ObservesAsync;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-
-import org.jboss.logging.Logger;
 
 /**
  * Aktualisierung der Status von Fahrzeugen, Gleisen etc.
@@ -49,8 +48,8 @@ public class StatusUpdater {
   void fahrzeugReceived(@ObservesAsync @Received Fahrzeugdecoder receivedObject) {
     if (receivedObject.getDecoderAdr() != null) {
       this.fahrzeugRepository
-        .findByDecoderAdr(receivedObject.getDecoderAdr())
-        .forEach(fahrzeug -> copyStatus(fahrzeug, receivedObject));
+          .findByDecoderAdr(receivedObject.getDecoderAdr())
+          .forEach(fahrzeug -> copyStatus(fahrzeug, receivedObject));
     } else {
       this.logger.warnf("Fahrzeug ohne id und decoderId empfangen - wird ignoriert: %s", receivedObject);
     }
@@ -75,7 +74,7 @@ public class StatusUpdater {
   }
 
   private void copyStatus(Fahrzeug to, Fahrzeugdecoder from) {
-    if (to != null) {
+    if (to != null && from.getLastChangeMillis() > to.getFahrzeugdecoder().getLastChangeMillis()) {
       if (to.getFahrzeugdecoder().copyStatus(from)) {
         if (this.logger.isDebugEnabled()) {
           this.logger.debug(to);

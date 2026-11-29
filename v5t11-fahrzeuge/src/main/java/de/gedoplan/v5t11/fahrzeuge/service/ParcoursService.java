@@ -1,5 +1,22 @@
 package de.gedoplan.v5t11.fahrzeuge.service;
 
+import java.time.Duration;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.faulttolerance.Timeout;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
+import org.jboss.logging.Logger;
+
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrstrasse.Fahrstrasse;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrstrasse.Fahrstrassenelement;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
@@ -14,28 +31,10 @@ import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.domain.attribute.FahrstrassenFilter;
 import de.gedoplan.v5t11.util.domain.attribute.FahrstrassenelementTyp;
 import de.gedoplan.v5t11.util.domain.entity.Fahrwegelement;
-
-import java.time.Duration;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.SortedMap;
-import java.util.TreeMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-
-import org.eclipse.microprofile.config.inject.ConfigProperty;
-import org.eclipse.microprofile.faulttolerance.Timeout;
-import org.eclipse.microprofile.rest.client.inject.RestClient;
-import org.jboss.logging.Logger;
 
 @ApplicationScoped
 public class ParcoursService {
@@ -200,7 +199,7 @@ public class ParcoursService {
   }
 
   private void copyStatus(Fahrwegelement to, Fahrwegelement from) {
-    if (to != null) {
+    if (to != null && from.getLastChangeMillis() > to.getLastChangeMillis()) {
       if (to.copyStatus(from)) {
         if (this.logger.isDebugEnabled()) {
           this.logger.debug(to);
