@@ -1,5 +1,6 @@
 package de.gedoplan.v5t11.fahrzeuge.gateway;
 
+import de.gedoplan.v5t11.fahrzeuge.entity.baustein.Zentrale;
 import de.gedoplan.v5t11.util.domain.attribute.DecoderAdr;
 import de.gedoplan.v5t11.util.domain.attribute.SystemTyp;
 
@@ -47,5 +48,11 @@ public interface StatusGateway extends Serializable {
   @Path("lokcontroller/{id}")
   @Consumes(MediaType.MEDIA_TYPE_WILDCARD)
   public void setLokcontrollerAssignment(@PathParam("id") String id, @QueryParam("lokId") DecoderAdr lokId, @QueryParam("hornBits") int hornBits);
+
+  // Zentrale
+  @GET
+  @Produces(MediaType.APPLICATION_JSON)
+  @Path("zentrale")
+  public Zentrale getZentrale();
 
 }

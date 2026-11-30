@@ -1,5 +1,6 @@
 package de.gedoplan.v5t11.fahrzeuge.messaging;
 
+import de.gedoplan.v5t11.fahrzeuge.entity.baustein.Zentrale;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Weiche;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeugdecoder;
@@ -46,6 +47,7 @@ public class IncomingHandler {
         case "decoder" -> Fahrzeugdecoder.class;
         case "gleis" -> Gleis.class;
         case "weiche" -> Weiche.class;
+        case "zentrale" -> Zentrale.class;
         default -> null;
       };
 

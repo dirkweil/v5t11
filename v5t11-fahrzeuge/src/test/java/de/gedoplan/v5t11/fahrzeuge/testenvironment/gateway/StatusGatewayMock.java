@@ -1,5 +1,6 @@
 package de.gedoplan.v5t11.fahrzeuge.testenvironment.gateway;
 
+import de.gedoplan.v5t11.fahrzeuge.entity.baustein.Zentrale;
 import de.gedoplan.v5t11.fahrzeuge.gateway.StatusGateway;
 import de.gedoplan.v5t11.util.domain.attribute.DecoderAdr;
 import de.gedoplan.v5t11.util.domain.attribute.SystemTyp;
@@ -37,6 +38,11 @@ public class StatusGatewayMock implements StatusGateway {
   @Override
   public void setLokcontrollerAssignment(String id, DecoderAdr lokId, int hornBits) {
     throw new UnsupportedOperationException();
+  }
+
+  @Override
+  public Zentrale getZentrale() {
+    return new Zentrale();
   }
 
 }

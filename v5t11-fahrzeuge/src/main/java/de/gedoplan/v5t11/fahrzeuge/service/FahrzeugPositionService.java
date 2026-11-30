@@ -36,6 +36,9 @@ public class FahrzeugPositionService {
   ParcoursService parcoursService;
 
   @Inject
+  StatusService statusService;
+
+  @Inject
   EventFirer eventFirer;
 
   @Inject
@@ -46,6 +49,10 @@ public class FahrzeugPositionService {
    */
   @Scheduled(every = "{v5t11.fahrzeuge.positionsberechnung.intervall}", concurrentExecution = ConcurrentExecution.SKIP)
   void aktualisiereAlle() {
+    if (!this.statusService.isFahrbereit()) {
+      return;
+    }
+
     for (Fahrzeug fahrzeug : this.fahrzeugRepository.findOhneZugFahrzeugSortedByBetriebsnummer()) {
       String betriebsnummer = fahrzeug.getBetriebsnummer();
       try {
@@ -119,8 +126,15 @@ public class FahrzeugPositionService {
       return false;
     }
 
-    long deltaMillis = now - position.getLastChangeMillis();
-    if (deltaMillis <= 0 || deltaMillis > MAX_DELTA_MS) {
+    // Zeiten, in denen kein Fahrbetrieb möglich war (Gleisspannung aus, Kurzschluss), zählen nicht
+    long von = Math.max(position.getLastChangeMillis(), this.statusService.getFahrbetriebSeitMillis());
+    long deltaMillis = now - von;
+    if (deltaMillis > MAX_DELTA_MS) {
+      // Zu große Lücke: keine Bewegung berechnen, aber Zeitbasis neu beginnen, damit das Fahrzeug nicht dauerhaft stehen bleibt
+      position.setLastChangeMillis(now);
+      return false;
+    }
+    if (deltaMillis <= 0) {
       return false;
     }
 

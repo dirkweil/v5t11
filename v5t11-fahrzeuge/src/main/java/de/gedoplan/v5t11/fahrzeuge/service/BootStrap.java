@@ -23,6 +23,7 @@ public class BootStrap {
     @ConfigProperty(name = "kafka.bootstrap.servers", defaultValue = "(dev service; see url above)") String kafkaUrl,
     FahrzeugeInitService fahrzeugeInitService,
     ParcoursService parcoursService,
+    StatusService statusService,
     JoinService joinService,
     NavigationPresenter navigationPresenter) {
     log.infof("app: %s:%s", configService.getArtifactId(), configService.getVersion());
@@ -36,6 +37,7 @@ public class BootStrap {
 
     configService.getFahrzeugeInitPath().ifPresent(fahrzeugeInitService::loadFahrzeuge);
     parcoursService.loadParcoursWithRetry();
+    statusService.loadZentrale();
 
     joinService.joinMyself();
   }
