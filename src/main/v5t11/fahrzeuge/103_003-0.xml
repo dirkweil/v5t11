@@ -2,8 +2,8 @@
 <fahrzeug>
     <betriebsnummer>103 003-0</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <beschreibung>Schnellzuglok</beschreibung>
-    <laenge>0</laenge>
+    <beschreibung>Schnellzuglok, Fernverkehr (IC/TEE), 200 km/h</beschreibung>
+    <laenge>126</laenge>
     <fahrzeugdecoder>
         <decoderName>Trix Sounddecoder</decoderName>
         <decoderAdr>1103@DCC</decoderAdr>

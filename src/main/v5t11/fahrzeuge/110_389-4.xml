@@ -2,7 +2,8 @@
 <fahrzeug>
     <betriebsnummer>110 389-4</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <beschreibung>E-Lok, Nah- und Eilzüge, 150 km/h</beschreibung>
+    <laenge>103</laenge>
     <fahrzeugdecoder>
         <decoderAdr>1110@DCC</decoderAdr>
         <funktion maske="1" wert="1">

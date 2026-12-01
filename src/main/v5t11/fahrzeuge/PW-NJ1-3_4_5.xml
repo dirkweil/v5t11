@@ -3,7 +3,7 @@
     <betriebsnummer>PW-NJ1-3+4+5</betriebsnummer>
     <fahrzeugTyp>WAGEN</fahrzeugTyp>
     <beschreibung>Schlafwagen (DB, ÖBB) und Liegewagen (CCF), Wagen 3-5 des 5+3-teiligen NJ1</beschreibung>
-    <laenge>0</laenge>
+    <laenge>495</laenge>
     <fahrzeugdecoder>
         <decoderName>ESU50708</decoderName>
         <decoderAdr>4400@DCC</decoderAdr>

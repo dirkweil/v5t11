@@ -2,7 +2,8 @@
 <fahrzeug>
     <betriebsnummer>E50 047</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <beschreibung>E-Lok, Schwerer Güterverkehr, 120 km/h</beschreibung>
+    <laenge>122</laenge>
     <fahrzeugdecoder>
         <decoderAdr>1050@SX2</decoderAdr>
         <funktion maske="1" wert="1">

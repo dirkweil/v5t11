@@ -2,7 +2,8 @@
 <fahrzeug>
     <betriebsnummer>612 509-0</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <beschreibung>Diesel-Triebzug, 3-teilig, 140 km/h</beschreibung>
+    <laenge>504</laenge>
     <fahrzeugdecoder>
         <decoderAdr>1612@DCC</decoderAdr>
         <funktion maske="1" wert="1">

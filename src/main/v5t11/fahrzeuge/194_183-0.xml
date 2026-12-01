@@ -2,7 +2,7 @@
 <fahrzeug>
     <betriebsnummer>194 183-0</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <laenge>116</laenge>
     <fahrzeugdecoder>
         <decoderName>Zimo MX649F</decoderName>
         <decoderAdr>1194@DCC</decoderAdr>

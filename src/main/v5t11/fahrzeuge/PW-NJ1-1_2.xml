@@ -3,7 +3,7 @@
     <betriebsnummer>PW-NJ1-1+2</betriebsnummer>
     <fahrzeugTyp>WAGEN</fahrzeugTyp>
     <beschreibung>Schlafwagen, blau, Wagen 1 und 2 des 5+3-teiligen NJ1</beschreibung>
-    <laenge>0</laenge>
+    <laenge>330</laenge>
     <fahrzeugdecoder>
         <decoderName>ESU50708</decoderName>
         <decoderAdr>4400@DCC</decoderAdr>

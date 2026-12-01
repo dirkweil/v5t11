@@ -2,7 +2,8 @@
 <fahrzeug>
     <betriebsnummer>E9103</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <beschreibung>E-Lok, Güterverkehr (Steilstrecken), 55 km/h</beschreibung>
+    <laenge>105</laenge>
     <fahrzeugdecoder>
         <decoderName>DHL100</decoderName>
         <decoderAdr>28@SX1</decoderAdr>

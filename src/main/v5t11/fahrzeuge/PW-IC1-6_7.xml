@@ -3,7 +3,7 @@
     <betriebsnummer>PW-IC1-6+7</betriebsnummer>
     <fahrzeugTyp>WAGEN</fahrzeugTyp>
     <beschreibung>Schnellzugwagen, beige-blau, 2. Klasse, Wagen 6 und 7 des 7-teiligen IC1</beschreibung>
-    <laenge>0</laenge>
+    <laenge>330</laenge>
     <fahrzeugdecoder>
         <decoderName>Decoderwerk 60501</decoderName>
         <decoderAdr>4000@DCC</decoderAdr>

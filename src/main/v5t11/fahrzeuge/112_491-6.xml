@@ -2,8 +2,8 @@
 <fahrzeug>
     <betriebsnummer>112 491-6</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <beschreibung>Schnellzuglok</beschreibung>
-    <laenge>0</laenge>
+    <beschreibung>Schnellzuglok, Regionalverkehr, 160 km/h</beschreibung>
+    <laenge>104</laenge>
     <fahrzeugdecoder>
         <decoderName>Zimo MX648</decoderName>
         <decoderAdr>1112@DCC</decoderAdr>

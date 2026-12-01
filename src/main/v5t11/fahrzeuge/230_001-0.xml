@@ -2,7 +2,8 @@
 <fahrzeug>
     <betriebsnummer>230 001-0</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <beschreibung>Diesel-Lok, Güterverkehr, 120 km/h</beschreibung>
+    <laenge>126</laenge>
     <fahrzeugdecoder>
         <decoderAdr>1230@DCC</decoderAdr>
         <funktion maske="1" wert="1">

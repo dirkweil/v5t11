@@ -2,7 +2,8 @@
 <fahrzeug>
     <betriebsnummer>151 032-0</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <beschreibung>E-Lok, Schwerer Güterverkehr, 120 km/h</beschreibung>
+    <laenge>122</laenge>
     <fahrzeugdecoder>
         <decoderName>DHL100</decoderName>
         <decoderAdr>20@SX1</decoderAdr>

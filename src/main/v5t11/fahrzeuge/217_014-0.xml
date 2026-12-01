@@ -2,7 +2,7 @@
 <fahrzeug>
     <betriebsnummer>217 014-0</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
-    <laenge>0</laenge>
+    <laenge>102</laenge>
     <fahrzeugdecoder>
         <decoderName>DH14B+Sound</decoderName>
         <decoderAdr>2217@SX2</decoderAdr>
