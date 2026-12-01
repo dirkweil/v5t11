@@ -13,6 +13,8 @@ import io.quarkus.scheduler.Scheduled.ConcurrentExecution;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.event.TransactionPhase;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.jboss.logging.Logger;
@@ -56,10 +58,20 @@ public class FahrzeugPositionService {
     for (Fahrzeug fahrzeug : this.fahrzeugRepository.findOhneZugFahrzeugSortedByBetriebsnummer()) {
       String betriebsnummer = fahrzeug.getBetriebsnummer();
       try {
-        aktualisiere(betriebsnummer);
+        aktualisiere(betriebsnummer, -1L);
       } catch (Exception e) {
         this.logger.errorf(e, "Fehler bei der Positionsberechnung für Fahrzeug %s", betriebsnummer);
       }
+    }
+  }
+
+  /**
+   * Reaktion auf Änderungen eines Fahrzeugs (z. B. Fahrstufe oder Fahrtrichtung).
+   */
+  void aktualisiere(@Observes(during = TransactionPhase.AFTER_SUCCESS) @Changed Fahrzeug fahrzeug) {
+    Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
+    if (decoder != null) {
+      aktualisiere(fahrzeug.getBetriebsnummer(), decoder.getLastChangeMillis());
     }
   }
 
@@ -68,7 +80,7 @@ public class FahrzeugPositionService {
    * Das Fahrzeug wird neu gelesen, damit es managed ist.
    */
   @Transactional
-  void aktualisiere(String betriebsnummer) {
+  void aktualisiere(String betriebsnummer, long zeitpunkt) {
     Fahrzeug fahrzeug = this.fahrzeugRepository.findById(betriebsnummer).orElse(null);
     if (fahrzeug == null) {
       return;
@@ -77,22 +89,36 @@ public class FahrzeugPositionService {
     FahrzeugPosition position = fahrzeug.getPosition();
     Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
 
-    long now = System.currentTimeMillis();
-
-    boolean bewegt = false;
     int fahrstufe = position.getFahrstufe();
     boolean rueckwaerts = position.isRueckwaerts();
+
+    boolean bewegt = false;
+
+    if (zeitpunkt <= 0L) {
+      zeitpunkt = System.currentTimeMillis();
+    }
+    if (zeitpunkt < position.getLastChangeMillis()) {
+      return;
+    }
 
     if (decoder == null || !decoder.isAktiv()) {
       fahrstufe = 0;
     } else {
-      this.logger.debugf("%s: Fahrstufe %d, %s", betriebsnummer, decoder.getFahrstufe(),
-          decoder.isRueckwaerts() ? "rückwärts" : "vorwärts");
-      bewegt = berechnePosition(fahrzeug, position, now);
-      if (bewegt) {
-        this.logger.debugf("%s: %s, %d mm, %s", betriebsnummer, position.getGleisId(),
-            position.getAbstand(), position.isZaehlrichtung() ? "in Zählrichtung" : "gegen Zählrichtung");
+      if (fahrstufe != 0) {
+        this.logger.debugf("%s: Fahrstufe %d, %s",
+            betriebsnummer,
+            position.getFahrstufe(),
+            position.isRueckwaerts() ? "rückwärts" : "vorwärts");
       }
+
+      bewegt = berechnePosition(fahrzeug, position, zeitpunkt);
+      if (bewegt) {
+        this.logger.debugf("%s: %s, %d mm, %s",
+            betriebsnummer, position.getGleisId(),
+            position.getAbstand(),
+            position.isZaehlrichtung() ? "in Zählrichtung" : "gegen Zählrichtung");
+      }
+      
       fahrstufe = decoder.getFahrstufe();
       rueckwaerts = decoder.isRueckwaerts();
     }
@@ -100,7 +126,7 @@ public class FahrzeugPositionService {
     if (bewegt || fahrstufe != position.getFahrstufe() || rueckwaerts != position.isRueckwaerts()) {
       position.setFahrstufe(fahrstufe);
       position.setRueckwaerts(rueckwaerts);
-      position.setLastChangeMillis(now);
+      position.setLastChangeMillis(zeitpunkt);
       this.eventFirer.fire(position, Changed.Literal.INSTANCE);
     }
 
@@ -114,7 +140,7 @@ public class FahrzeugPositionService {
    *
    * @return {@code true}, wenn sich die Position geändert hat
    */
-  private boolean berechnePosition(Fahrzeug fahrzeug, FahrzeugPosition position, long now) {
+  private boolean berechnePosition(Fahrzeug fahrzeug, FahrzeugPosition position, long zeitpunkt) {
     if (position.getFahrstufe() == 0 || position.getLastChangeMillis() <= 0) {
       return false;
     }
@@ -132,10 +158,10 @@ public class FahrzeugPositionService {
 
     // Zeiten, in denen kein Fahrbetrieb möglich war (Gleisspannung aus, Kurzschluss), zählen nicht
     long von = Math.max(position.getLastChangeMillis(), this.statusService.getFahrbetriebSeitMillis());
-    long deltaMillis = now - von;
+    long deltaMillis = zeitpunkt - von;
     if (deltaMillis > MAX_DELTA_MS) {
       // Zu große Lücke: keine Bewegung berechnen, aber Zeitbasis neu beginnen, damit das Fahrzeug nicht dauerhaft stehen bleibt
-      position.setLastChangeMillis(now);
+      position.setLastChangeMillis(zeitpunkt);
       return false;
     }
     if (deltaMillis <= 0) {
@@ -162,7 +188,8 @@ public class FahrzeugPositionService {
     boolean inZaehlrichtung = position.isZaehlrichtung() != position.isRueckwaerts();
     long abstand = inZaehlrichtung ? position.getAbstand() + streckeMm : position.getAbstand() - streckeMm;
 
-    Ziel ziel = verschiebe(position.getBetriebsnummer(), gleis, abstand, position.isZaehlrichtung(), inZaehlrichtung, false,
+    Ziel ziel = verschiebe(position.getBetriebsnummer(), gleis, abstand, position.isZaehlrichtung(), inZaehlrichtung,
+        false,
         nachbarSuche);
 
     return uebernehme(position, ziel);
@@ -253,7 +280,6 @@ public class FahrzeugPositionService {
    * Positionen der gezogenen Fahrzeuge eines Zugfahrzeugs aus dessen Position neu berechnen.
    * Das Fahrzeug wird neu gelesen, damit es managed ist.
    */
-  @Transactional
   public void aktualisiereGezogene(String betriebsnummer) {
     Fahrzeug zug = this.fahrzeugRepository.findById(betriebsnummer).orElse(null);
     if (zug != null) {
@@ -265,7 +291,8 @@ public class FahrzeugPositionService {
    * Positionen der gezogenen Fahrzeuge berechnen (siehe {@link #aktualisiereGezogene(String)}).
    * Die Kette liegt hinten am Zugfahrzeug, wenn {@code zugGegenlaeufig} nicht gesetzt ist, sonst vorne.
    * Die Fahrtrichtung (ziehen/schieben) spielt keine Rolle.
-   */
+  */
+  @Transactional
   void aktualisiereGezogene(Fahrzeug zug, BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
     if (zug.getGezogeneFahrzeuge() == null || zug.getGezogeneFahrzeuge().isEmpty()) {
       return;

@@ -126,6 +126,10 @@ public class Fahrzeugdecoder {
   }
 
   public boolean copyStatus(Fahrzeugdecoder from) {
+    if (this.lastChangeMillis >= from.lastChangeMillis) {
+      return false;
+    }
+    
     boolean changed = (this.aktiv != from.aktiv);
     this.aktiv = from.aktiv;
 
@@ -140,6 +144,10 @@ public class Fahrzeugdecoder {
 
     changed |= (this.rueckwaerts != from.rueckwaerts);
     this.rueckwaerts = from.rueckwaerts;
+
+    if (changed) {
+      this.lastChangeMillis = from.lastChangeMillis;
+    }
 
     return changed;
   }
