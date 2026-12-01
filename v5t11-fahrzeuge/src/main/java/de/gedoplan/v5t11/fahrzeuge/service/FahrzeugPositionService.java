@@ -46,11 +46,15 @@ public class FahrzeugPositionService {
   @Inject
   Logger logger;
 
+  // Thread-Sicherheit: Die Einstiegsmethoden aktualisiereAlle(), aktualisiere(Fahrzeug) und aktualisiereGezogene(String)
+  // sind synchronized. Die @Transactional-Methoden, die sie aufrufen, dürfen selbst nicht synchronized sein,
+  // damit Transaktion und Commit noch innerhalb des Monitors liegen.
+
   /**
    * Alle nicht gezogenen Fahrzeuge aktualisieren.
    */
   @Scheduled(every = "{v5t11.fahrzeuge.positionsberechnung.intervall}", concurrentExecution = ConcurrentExecution.SKIP)
-  void aktualisiereAlle() {
+  synchronized void aktualisiereAlle() {
     if (!this.statusService.isFahrbereit()) {
       return;
     }
@@ -68,7 +72,12 @@ public class FahrzeugPositionService {
   /**
    * Reaktion auf Änderungen eines Fahrzeugs (z. B. Fahrstufe oder Fahrtrichtung).
    */
-  void aktualisiere(@Observes(during = TransactionPhase.AFTER_SUCCESS) @Changed Fahrzeug fahrzeug) {
+  synchronized void aktualisiere(@Observes(during = TransactionPhase.AFTER_SUCCESS) @Changed Fahrzeug fahrzeug) {
+    if (fahrzeug.getZugFahrzeug() != null) {
+      // Position gezogener Fahrzeuge ergibt sich aus dem Zugfahrzeug
+      return;
+    }
+
     Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
     if (decoder != null) {
       aktualisiere(fahrzeug.getBetriebsnummer(), decoder.getLastChangeMillis());
@@ -278,9 +287,16 @@ public class FahrzeugPositionService {
 
   /**
    * Positionen der gezogenen Fahrzeuge eines Zugfahrzeugs aus dessen Position neu berechnen.
-   * Das Fahrzeug wird neu gelesen, damit es managed ist.
    */
-  public void aktualisiereGezogene(String betriebsnummer) {
+  public synchronized void aktualisiereGezogene(String betriebsnummer) {
+    aktualisiereGezogeneTransaktional(betriebsnummer);
+  }
+
+  /**
+   * Zugfahrzeug neu lesen (managed) und die Positionen seiner gezogenen Fahrzeuge in einer Transaktion berechnen.
+   */
+  @Transactional
+  void aktualisiereGezogeneTransaktional(String betriebsnummer) {
     Fahrzeug zug = this.fahrzeugRepository.findById(betriebsnummer).orElse(null);
     if (zug != null) {
       aktualisiereGezogene(zug, this.parcoursService::findNachbar);
@@ -292,7 +308,6 @@ public class FahrzeugPositionService {
    * Die Kette liegt hinten am Zugfahrzeug, wenn {@code zugGegenlaeufig} nicht gesetzt ist, sonst vorne.
    * Die Fahrtrichtung (ziehen/schieben) spielt keine Rolle.
   */
-  @Transactional
   void aktualisiereGezogene(Fahrzeug zug, BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
     if (zug.getGezogeneFahrzeuge() == null || zug.getGezogeneFahrzeuge().isEmpty()) {
       return;
