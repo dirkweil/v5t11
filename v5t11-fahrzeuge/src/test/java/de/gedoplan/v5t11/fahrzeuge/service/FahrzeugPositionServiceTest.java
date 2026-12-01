@@ -137,4 +137,47 @@ class FahrzeugPositionServiceTest {
     this.position.setAbstand(100);
     assertFalse(this.service.bewege(this.position, this.g1, 0, this.suche));
   }
+
+  // ---------- Verschiebung für gezogene Fahrzeuge ----------
+
+  @Test
+  void kettePositionInnerhalbGleis() {
+    // Kette gegen Zählrichtung ab Abstand 600
+    var ziel = this.service.verschiebe("V2", this.g1, 600 - 300, true, false, true, this.suche);
+    assertEquals(this.g1, ziel.gleis());
+    assertEquals(300, ziel.abstand());
+    assertTrue(ziel.zaehlrichtung());
+  }
+
+  @Test
+  void ketteUeberGleisende() {
+    // Abstand 1200 in Zählrichtung: 200 Überhang auf g2
+    var ziel = this.service.verschiebe("V2", this.g1, 1200, true, true, true, this.suche);
+    assertEquals(this.g2, ziel.gleis());
+    assertEquals(200, ziel.abstand());
+    assertTrue(ziel.zaehlrichtung());
+  }
+
+  @Test
+  void ketteUeberGleisanfangMitRichtungsumkehr() {
+    // Abstand -100 gegen Zählrichtung: g3 wird gegen seine Zählrichtung betreten -> 800 - 100
+    var ziel = this.service.verschiebe("V2", this.g1, -100, true, false, true, this.suche);
+    assertEquals(this.g3, ziel.gleis());
+    assertEquals(700, ziel.abstand());
+    assertFalse(ziel.zaehlrichtung());
+  }
+
+  @Test
+  void ketteStumpfgleisKlemmt() {
+    var ziel = this.service.verschiebe("V2", this.g2, 900, true, true, true, this.suche);
+    assertEquals(this.g2, ziel.gleis());
+    assertEquals(500, ziel.abstand());
+  }
+
+  @Test
+  void ketteGleisOhneLaengeUnbekannt() {
+    Gleis ohne = gleis("G9@B", null);
+    var ziel = this.service.verschiebe("V2", ohne, 100, true, true, true, this.suche);
+    assertEquals(null, ziel.gleis());
+  }
 }

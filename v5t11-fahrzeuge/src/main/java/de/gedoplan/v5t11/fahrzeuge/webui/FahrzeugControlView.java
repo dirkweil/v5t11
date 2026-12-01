@@ -10,6 +10,7 @@ import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeugdecoder;
 import de.gedoplan.v5t11.fahrzeuge.gateway.StatusGateway;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
+import de.gedoplan.v5t11.fahrzeuge.service.FahrzeugPositionService;
 import de.gedoplan.v5t11.fahrzeuge.service.ParcoursService;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.domain.attribute.DecoderAdr;
@@ -108,6 +109,9 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
 
   @Inject
   ParcoursService parcoursService;
+
+  @Inject
+  FahrzeugPositionService fahrzeugPositionService;
 
   @Inject
   VaadinChangePushBroadcaster pushBroadcaster;
@@ -385,6 +389,7 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     }
 
     this.fahrzeug = this.fahrzeugRepository.merge(this.fahrzeug);
+    this.fahrzeugPositionService.aktualisiereGezogene(this.fahrzeug.getBetriebsnummer());
     this.currentFahrzeugHolder.setCurrentFahrzeug(this.fahrzeug);
     refreshAll();
     return true;

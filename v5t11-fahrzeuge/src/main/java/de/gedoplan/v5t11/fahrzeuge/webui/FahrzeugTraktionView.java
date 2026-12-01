@@ -3,6 +3,7 @@ package de.gedoplan.v5t11.fahrzeuge.webui;
 import de.gedoplan.baselibs.utils.util.ResourceUtil;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
+import de.gedoplan.v5t11.fahrzeuge.service.FahrzeugPositionService;
 import de.gedoplan.v5t11.vaadincommon.ui.MainLayout;
 
 import com.flowingcode.vaadin.addons.twincolgrid.TwinColGrid;
@@ -53,6 +54,9 @@ public class FahrzeugTraktionView extends VerticalLayout implements BeforeEnterO
 
   @Inject
   FahrzeugRepository fahrzeugRepository;
+
+  @Inject
+  FahrzeugPositionService fahrzeugPositionService;
 
   @Inject
   Validator validator;
@@ -196,6 +200,7 @@ public class FahrzeugTraktionView extends VerticalLayout implements BeforeEnterO
     entfernte.forEach(this.fahrzeugRepository::merge);
     neu.forEach(this.fahrzeugRepository::merge);
     this.fahrzeug = this.fahrzeugRepository.merge(this.fahrzeug);
+    this.fahrzeugPositionService.aktualisiereGezogene(this.fahrzeug.getBetriebsnummer());
     this.currentFahrzeugHolder.setCurrentFahrzeug(this.fahrzeug);
 
     navigateToControl();

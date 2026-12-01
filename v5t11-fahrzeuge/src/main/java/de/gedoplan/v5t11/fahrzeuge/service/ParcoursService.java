@@ -250,13 +250,23 @@ public class ParcoursService {
    * @return Nachbar oder leer, wenn keiner existiert (z. B. Stumpfgleis)
    */
   public Optional<Nachbar> findNachbar(Gleis gleis, boolean inZaehlrichtung) {
-    return findFahrstrassen(gleis)
+    List<Nachbar> nachbarn = findFahrstrassen(gleis)
         .stream()
         .filter(fs -> fs.getStart().isZaehlrichtung() == inZaehlrichtung)
         .filter(this::weichenstellungKorrekt)
         .map(fs -> findGleisById(fs.getEnde().getId()).map(g -> new Nachbar(g, fs.getEnde().isZaehlrichtung())))
         .flatMap(Optional::stream)
-        .findAny();
+        .distinct()
+        .toList();
+
+    if (nachbarn.size() > 1) {
+      // Darf bei konsistenten Weichenstellungen nicht vorkommen
+      this.logger.errorf("Nachbarsuche für %s (%s) mehrdeutig: %s", gleis.getId(),
+          inZaehlrichtung ? "in Zählrichtung" : "gegen Zählrichtung", nachbarn);
+      return Optional.empty();
+    }
+
+    return nachbarn.stream().findFirst();
   }
 
   public Gleis findGleisVor(Gleis gleis) {

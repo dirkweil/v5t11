@@ -103,6 +103,10 @@ public class FahrzeugPositionService {
       position.setLastChangeMillis(now);
       this.eventFirer.fire(position, Changed.Literal.INSTANCE);
     }
+
+    if (bewegt) {
+      aktualisiereGezogene(fahrzeug, this.parcoursService::findNachbar);
+    }
   }
 
   /**
@@ -155,12 +159,62 @@ public class FahrzeugPositionService {
    */
   boolean bewege(FahrzeugPosition position, Gleis gleis, long streckeMm,
       BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
-    boolean zaehlrichtung = position.isZaehlrichtung();
-    boolean inZaehlrichtung = zaehlrichtung != position.isRueckwaerts();
+    boolean inZaehlrichtung = position.isZaehlrichtung() != position.isRueckwaerts();
     long abstand = inZaehlrichtung ? position.getAbstand() + streckeMm : position.getAbstand() - streckeMm;
 
+    Ziel ziel = verschiebe(position.getBetriebsnummer(), gleis, abstand, position.isZaehlrichtung(), inZaehlrichtung, false,
+        nachbarSuche);
+
+    return uebernehme(position, ziel);
+  }
+
+  /**
+   * Ergebnis einer Verschiebung entlang der Gleise.
+   *
+   * @param gleis         Zielgleis ({@code null} = unbekannt)
+   * @param abstand       Abstand im Zielgleis
+   * @param zaehlrichtung Orientierung des Fahrzeugs im Zielgleis
+   */
+  record Ziel(Gleis gleis, long abstand, boolean zaehlrichtung) {
+  }
+
+  private boolean uebernehme(FahrzeugPosition position, Ziel ziel) {
+    if (ziel.gleis() == null) {
+      if (position.getGleisId() == null) {
+        return false;
+      }
+      position.setGleisId(null);
+      return true;
+    }
+
+    boolean geaendert = !ziel.gleis().getId().equals(position.getGleisId())
+        || (int) ziel.abstand() != position.getAbstand()
+        || ziel.zaehlrichtung() != position.isZaehlrichtung();
+    if (geaendert) {
+      position.setGleisId(ziel.gleis().getId());
+      position.setAbstand((int) ziel.abstand());
+      position.setZaehlrichtung(ziel.zaehlrichtung());
+    }
+    return geaendert;
+  }
+
+  /**
+   * Von einem (ggf. außerhalb des Gleises liegenden) Abstand aus auf das passende Gleis wechseln.
+   *
+   * @param abstand           Abstand relativ zum Anfang von {@code gleis}; darf außerhalb von 0..Länge liegen
+   * @param zaehlrichtung     Orientierung des Fahrzeugs im Ausgangsgleis
+   * @param inZaehlrichtung   Richtung, in der der Überhang abgetragen wird
+   * @param laengeErforderlich bei {@code true} ist ein Gleis ohne Länge ein Fehler (Ziel unbekannt)
+   */
+  Ziel verschiebe(String betriebsnummer, Gleis gleis, long abstand, boolean zaehlrichtung, boolean inZaehlrichtung,
+      boolean laengeErforderlich, BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
     for (int i = 0; i < MAX_GLEISWECHSEL; ++i) {
       Integer laenge = gleis.getLaenge();
+      if (laenge == null && laengeErforderlich) {
+        this.logger.errorf("%s: Gleis %s ohne Länge", betriebsnummer, gleis.getId());
+        return new Ziel(null, 0, zaehlrichtung);
+      }
+
       long ueberhang;
       if (inZaehlrichtung) {
         if (laenge == null || abstand <= laenge) {
@@ -176,8 +230,12 @@ public class FahrzeugPositionService {
 
       Nachbar nachbar = nachbarSuche.apply(gleis, inZaehlrichtung).orElse(null);
       Integer nachbarLaenge = nachbar == null ? null : nachbar.gleis().getLaenge();
+      if (nachbar != null && !nachbar.zaehlrichtung() && nachbarLaenge == null && laengeErforderlich) {
+        this.logger.errorf("%s: Gleis %s ohne Länge", betriebsnummer, nachbar.gleis().getId());
+        return new Ziel(null, 0, zaehlrichtung);
+      }
       if (nachbar == null || (!nachbar.zaehlrichtung() && nachbarLaenge == null)) {
-        this.logger.warnf("%s: Ende von %s erreicht", position.getBetriebsnummer(), gleis.getId());
+        this.logger.warnf("%s: Ende von %s erreicht", betriebsnummer, gleis.getId());
         abstand = inZaehlrichtung ? laenge : 0;
         break;
       }
@@ -188,14 +246,69 @@ public class FahrzeugPositionService {
       gleis = nachbar.gleis();
     }
 
-    boolean geaendert = !gleis.getId().equals(position.getGleisId())
-        || (int) abstand != position.getAbstand()
-        || zaehlrichtung != position.isZaehlrichtung();
-    if (geaendert) {
-      position.setGleisId(gleis.getId());
-      position.setAbstand((int) abstand);
-      position.setZaehlrichtung(zaehlrichtung);
+    return new Ziel(gleis, abstand, zaehlrichtung);
+  }
+
+  /**
+   * Positionen der gezogenen Fahrzeuge eines Zugfahrzeugs aus dessen Position neu berechnen.
+   * Das Fahrzeug wird neu gelesen, damit es managed ist.
+   */
+  @Transactional
+  public void aktualisiereGezogene(String betriebsnummer) {
+    Fahrzeug zug = this.fahrzeugRepository.findById(betriebsnummer).orElse(null);
+    if (zug != null) {
+      aktualisiereGezogene(zug, this.parcoursService::findNachbar);
     }
-    return geaendert;
+  }
+
+  /**
+   * Positionen der gezogenen Fahrzeuge berechnen (siehe {@link #aktualisiereGezogene(String)}).
+   * Die Kette liegt hinten am Zugfahrzeug, wenn {@code zugGegenlaeufig} nicht gesetzt ist, sonst vorne.
+   * Die Fahrtrichtung (ziehen/schieben) spielt keine Rolle.
+   */
+  void aktualisiereGezogene(Fahrzeug zug, BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
+    if (zug.getGezogeneFahrzeuge() == null || zug.getGezogeneFahrzeuge().isEmpty()) {
+      return;
+    }
+
+    FahrzeugPosition zugPosition = zug.getPosition();
+    Gleis zugGleis = zugPosition.getGleisId() == null
+        ? null
+        : this.parcoursService.findGleisById(zugPosition.getGleisId()).orElse(null);
+    if (zugGleis == null && zugPosition.getGleisId() != null) {
+      this.logger.warnf("%s: Gleis %s unbekannt", zug.getBetriebsnummer(), zugPosition.getGleisId());
+    }
+
+    boolean zugZaehlrichtung = zugPosition.isZaehlrichtung();
+    // Richtung der Kette ab dem Zugfahrzeug (in Zählrichtung?)
+    boolean kettenInZaehlrichtung = zug.isZugGegenlaeufig() ? zugZaehlrichtung : !zugZaehlrichtung;
+
+    long summeLaengen = zug.getLaenge(); // Länge Zugfahrzeug + 2 * Längen davor liegender gezogener (s. u.)
+    boolean unbekannt = zugGleis == null;
+
+    for (Fahrzeug gezogen : zug.getGezogeneFahrzeuge()) {
+      long laenge = Math.max(gezogen.getLaenge(), 0);
+      long s = (summeLaengen + laenge) / 2;
+      summeLaengen += 2 * laenge;
+
+      FahrzeugPosition position = gezogen.getPosition();
+      Ziel ziel;
+      if (unbekannt) {
+        ziel = new Ziel(null, 0, zugZaehlrichtung);
+      } else {
+        long abstand = kettenInZaehlrichtung ? zugPosition.getAbstand() + s : zugPosition.getAbstand() - s;
+        ziel = verschiebe(gezogen.getBetriebsnummer(), zugGleis, abstand, zugZaehlrichtung, kettenInZaehlrichtung, true,
+            nachbarSuche);
+        if (ziel.gleis() == null) {
+          // Alle weiter hinten liegenden Fahrzeuge ebenfalls unbekannt
+          unbekannt = true;
+        }
+      }
+
+      if (uebernehme(position, ziel)) {
+        position.setLastChangeMillis(System.currentTimeMillis());
+        this.eventFirer.fire(position, Changed.Literal.INSTANCE);
+      }
+    }
   }
 }
