@@ -107,7 +107,9 @@ public class FahrzeugPositionService {
       zeitpunkt = System.currentTimeMillis();
     }
     if (zeitpunkt < position.getLastChangeMillis()) {
-      return;
+      // Meldung ist älter als die Zeitbasis der Position (z. B. Scheduler war schneller):
+      // Zustand trotzdem übernehmen, aber keine negative Strecke berechnen
+      zeitpunkt = position.getLastChangeMillis();
     }
 
     if (decoder == null || !decoder.isAktiv()) {
@@ -151,6 +153,11 @@ public class FahrzeugPositionService {
    */
   private boolean berechnePosition(Fahrzeug fahrzeug, FahrzeugPosition position, long zeitpunkt) {
     if (position.getFahrstufe() == 0 || position.getLastChangeMillis() <= 0) {
+      return false;
+    }
+
+    if (!this.statusService.isFahrbereit()) {
+      // Ohne Gleisspannung bzw. bei Kurzschluss bewegt sich nichts
       return false;
     }
 
