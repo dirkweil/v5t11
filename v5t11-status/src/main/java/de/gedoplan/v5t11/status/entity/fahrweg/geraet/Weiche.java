@@ -9,9 +9,6 @@ import de.gedoplan.v5t11.util.domain.attribute.WeichenStellung;
 import de.gedoplan.v5t11.util.domain.entity.fahrweg.geraet.AbstractWeiche;
 import de.gedoplan.v5t11.util.misc.Delay;
 import jakarta.json.bind.annotation.JsonbTransient;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -23,19 +20,13 @@ import lombok.Getter;
  *
  * @author dw
  */
-@Entity
-@Table(name = Weiche.TABLE_NAME)
 @XmlAccessorType(XmlAccessType.NONE)
 public class Weiche extends AbstractWeiche implements FunktionsdecoderGeraet {
 
-  public static final String TABLE_NAME = "ST_WEICHE";
-
   @Getter(onMethod_ = @JsonbTransient)
-  @Transient
   private FunktionsdecoderZuordnung funktionsdecoderZuordnung;
 
   @XmlAttribute
-  @Transient
   private boolean invertiert;
 
   /**
@@ -46,7 +37,6 @@ public class Weiche extends AbstractWeiche implements FunktionsdecoderGeraet {
    * Servodecoder erzwingen ihre Stellung und sind stets gesichert.
    */
   @Getter(onMethod_ = @JsonbTransient)
-  @Transient
   private volatile boolean stellungGesichert;
 
   /**
