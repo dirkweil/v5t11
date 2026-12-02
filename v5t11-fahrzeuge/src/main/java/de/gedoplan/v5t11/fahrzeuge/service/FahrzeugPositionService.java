@@ -65,6 +65,8 @@ public class FahrzeugPositionService {
       return;
     }
 
+    this.logger.trace("Hintergrund-Positionsberechnung");
+
     for (Fahrzeug fahrzeug : this.fahrzeugRepository.findOhneZugFahrzeugSortedByBetriebsnummer()) {
       String betriebsnummer = fahrzeug.getBetriebsnummer();
       try {
@@ -86,6 +88,13 @@ public class FahrzeugPositionService {
 
     Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
     if (decoder != null) {
+      this.logger.tracef("%s: fahrstufe %d/%s -> %d/%s",
+          fahrzeug.getBetriebsnummer(),
+          fahrzeug.getPosition().getFahrstufe(),
+          fahrzeug.getPosition().isRueckwaerts() ? "rückwärts" : "vorwärts",
+          decoder.getFahrstufe(),
+          decoder.isRueckwaerts() ? "rückwärts" : "vorwärts");
+
       aktualisiere(fahrzeug.getBetriebsnummer(), decoder.getLastChangeMillis());
     }
   }
@@ -121,21 +130,14 @@ public class FahrzeugPositionService {
     if (decoder == null || !decoder.isAktiv()) {
       fahrstufe = 0;
     } else {
-      if (fahrstufe != 0) {
-        this.logger.debugf("%s: Fahrstufe %d, %s",
-            betriebsnummer,
-            position.getFahrstufe(),
-            position.isRueckwaerts() ? "rückwärts" : "vorwärts");
-      }
-
       bewegt = berechnePosition(fahrzeug, position, zeitpunkt);
       if (bewegt) {
-        this.logger.debugf("%s: %s, %d mm, %s",
+        this.logger.debugf("%s: neue Position %s, %d mm, %s",
             betriebsnummer, position.getGleisId(),
             position.getAbstand(),
-            position.isZaehlrichtung() ? "in Zählrichtung" : "gegen Zählrichtung");
+            position.isZaehlrichtung() ? "iZr" : "gZr");
       }
-      
+
       fahrstufe = decoder.getFahrstufe();
       rueckwaerts = decoder.isRueckwaerts();
     }
@@ -306,6 +308,12 @@ public class FahrzeugPositionService {
    * @param kd          Korrekturdifferenz in mm (Soll-Frontposition minus berechnete Frontposition)
    */
   record Kandidat(Fahrzeug fahrzeug, Fahrzeug zugFahrzeug, long kd) {
+    String getDescription() {
+      return this.zugFahrzeug() != null
+          ? String.format("%s (%s), kd=%d mm",
+              this.fahrzeug().getBetriebsnummer(), this.zugFahrzeug().getBetriebsnummer(), this.kd())
+          : String.format("%s, kd=%d mm", this.fahrzeug().getBetriebsnummer(), this.kd());
+    }
   }
 
   /**
@@ -317,14 +325,13 @@ public class FahrzeugPositionService {
     }
 
     try {
-      for (Kandidat k : findeAusloeser(gleis, this.fahrzeugRepository.findOhneZugFahrzeugSortedByBetriebsnummer(),
-          this.parcoursService::findNachbar, this.parcoursService::findGleisById)) {
-        if (k.zugFahrzeug() != null) {
-          this.logger.infof("Gleis %s besetzt: %s (Zugfahrzeug %s), kd=%d mm",
-              gleis.getId(), k.fahrzeug().getBetriebsnummer(), k.zugFahrzeug().getBetriebsnummer(), k.kd());
-        } else {
-          this.logger.infof("Gleis %s besetzt: %s, kd=%d mm",
-              gleis.getId(), k.fahrzeug().getBetriebsnummer(), k.kd());
+      List<Kandidat> kandidaten = findeAusloeser(gleis,
+          this.fahrzeugRepository.findOhneZugFahrzeugSortedByBetriebsnummer(),
+          this.parcoursService::findNachbar, this.parcoursService::findGleisById);
+      if (this.logger.isDebugEnabled()) {
+        this.logger.debugf("Kandidaten für Besetztmeldung Gleis %s:", gleis.getId());
+        for (Kandidat k : kandidaten) {
+          this.logger.debugf("  " + k.getDescription());
         }
       }
     } catch (Exception e) {
@@ -343,63 +350,83 @@ public class FahrzeugPositionService {
       Function<BereichselementId, Optional<Gleis>> gleisSuche) {
     Nachbar vor = nachbarSuche.apply(g, false).orElse(null);
     Nachbar nach = nachbarSuche.apply(g, true).orElse(null);
+    this.logger.debugf("*** g=%s, vor=%s, nach=%s",
+        g.getId(),
+        vor != null ? vor.gleis().getId() : null,
+        nach != null ? nach.gleis().getId() : null);
 
     List<Kandidat> ergebnis = new ArrayList<>();
-    for (Fahrzeug z : fahrzeuge) {
-      FahrzeugPosition zPosition = z.getPosition();
-      Fahrzeugdecoder decoder = z.getFahrzeugdecoder();
-      if (zPosition == null || decoder == null || !decoder.isAktiv() || zPosition.getFahrstufe() == 0) {
+    for (Fahrzeug f : fahrzeuge) {
+      FahrzeugPosition fPosition = f.getPosition();
+      Fahrzeugdecoder decoder = f.getFahrzeugdecoder();
+      if (fPosition == null || decoder == null || !decoder.isAktiv() || fPosition.getFahrstufe() == 0) {
         continue;
       }
 
       // Auslösendes Fahrzeug: Einzelfahrzeug bzw. Zugfahrzeug (Ziehen) oder letzter Wagen (Schieben)
-      Fahrzeug f = z;
-      Fahrzeug zug = null;
-      boolean zugFuehrt = z.isZugGegenlaeufig() == zPosition.isRueckwaerts();
-      if (!z.getGezogeneFahrzeuge().isEmpty() && !zugFuehrt) {
-        f = z.getGezogeneFahrzeuge().get(z.getGezogeneFahrzeuge().size() - 1);
-        zug = z;
+      Fahrzeug aFz = f;
+      Fahrzeug zFz = null;
+      boolean zugWirdGeschoben = f.isZugGegenlaeufig() != fPosition.isRueckwaerts();
+      if (!f.getGezogeneFahrzeuge().isEmpty() && zugWirdGeschoben) {
+        aFz = f.getGezogeneFahrzeuge().get(f.getGezogeneFahrzeuge().size() - 1);
+        zFz = f;
       }
 
-      FahrzeugPosition fPosition = f.getPosition();
-      if (fPosition == null || fPosition.getGleisId() == null) {
+      this.logger.debugf("*** aFz=%s, zFz=%s", aFz.getBetriebsnummer(), zFz == null ? null : zFz.getBetriebsnummer());
+
+      FahrzeugPosition aFzPos = aFz.getPosition();
+      this.logger.debugf("*** aFzPos=%s", aFzPos);
+      if (aFzPos == null || aFzPos.getGleisId() == null) {
         continue;
       }
 
       // Fahrtrichtung bezogen auf die Zählrichtung des Gleises, auf dem f vermutet wird
-      boolean inZaehlrichtung = fPosition.isZaehlrichtung() != zPosition.isRueckwaerts();
-      long front = fPosition.getAbstand() + (inZaehlrichtung ? 1 : -1) * (f.getLaenge() / 2L);
+      boolean aFzInZaehlrichtung = aFzPos.isZaehlrichtung() != fPosition.isRueckwaerts();
+      long aFzFront = aFzPos.getAbstand() + (aFzInZaehlrichtung ? 1 : -1) * (aFz.getLaenge() / 2L);
 
-      Gleis fGleis = gleisSuche.apply(fPosition.getGleisId()).orElse(null);
-      if (fGleis == null) {
+      Gleis aFzGleis = gleisSuche.apply(aFzPos.getGleisId()).orElse(null);
+      this.logger.debugf("*** aFzGleis=%s", aFzGleis);
+      if (aFzGleis == null) {
         continue;
       }
 
       Long soll = null;
-      if (fPosition.getGleisId().equals(g.getId())) {
+      if (aFzPos.getGleisId().equals(g.getId())) {
+        this.logger.debugf("*** aFz liegt auf Gleis %s", g.getId());
         // Front liegt (soll) am Gleisanfang bzw. -ende, je nach Fahrtrichtung
-        if (inZaehlrichtung) {
+        if (aFzInZaehlrichtung) {
           soll = 0L;
         } else if (g.getLaenge() != null) {
           soll = (long) g.getLaenge();
         }
-      } else if (kommtAuf(fPosition, vor, inZaehlrichtung) || kommtAuf(fPosition, nach, inZaehlrichtung)) {
-        // Front liegt (soll) am Ende des Gleises, das an g grenzt
-        if (!inZaehlrichtung) {
-          soll = 0L;
-        } else if (fGleis.getLaenge() != null) {
-          soll = (long) fGleis.getLaenge();
-        }
       } else {
-        continue;
+        boolean aufNachbar = false;
+        if (kommtAuf(aFzPos, vor, aFzInZaehlrichtung)) {
+          aufNachbar = true;
+          this.logger.debugf("*** aFz kommt auf Gleis %s von Gleis %s", g.getId(), vor.gleis().getId());
+        } else if (kommtAuf(aFzPos, nach, aFzInZaehlrichtung)) {
+          aufNachbar = true;
+          this.logger.debugf("*** aFz kommt auf Gleis %s von Gleis %s", g.getId(), nach.gleis().getId());
+        }
+        if (!aufNachbar) {
+          this.logger.debugf("*** aFz kommt nicht auf Gleis %s", g.getId());
+          continue;
+        }
+        
+        // Front liegt (soll) am Ende des Gleises, das an g grenzt
+        if (!aFzInZaehlrichtung) {
+          soll = 0L;
+        } else if (aFzGleis.getLaenge() != null) {
+          soll = (long) aFzGleis.getLaenge();
+        }
       }
 
       if (soll == null) {
-        this.logger.warnf("%s: Gleis ohne Länge, keine Korrekturdifferenz berechenbar", f.getBetriebsnummer());
+        this.logger.warnf("%s: Gleis ohne Länge, keine Korrekturdifferenz berechenbar", aFz.getBetriebsnummer());
         continue;
       }
 
-      ergebnis.add(new Kandidat(f, zug, soll - front));
+      ergebnis.add(new Kandidat(aFz, zFz, soll - aFzFront));
     }
     return ergebnis;
   }
