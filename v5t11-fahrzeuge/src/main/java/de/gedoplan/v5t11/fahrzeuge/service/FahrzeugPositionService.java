@@ -10,10 +10,16 @@ import de.gedoplan.v5t11.util.cdi.Changed;
 import de.gedoplan.v5t11.util.cdi.EventFirer;
 import io.quarkus.scheduler.Scheduled;
 import io.quarkus.scheduler.Scheduled.ConcurrentExecution;
+import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.event.ObservesAsync;
 import jakarta.enterprise.event.TransactionPhase;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -290,6 +296,122 @@ public class FahrzeugPositionService {
     }
 
     return new Ziel(gleis, abstand, zaehlrichtung);
+  }
+
+  /**
+   * Auslösendes Fahrzeug einer Besetztmeldung samt Korrekturdifferenz.
+   *
+   * @param fahrzeug    Fahrzeug, dessen Front die Meldung wahrscheinlich ausgelöst hat
+   * @param zugFahrzeug Zugfahrzeug, falls {@code fahrzeug} ein gezogenes Fahrzeug ist, sonst {@code null}
+   * @param kd          Korrekturdifferenz in mm (Soll-Frontposition minus berechnete Frontposition)
+   */
+  record Kandidat(Fahrzeug fahrzeug, Fahrzeug zugFahrzeug, long kd) {
+  }
+
+  /**
+   * Reaktion auf Gleisänderungen: bei Besetztmeldung das auslösende Fahrzeug suchen und loggen.
+   */
+  synchronized void gleisChanged(@ObservesAsync @Changed Gleis gleis) {
+    if (!gleis.isBesetzt() || !this.statusService.isFahrbereit()) {
+      return;
+    }
+
+    try {
+      for (Kandidat k : findeAusloeser(gleis, this.fahrzeugRepository.findOhneZugFahrzeugSortedByBetriebsnummer(),
+          this.parcoursService::findNachbar, this.parcoursService::findGleisById)) {
+        if (k.zugFahrzeug() != null) {
+          this.logger.infof("Gleis %s besetzt: %s (Zugfahrzeug %s), kd=%d mm",
+              gleis.getId(), k.fahrzeug().getBetriebsnummer(), k.zugFahrzeug().getBetriebsnummer(), k.kd());
+        } else {
+          this.logger.infof("Gleis %s besetzt: %s, kd=%d mm",
+              gleis.getId(), k.fahrzeug().getBetriebsnummer(), k.kd());
+        }
+      }
+    } catch (Exception e) {
+      this.logger.errorf(e, "Fehler bei der Suche nach dem Auslöser der Besetztmeldung für Gleis %s", gleis.getId());
+    }
+  }
+
+  /**
+   * Fahrzeuge suchen, die die Besetztmeldung des Gleises {@code g} wahrscheinlich ausgelöst haben.
+   *
+   * @param g         neu besetztes Gleis
+   * @param fahrzeuge Einzel- und Zugfahrzeuge (keine gezogenen Fahrzeuge)
+   */
+  List<Kandidat> findeAusloeser(Gleis g, Collection<Fahrzeug> fahrzeuge,
+      BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche,
+      Function<BereichselementId, Optional<Gleis>> gleisSuche) {
+    Nachbar vor = nachbarSuche.apply(g, false).orElse(null);
+    Nachbar nach = nachbarSuche.apply(g, true).orElse(null);
+
+    List<Kandidat> ergebnis = new ArrayList<>();
+    for (Fahrzeug z : fahrzeuge) {
+      FahrzeugPosition zPosition = z.getPosition();
+      Fahrzeugdecoder decoder = z.getFahrzeugdecoder();
+      if (zPosition == null || decoder == null || !decoder.isAktiv() || zPosition.getFahrstufe() == 0) {
+        continue;
+      }
+
+      // Auslösendes Fahrzeug: Einzelfahrzeug bzw. Zugfahrzeug (Ziehen) oder letzter Wagen (Schieben)
+      Fahrzeug f = z;
+      Fahrzeug zug = null;
+      boolean zugFuehrt = z.isZugGegenlaeufig() == zPosition.isRueckwaerts();
+      if (!z.getGezogeneFahrzeuge().isEmpty() && !zugFuehrt) {
+        f = z.getGezogeneFahrzeuge().get(z.getGezogeneFahrzeuge().size() - 1);
+        zug = z;
+      }
+
+      FahrzeugPosition fPosition = f.getPosition();
+      if (fPosition == null || fPosition.getGleisId() == null) {
+        continue;
+      }
+
+      // Fahrtrichtung bezogen auf die Zählrichtung des Gleises, auf dem f vermutet wird
+      boolean inZaehlrichtung = fPosition.isZaehlrichtung() != zPosition.isRueckwaerts();
+      long front = fPosition.getAbstand() + (inZaehlrichtung ? 1 : -1) * (f.getLaenge() / 2L);
+
+      Gleis fGleis = gleisSuche.apply(fPosition.getGleisId()).orElse(null);
+      if (fGleis == null) {
+        continue;
+      }
+
+      Long soll = null;
+      if (fPosition.getGleisId().equals(g.getId())) {
+        // Front liegt (soll) am Gleisanfang bzw. -ende, je nach Fahrtrichtung
+        if (inZaehlrichtung) {
+          soll = 0L;
+        } else if (g.getLaenge() != null) {
+          soll = (long) g.getLaenge();
+        }
+      } else if (kommtAuf(fPosition, vor, inZaehlrichtung) || kommtAuf(fPosition, nach, inZaehlrichtung)) {
+        // Front liegt (soll) am Ende des Gleises, das an g grenzt
+        if (!inZaehlrichtung) {
+          soll = 0L;
+        } else if (fGleis.getLaenge() != null) {
+          soll = (long) fGleis.getLaenge();
+        }
+      } else {
+        continue;
+      }
+
+      if (soll == null) {
+        this.logger.warnf("%s: Gleis ohne Länge, keine Korrekturdifferenz berechenbar", f.getBetriebsnummer());
+        continue;
+      }
+
+      ergebnis.add(new Kandidat(f, zug, soll - front));
+    }
+    return ergebnis;
+  }
+
+  /**
+   * Fährt ein Fahrzeug auf dem Nachbargleis in Richtung des Ausgangsgleises?
+   * {@code Nachbar.zaehlrichtung} beschreibt die Durchfahrrichtung beim Wegfahren vom Ausgangsgleis; Annäherung ist die Gegenrichtung.
+   */
+  private static boolean kommtAuf(FahrzeugPosition position, Nachbar nachbar, boolean inZaehlrichtung) {
+    return nachbar != null
+        && nachbar.gleis().getId().equals(position.getGleisId())
+        && inZaehlrichtung == !nachbar.zaehlrichtung();
   }
 
   /**

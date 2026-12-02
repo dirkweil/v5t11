@@ -1,9 +1,13 @@
 package de.gedoplan.v5t11.fahrzeuge.service;
 
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
+import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugPosition;
+import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeugdecoder;
 import de.gedoplan.v5t11.fahrzeuge.service.ParcoursService.Nachbar;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
@@ -179,5 +183,90 @@ class FahrzeugPositionServiceTest {
     Gleis ohne = gleis("G9@B", null);
     var ziel = this.service.verschiebe("V2", ohne, 100, true, true, true, this.suche);
     assertEquals(null, ziel.gleis());
+  }
+
+  // ---------- Auslöser von Besetztmeldungen ----------
+
+  private Fahrzeug fahrzeug(String nr, Gleis gleis, int abstand, boolean zaehlrichtung, boolean rueckwaerts, int fahrstufe) {
+    Fahrzeug f = new Fahrzeug(nr);
+    f.setLaenge(100);
+    Fahrzeugdecoder decoder = new Fahrzeugdecoder(null, null, new ArrayList<>(), new ArrayList<>());
+    decoder.setAktiv(true);
+    f.setFahrzeugdecoder(decoder);
+    FahrzeugPosition p = f.getPosition();
+    p.setGleisId(gleis.getId());
+    p.setAbstand(abstand);
+    p.setZaehlrichtung(zaehlrichtung);
+    p.setRueckwaerts(rueckwaerts);
+    p.setFahrstufe(fahrstufe);
+    return f;
+  }
+
+  private List<FahrzeugPositionService.Kandidat> ausloeser(Gleis g, Fahrzeug... fahrzeuge) {
+    return this.service.findeAusloeser(g, List.of(fahrzeuge), this.suche,
+        id -> Optional.of(Map.of(this.g1.getId(), this.g1, this.g2.getId(), this.g2, this.g3.getId(), this.g3).get(id)));
+  }
+
+  @Test
+  void ausloeserAufGleisInZaehlrichtung() {
+    var k = ausloeser(this.g1, fahrzeug("V1", this.g1, 300, true, false, 5));
+    assertEquals(1, k.size());
+    assertEquals(-350, k.get(0).kd());
+  }
+
+  @Test
+  void ausloeserAufGleisGegenZaehlrichtung() {
+    var k = ausloeser(this.g1, fahrzeug("V1", this.g1, 300, true, true, 5));
+    assertEquals(1, k.size());
+    assertEquals(750, k.get(0).kd());
+  }
+
+  @Test
+  void ausloeserAufGleisVor() {
+    // g3 wird gegenläufig an g1 angeschlossen: Annäherung an g1 in Zählrichtung von g3
+    var k = ausloeser(this.g1, fahrzeug("V1", this.g3, 700, true, false, 5));
+    assertEquals(1, k.size());
+    assertEquals(50, k.get(0).kd());
+  }
+
+  @Test
+  void ausloeserAufGleisNach() {
+    // g2 -> Annäherung an g1 gegen Zählrichtung
+    var k = ausloeser(this.g1, fahrzeug("V1", this.g2, 200, true, true, 5));
+    assertEquals(1, k.size());
+    assertEquals(-150, k.get(0).kd());
+  }
+
+  @Test
+  void keinAusloeserWennFahrzeugWegFaehrt() {
+    assertTrue(ausloeser(this.g1, fahrzeug("V1", this.g2, 200, true, false, 5)).isEmpty());
+  }
+
+  @Test
+  void keinAusloeserBeiStillstand() {
+    assertTrue(ausloeser(this.g1, fahrzeug("V1", this.g1, 300, true, false, 0)).isEmpty());
+  }
+
+  @Test
+  void ausloeserBeiGeschobenemZugIstLetzterWagen() {
+    Fahrzeug zug = fahrzeug("Z", this.g1, 600, true, true, 5);
+    Fahrzeug wagen = fahrzeug("W", this.g1, 300, true, false, 0);
+    zug.getGezogeneFahrzeuge().add(wagen);
+    var k = ausloeser(this.g1, zug);
+    assertEquals(1, k.size());
+    assertEquals(wagen, k.get(0).fahrzeug());
+    assertEquals(zug, k.get(0).zugFahrzeug());
+    assertEquals(750, k.get(0).kd());
+  }
+
+  @Test
+  void ausloeserBeiGezogenemZugIstZugfahrzeug() {
+    Fahrzeug zug = fahrzeug("Z", this.g1, 600, true, false, 5);
+    zug.getGezogeneFahrzeuge().add(fahrzeug("W", this.g1, 300, true, false, 0));
+    var k = ausloeser(this.g1, zug);
+    assertEquals(1, k.size());
+    assertEquals(zug, k.get(0).fahrzeug());
+    assertEquals(null, k.get(0).zugFahrzeug());
+    assertEquals(-650, k.get(0).kd());
   }
 }
