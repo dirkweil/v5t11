@@ -105,8 +105,7 @@
     </SXBM1>
 
     <HEBM8 id="BM-2019-5" adr="1057" einbauOrt="HBf Einfahrt links">
-      <Gleis idx="0" bereich="HBf" name="W3" />
-      <Gleis idx="0" bereich="HBf" name="W4" />
+      <Gleis idx="0" bereich="HBf" name="W3+W4" />
       <Gleis idx="1" bereich="HBf" name="W5" />
       <Gleis idx="2" bereich="HBf" name="W2" />
       <Gleis idx="3" bereich="HBf" name="W1" />
@@ -143,8 +142,7 @@
       <Gleis idx="1" bereich="HBf" name="21" />
       <Gleis idx="2" bereich="HBf" name="22" />
       <Gleis idx="3" bereich="HBf" name="W13" />
-      <Gleis idx="4" bereich="HBf" name="W14" />
-      <Gleis idx="4" bereich="HBf" name="W15" />
+      <Gleis idx="4" bereich="HBf" name="W14+W15" />
       <Gleis idx="5" bereich="HBf" name="W16" />
       <Gleis idx="6" bereich="HBf" name="23" />
       <Gleis idx="7" bereich="HBf" name="24" />
@@ -154,19 +152,16 @@
       <Gleis idx="0" bereich="HBf" name="W17" />
       <Gleis idx="1" bereich="HBf" name="W18" />
       <Gleis idx="2" bereich="HBf" name="W19" />
-      <Gleis idx="3" bereich="HBf" name="W20" />
-      <Gleis idx="3" bereich="HBf" name="W22" />
+      <Gleis idx="3" bereich="HBf" name="W20+W22" />
       <Gleis idx="4" bereich="HBf" name="W21" />
       <Gleis idx="5" bereich="HBf" name="W23" />
       <Gleis idx="6" bereich="HBf" name="W24" />
-      <Gleis idx="7" bereich="HBf" name="W25" />
-      <Gleis idx="7" bereich="HBf" name="W26" />
+      <Gleis idx="7" bereich="HBf" name="W25+W26" />
     </BMMiba3>
 
     <HEBM8 id="BM-2019-3" adr="1062" einbauOrt="HBf Ausfahrt rechts">
       <Gleis idx="0" bereich="HBf" name="105" />
-      <Gleis idx="1" bereich="HBf" name="W27" />
-      <Gleis idx="1" bereich="HBf" name="W28" />
+      <Gleis idx="1" bereich="HBf" name="W27+W28" />
       <Gleis idx="2" bereich="HBf" name="307" />
       <Gleis idx="3" bereich="HBf" name="W29" />
       <Gleis idx="4" bereich="HBf" name="W30" />

@@ -371,8 +371,8 @@
       <Gleis lage="W,O" name="4" bereich="HBf" label="true"/>
       <Gleis lage="W,O" name="4" bereich="HBf" anzahl="2"/>
       <Gleis lage="W,O" name="4" bereich="HBf" signal="R4" signalPos="S"/>
-      <Weiche lage="W|NW,O" name="14" bereich="HBf"/>
-      <Weiche lage="W,O|SO" name="15" bereich="HBf"/>
+      <Weiche lage="W|NW,O" name="14" bereich="HBf" gleis="W14+W15"/>
+      <Weiche lage="W,O|SO" name="15" bereich="HBf" gleis="W14+W15"/>
       <Gleis lage="W,O" name="24" bereich="HBf" signal="24'"/>
       <Gleis lage="W,O" name="24" bereich="HBf"/>
       <Gleis lage="W,O" name="24" bereich="HBf" label="true"/>
@@ -394,22 +394,22 @@
       <Gleis lage="W,O" name="25" bereich="HBf" label="true"/>
       <Gleis lage="W,O" name="25" bereich="HBf" anzahl="4"/>
       <Gleis lage="W,O" name="25" bereich="HBf" signal="25" signalPos="S"/>
-      <Weiche lage="NW|W,SO" name="20" bereich="HBf" signal="N21-25" signalPos="SW"/>
+      <Weiche lage="NW|W,SO" name="20" bereich="HBf" gleis="W20+W22" signal="N21-25" signalPos="SW"/>
     </Zeile>
     <Zeile>
       <Leer anzahl="3"/>
-      <Weiche lage="SW,NO|O" name="4" bereich="HBf"/>
+      <Weiche lage="SW,NO|O" name="4" bereich="HBf" gleis="W3+W4"/>
       <Weiche lage="W,O|SO" name="6" bereich="HBf"/>
       <Gleis lage="W,O" name="6" bereich="HBf" signal="P6"/>
       <Gleis lage="W,O" name="6" bereich="HBf" anzahl="6"/>
       <Gleis lage="W,O" name="6" bereich="HBf" label="true"/>
       <Gleis lage="W,O" name="6" bereich="HBf" anzahl="9"/>
       <Gleis lage="W,SO" name="6" bereich="HBf" signal="N6" signalPos="SW"/>
-      <Weiche lage="NW,SO|S" name="22" bereich="HBf"/>
+      <Weiche lage="NW,SO|S" name="22" bereich="HBf" gleis="W20+W22"/>
     </Zeile>
     <Zeile>
       <Leer anzahl="2"/>
-      <Weiche lage="SW|S,NO" name="3" bereich="HBf"/>
+      <Weiche lage="SW|S,NO" name="3" bereich="HBf" gleis="W3+W4"/>
       <Gleis lage="SW,O" name="207" bereich="HBf"/>
       <Gleis lage="W,O" name="207" bereich="HBf"/>
       <Dkw2 lage="W|NW,O|SO" name="7" bereich="HBf"/>
@@ -433,7 +433,7 @@
       <Gleis lage="W,O" name="8" bereich="HBf" anzahl="8"/>
       <Gleis lage="W,O" name="8" bereich="HBf" signal="N8" signalPos="S"/>
       <Weiche lage="W|SW,O" name="23" bereich="HBf"/>
-      <Weiche lage="NW|W,SO" name="25" bereich="HBf"/>
+      <Weiche lage="NW|W,SO" name="25" bereich="HBf" gleis="W25+W26"/>
       <Gleis lage="NW,SO" name="W24" bereich="HBf"/>
       <Gleis lage="NW,SO" name="105" bereich="HBf" label="true"/>
     </Zeile>
@@ -450,7 +450,7 @@
       <Gleis lage="W,O" name="9" bereich="HBf" signal="N9" signalPos="S"/>
       <Weiche lage="W|SW,NO" name="21" bereich="HBf"/>
       <Leer anzahl="2"/>
-      <Weiche lage="NW,S|SO" name="26" bereich="HBf"/>
+      <Weiche lage="NW,S|SO" name="26" bereich="HBf" gleis="W25+W26"/>
       <Gleis lage="NW,S" name="W24" bereich="HBf"/>
       <Gleis lage="NW,S" name="105" bereich="HBf"/>
     </Zeile>
@@ -467,7 +467,7 @@
       <Gleis lage="W,NO" name="10" bereich="HBf" signal="N10" signalPos="SO"/>
       <Leer anzahl="3"/>
       <Gleis lage="N,S" name="307" bereich="HBf" label="true"/>
-      <Weiche lage="N|NW,S" name="27" bereich="HBf"/>
+      <Weiche lage="N|NW,S" name="27" bereich="HBf" gleis="W27+W28"/>
       <Gleis lage="N,S" name="105" bereich="HBf"/>
     </Zeile>
     <Zeile>
@@ -476,7 +476,7 @@
       <Gleis lage="S,N" name="407" bereich="HBf"/>
       <Leer anzahl="21"/>
       <Gleis lage="N,S" name="307" bereich="HBf"/>
-      <Weiche lage="N,SW|S" name="28" bereich="HBf"/>
+      <Weiche lage="N,SW|S" name="28" bereich="HBf" gleis="W27+W28"/>
       <Gleis lage="N,S" name="105" bereich="HBf"/>
     </Zeile>
     <Zeile>
