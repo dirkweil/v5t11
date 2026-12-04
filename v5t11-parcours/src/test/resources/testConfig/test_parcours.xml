@@ -4,6 +4,7 @@
   <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="11" />
     <Weiche name="1" stellung="ABZWEIGEND" />
+    <Gleis name="W1" />
     <Weiche name="2" stellung="GERADE" schutz="true" />
     <Gleis name="1" />
   </Fahrstrasse>
@@ -11,13 +12,16 @@
   <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="11" />
     <Weiche name="1" stellung="GERADE" />
+    <Gleis name="W1" />
     <Weiche name="2" stellung="ABZWEIGEND" />
+    <Gleis name="W2" />
     <Gleis name="2" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="12" />
     <Weiche name="2" stellung="GERADE" />
+    <Gleis name="W2" />
     <Weiche name="1" stellung="ABZWEIGEND" schutz="true" />
     <Gleis name="2" />
   </Fahrstrasse>

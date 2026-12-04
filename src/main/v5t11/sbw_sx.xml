@@ -75,8 +75,7 @@
 
     <SXBM1 id="BM-2014-2" adr="51" einbauOrt="SBf Einfahrt">
       <Gleis idx="0" bereich="SBf" name="W6" />
-      <Gleis idx="1" bereich="SBf" name="W1" />
-      <Gleis idx="1" bereich="SBf" name="W2" />
+      <Gleis idx="1" bereich="SBf" name="W1+W2" />
       <Gleis idx="2" bereich="SBf" name="101" />
       <Gleis idx="5" bereich="SBf" name="1009" />
       <Gleis idx="6" bereich="SBf" name="105" />

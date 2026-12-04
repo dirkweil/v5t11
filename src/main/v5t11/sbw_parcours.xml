@@ -49,7 +49,7 @@
   <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="1009" />
     <Weiche name="1" bereich="SBf" stellung="ABZWEIGEND" />
-    <Gleis name="W1" bereich="SBf" />
+    <Gleis name="W1+W2" bereich="SBf" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="SBf" zaehlrichtung="false" umkehrbar="false">
@@ -102,18 +102,13 @@
   </Fahrstrasse>
 
   <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="W1" />
-    <Gleis name="W2" />
-  </Fahrstrasse>
-
-  <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="W2" />
+    <Gleis name="W1+W2" />
     <Weiche name="2" stellung="GERADE" />
     <Gleis name="101" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="W2" />
+    <Gleis name="W1+W2" />
     <Weiche name="2" stellung="ABZWEIGEND" />
     <Gleis name="105" />
   </Fahrstrasse>
@@ -341,7 +336,7 @@
   </Fahrstrasse>
 
   <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="W1" zaehlrichtung="false" />
+    <Gleis name="W1+W2" zaehlrichtung="false" />
     <Weiche name="1" stellung="GERADE" />
     <Gleis name="9a" />
   </Fahrstrasse>

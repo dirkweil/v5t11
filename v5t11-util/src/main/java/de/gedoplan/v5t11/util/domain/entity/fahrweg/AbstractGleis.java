@@ -2,7 +2,6 @@ package de.gedoplan.v5t11.util.domain.entity.fahrweg;
 
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.domain.entity.Fahrwegelement;
-import de.gedoplan.v5t11.util.domain.entity.fahrweg.geraet.AbstractWeiche;
 import de.gedoplan.v5t11.util.jsonb.JsonbShort;
 
 import jakarta.persistence.MappedSuperclass;
@@ -31,15 +30,6 @@ public abstract class AbstractGleis extends Fahrwegelement {
   @Getter(onMethod_ = @JsonbShort)
   @Setter(onMethod_ = @JsonbShort)
   private volatile boolean besetzt;
-
-  /**
-   * Ist dies ein Weichen-Gleis?
-   *
-   * @return <code>true</code>, wenn ja
-   */
-  public boolean isWeichenGleis() {
-    return getName().startsWith(AbstractWeiche.PREFIX_WEICHEN_GLEIS);
-  }
 
   protected AbstractGleis(String bereich, String name) {
     super(bereich, name);

@@ -116,7 +116,7 @@
       <Leer anzahl="1" />
       <Gleis lage="N,S" name="1009" bereich="SBf"/>
       <Leer anzahl="4" />
-      <Weiche lage="S,N|NW" name="2"/>
+      <Weiche lage="S,N|NW" name="2" gleis="W1+W2"/>
       <Gleis lage="S,N" name="1007" bereich="SBf"/>
     </Zeile>
     <Zeile>
@@ -134,7 +134,7 @@
       <Leer anzahl="2" />
       <Gleis lage="N,S" name="1009" bereich="SBf" label="true"/>
       <Leer anzahl="4" />
-      <Gleis lage="S,N" name="W1"/>
+      <Gleis lage="S,N" name="W1+W2"/>
       <Gleis lage="S,N" name="1007" bereich="SBf" label="true"/>
     </Zeile>
     <Zeile>
@@ -151,7 +151,7 @@
       <Leer anzahl="3" />
       <Gleis lage="N,SO" name="1009" bereich="SBf"/>
       <Leer anzahl="4" />
-      <Weiche lage="S|SW,N" name="1"/>
+      <Weiche lage="S|SW,N" name="1" gleis="W1+W2"/>
       <Gleis lage="S,N" name="1007" bereich="SBf"/>
     </Zeile>
     <Zeile>

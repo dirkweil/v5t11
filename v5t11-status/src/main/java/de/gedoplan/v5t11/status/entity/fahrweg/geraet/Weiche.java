@@ -129,16 +129,6 @@ public class Weiche extends AbstractWeiche implements FunktionsdecoderGeraet {
   }
 
   @Override
-  public String getGleisName() {
-    boolean doppelweiche = Character.isAlphabetic(getName().charAt(getName().length() - 1));
-    if (doppelweiche) {
-      return "W" + getName().substring(0, getName().length() - 1);
-    } else {
-      return "W" + getName();
-    }
-  }
-
-  @Override
   public void adjustStatus() {
     setStellung(
       getStellungForWert((this.funktionsdecoderZuordnung.getFunktionsdecoder().getWert() & this.funktionsdecoderZuordnung.getBitMaskeAnschluss()) >>> this.funktionsdecoderZuordnung.getAnschluss()),

@@ -13,6 +13,7 @@ import jakarta.inject.Inject;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlAttribute;
 
 import lombok.Getter;
 
@@ -48,6 +49,13 @@ public class StellwerkEinfachWeiche extends StellwerkElement {
   @Inject
   WeicheRepository weicheRepository;
 
+  /**
+   * Optional konfigurierter Name des Weichengleises (z. B. "W1+W2", wenn sich mehrere Weichen ein Gleis teilen).
+   * Ohne Angabe gilt der aus dem Weichennamen abgeleitete Name.
+   */
+  @XmlAttribute(name = "gleis")
+  private String gleisName;
+
   @Getter
   private BereichselementId gleisId;
 
@@ -80,7 +88,7 @@ public class StellwerkEinfachWeiche extends StellwerkElement {
 
     Weiche weiche = createIfNotPresent(this.weicheRepository, getId(), Weiche::new);
 
-    this.gleisId = new BereichselementId(getBereich(), weiche.getGleisName());
+    this.gleisId = new BereichselementId(getBereich(), this.gleisName != null ? this.gleisName : weiche.getGleisName());
     createIfNotPresent(this.gleisRepository, this.gleisId, Gleis::new);
   }
 

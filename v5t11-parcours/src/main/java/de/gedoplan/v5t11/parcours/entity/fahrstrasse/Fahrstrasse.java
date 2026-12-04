@@ -21,7 +21,6 @@ import java.lang.annotation.Target;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
@@ -206,18 +205,6 @@ public class Fahrstrasse extends Bereichselement {
       this.zielHauptsignalBereich = null;
     }
 
-    // Zu Weichen die entsprechenden Gleise ergänzen, wenn es nicht nur Schutzweichen sind
-    ListIterator<Fahrstrassenelement> iterator = this.elemente.listIterator();
-    while (iterator.hasNext()) {
-      Fahrstrassenelement fahrstrassenelement = iterator.next();
-      if (fahrstrassenelement instanceof FahrstrassenWeiche && !fahrstrassenelement.isSchutz()) {
-        FahrstrassenGleis fahrstrassenGleis = ((FahrstrassenWeiche) fahrstrassenelement).createFahrstrassenGleis();
-        if (!this.elemente.contains(fahrstrassenGleis)) {
-          iterator.add(fahrstrassenGleis);
-        }
-      }
-    }
-
     // Erstes und letztes Element müssen FahrstrassenGleise sein
     int count = this.elemente.size();
     if (count < 2 || !(this.elemente.get(0) instanceof FahrstrassenGleis)
@@ -245,7 +232,6 @@ public class Fahrstrasse extends Bereichselement {
         .stream()
         .filter(e -> e instanceof FahrstrassenGleis)
         .map(e -> (FahrstrassenGleis) e)
-        // .filter(g -> !g.isWeichenGleis())
         .map(g -> g.getBereich().equals(getBereich()) ? g.getName() : g.getBereich() + "." + g.getName())
         .collect(Collectors.joining("-")));
   }

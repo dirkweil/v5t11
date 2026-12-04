@@ -4,7 +4,6 @@ import de.gedoplan.v5t11.parcours.entity.fahrweg.Weiche;
 import de.gedoplan.v5t11.parcours.persistence.WeicheRepository;
 import de.gedoplan.v5t11.util.domain.attribute.FahrstrassenelementTyp;
 import de.gedoplan.v5t11.util.domain.attribute.WeichenStellung;
-import de.gedoplan.v5t11.util.domain.entity.fahrweg.geraet.AbstractWeiche;
 
 import jakarta.inject.Inject;
 import jakarta.json.bind.annotation.JsonbTransient;
@@ -44,25 +43,6 @@ public class FahrstrassenWeiche extends FahrstrassenGeraet {
     if (this.weicheRepository.findById(getId()).isEmpty()) {
       this.weicheRepository.persist(new Weiche(getBereich(), getName()));
     }
-  }
-
-  public FahrstrassenGleis createFahrstrassenGleis() {
-
-    /*
-     * Konvention: Eine Doppelweiche (z. B. DKW) besteht aus zwei Einzelweichen, deren Namen
-     * mit der gleichen Nummer beginnen und einen eindeutigen Suffixbuchstaben haben (z. B. 11a, 11b).
-     * Der zugehörige Gleis enthält nur den numerischen Teil im Namen.
-     */
-    String name = getName();
-    boolean doppelweiche = Character.isAlphabetic(name.charAt(name.length() - 1));
-    String gleisName;
-    if (doppelweiche) {
-      gleisName = AbstractWeiche.PREFIX_WEICHEN_GLEIS + name.substring(0, name.length() - 1);
-    } else {
-      gleisName = AbstractWeiche.PREFIX_WEICHEN_GLEIS + name;
-    }
-
-    return new FahrstrassenGleis(getBereich(), gleisName, this.zaehlrichtung);
   }
 
   @Override

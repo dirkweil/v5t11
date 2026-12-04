@@ -10,6 +10,8 @@ import de.gedoplan.v5t11.util.jsonb.JsonbShort;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.Access;
@@ -55,9 +57,37 @@ public class Fahrstrasse extends Bereichselement {
   @Setter(onMethod_ = @JsonbShort)
   private int teilFreigabeAnzahl = 0;
 
+  private static final Pattern PATTERN_ELEMENT = Pattern.compile("([^\\p{Alnum}]*)(\\p{Alnum}+)");
+  private static final Pattern PATTERN_WEICHENGLEIS = Pattern.compile("W\\d+");
+
+  /**
+   * Verkürzten Namen für die Anzeige liefern.
+   * <p>
+   * Der Name besteht aus Gleisnamen, die durch nicht-alphanumerische Zeichen getrennt sind (z. B. '-' oder '+' bei zusammengefassten
+   * Weichengleisen wie "W1+W2"). Weichengleise (W gefolgt von Ziffern) werden entfernt. Die übrigen Elemente werden mit '-' verbunden;
+   * lediglich '.' (Bereich.Gleis) bleibt erhalten.
+   * Beispiel: "9a-W1+W2-105-W4-8a" ergibt "9a-105-8a", "1004-W1006+1007+W1008-1009" ergibt "1004-1007-1009".
+   *
+   * @return verkürzter Name
+   */
   @JsonbTransient
   public String getShortName() {
-    return getName().replaceAll("-W\\d+", "");
+    String name = getName();
+    StringBuilder sb = new StringBuilder();
+    Matcher matcher = PATTERN_ELEMENT.matcher(name);
+    while (matcher.find()) {
+      String element = matcher.group(2);
+      if (PATTERN_WEICHENGLEIS.matcher(element).matches()) {
+        continue;
+      }
+
+      if (!sb.isEmpty()) {
+        sb.append(matcher.group(1).endsWith(".") ? '.' : '-');
+      }
+      sb.append(element);
+    }
+
+    return sb.isEmpty() ? name : sb.toString();
   }
 
   public Fahrstrassenelement getElement(Gleis gleis, boolean nurReserviert) {
