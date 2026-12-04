@@ -21,27 +21,17 @@
   <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="1004" />
     <Weiche name="1006" stellung="ABZWEIGEND" />
-    <Gleis name="W1006" />
-  </Fahrstrasse>
-
-  <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="W1006" />
-    <Gleis name="1007" />
-  </Fahrstrasse>
-
-  <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="1007" />
-    <Gleis name="W1008" />
+    <Gleis name="W1006+1007+W1008" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="SBf" zaehlrichtung="false" umkehrbar="false">
     <Gleis name="1010" />
     <Weiche name="1008" stellung="GERADE" />
-    <Gleis name="W1008" />
+    <Gleis name="W1006+1007+W1008" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="W1008" />
+    <Gleis name="W1006+1007+W1008" />
     <Weiche name="1008" stellung="ABZWEIGEND" />
     <Gleis name="1009" />
   </Fahrstrasse>
@@ -480,7 +470,7 @@
   <Fahrstrasse bereich="SBf" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="201" bereich="NBf" />
     <Weiche name="1006" stellung="GERADE" bereich="SBf" />
-    <Gleis name="W1006" bereich="SBf" />
+    <Gleis name="W1006+1007+W1008" bereich="SBf" />
   </Fahrstrasse>
 
   <!-- Fahrstrassen im HBf -->
@@ -1263,7 +1253,7 @@
   </AutoFahrstrasse>
 
   <AutoFahrstrasse bereich="SBf" trigger="1010">
-    <Fahrstrasse ende="1007"/>
+    <Fahrstrasse ende="W1006+1007+W1008"/>
   </AutoFahrstrasse>
 
   <AutoFahrstrasse bereich="SBf" trigger="2007">
