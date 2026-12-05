@@ -111,19 +111,19 @@ function drawFahrstrasse(fahrstasse, zaehlrichtung, aktiveRichtungen, ctx) {
 
     switch (fahrstasse) {
       case "Z":
-        ctx.fillStyle = "yellow";
+        ctx.fillStyle = "lime";
         break;
 
       case "R":
-        ctx.fillStyle = "white";
+        ctx.fillStyle = "aqua";
         break;
 
       case "V":
-        ctx.fillStyle = "lightgreen";
+        ctx.fillStyle = "white";
         break;
 
       case "A":
-        ctx.fillStyle = "lightgreen";
+        ctx.fillStyle = "lightgray";
         right = 126;
         left = -103;
         top = -107;
