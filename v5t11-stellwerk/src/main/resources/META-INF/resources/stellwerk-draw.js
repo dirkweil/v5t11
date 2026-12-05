@@ -4,7 +4,37 @@
  * entfällt; das Auslösen erfolgt jetzt über StellwerkView.executeJs("drawAll(...)") bei jedem Push-Batch.
  */
 
+// Farben stammen aus CSS Custom Properties (siehe stellwerk.css); Werte in Klammern sind Fallbacks.
+const COLOR_DEFINITIONS = {
+  gleisInaktiv: ["--stw-gleis-inaktiv", "grey"],
+  gleisFrei: ["--stw-gleis-frei", "black"],
+  gleisBesetzt: ["--stw-gleis-besetzt", "red"],
+  fsZug: ["--stw-fs-zug", "lime"],
+  fsRangier: ["--stw-fs-rangier", "aqua"],
+  fsVorschlag: ["--stw-fs-vorschlag", "white"],
+  fsAlternative: ["--stw-fs-alternative", "lightgray"],
+  fsDefault: ["--stw-fs-default", "magenta"],
+  signalRot: ["--stw-signal-rot", "red"],
+  signalGruen: ["--stw-signal-gruen", "lightgreen"],
+  signalGelb: ["--stw-signal-gelb", "yellow"],
+  signalWeiss: ["--stw-signal-weiss", "white"],
+  signalAus: ["--stw-signal-aus", "black"],
+  signalKontur: ["--stw-signal-kontur", "black"],
+  text: ["--stw-text", "black"],
+};
+
+let colors = {};
+
+function loadColors() {
+  const style = getComputedStyle(document.documentElement);
+  colors = {};
+  for (const [key, [property, fallback]] of Object.entries(COLOR_DEFINITIONS)) {
+    colors[key] = style.getPropertyValue(property).trim() || fallback;
+  }
+}
+
 function drawAll(drawCommands) {
+  loadColors();
   drawCommands.forEach(drawElement);
 }
 
@@ -35,7 +65,7 @@ function drawInaktiv(inaktiveRichtungen, ctx) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.beginPath();
     ctx.lineWidth = 200;
-    ctx.strokeStyle = "grey";
+    ctx.strokeStyle = colors.gleisInaktiv;
 
     for (inaktiveRichtung of inaktiveRichtungen) {
       const start = richtung2endPoint(inaktiveRichtung);
@@ -52,7 +82,7 @@ function drawAktiv(aktiveRichtungen, besetzt, ctx) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.beginPath();
     ctx.lineWidth = 300;
-    ctx.strokeStyle = besetzt ? "red" : "black";
+    ctx.strokeStyle = besetzt ? colors.gleisBesetzt : colors.gleisFrei;
 
     const start = richtung2endPoint(aktiveRichtungen[0]);
     const ende = richtung2endPoint(aktiveRichtungen[1]);
@@ -111,19 +141,19 @@ function drawFahrstrasse(fahrstasse, zaehlrichtung, aktiveRichtungen, ctx) {
 
     switch (fahrstasse) {
       case "Z":
-        ctx.fillStyle = "lime";
+        ctx.fillStyle = colors.fsZug;
         break;
 
       case "R":
-        ctx.fillStyle = "aqua";
+        ctx.fillStyle = colors.fsRangier;
         break;
 
       case "V":
-        ctx.fillStyle = "white";
+        ctx.fillStyle = colors.fsVorschlag;
         break;
 
       case "A":
-        ctx.fillStyle = "lightgray";
+        ctx.fillStyle = colors.fsAlternative;
         right = 126;
         left = -103;
         top = -107;
@@ -131,7 +161,7 @@ function drawFahrstrasse(fahrstasse, zaehlrichtung, aktiveRichtungen, ctx) {
         break;
 
       default:
-        ctx.fillStyle = "magenta";
+        ctx.fillStyle = colors.fsDefault;
         break;
     }
 
@@ -148,7 +178,7 @@ function drawSignal(position, lichter, ctx) {
   if (position != null) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.lineWidth = 40;
-    ctx.strokeStyle = "black";
+    ctx.strokeStyle = colors.signalKontur;
     switch (position) {
       default:
         ctx.translate(95, 175);
@@ -183,19 +213,19 @@ function drawSignal(position, lichter, ctx) {
       ctx.beginPath();
       switch (l) {
         case "r":
-          ctx.fillStyle = "red";
+          ctx.fillStyle = colors.signalRot;
           break;
         case "g":
-          ctx.fillStyle = "lightgreen";
+          ctx.fillStyle = colors.signalGruen;
           break;
         case "y":
-          ctx.fillStyle = "yellow";
+          ctx.fillStyle = colors.signalGelb;
           break;
         case "w":
-          ctx.fillStyle = "white";
+          ctx.fillStyle = colors.signalWeiss;
           break;
         default:
-          ctx.fillStyle = "black";
+          ctx.fillStyle = colors.signalAus;
           break;
       }
       ctx.arc(x + 80, 0, 80, 0, 2 * Math.PI);
@@ -238,7 +268,7 @@ function drawName(name, position, ctx) {
     ctx.font = "bold 300px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "black";
+    ctx.fillStyle = colors.text;
     ctx.fillText(name, 0, 0);
   }
 }
