@@ -1,0 +1,94 @@
+= Besetztmeldungen bei gleisübergreifenden Fahrzeugpositionen
+
+Problem::
+
+Beim Befahren von benachbarten Gleisen melden die Besetztmelder teilweise nicht beide Gleise als besetzt.
+Ist das ein generelles Problem, liegt es an der konkreten Hardware, oder ist ggf. die Verdrahtung falsch?
+
+Beobachtung::
+
+Es wurden die Strecken (im HBf) 7-w25+W26-307-W30-507 und 5-W16-25-W20+W22-105-W31-505 mit dem Fahrzeug 217 014-0 befahren und die Besetztmeldungen beobachtet:
++
+[%autowidth]
+|===
+|Gleis links |Gleis rechts |Beobachtung
+
+|7 +
+SXBM1 +
+BM-2013-4, 3
+|W25+W26 +
+BMMiba3 +
+BM-2019-2, 7
+|ok
+
+|W25+W26 +
+BMMiba3 +
+BM-2019-2, 7
+|307 +
+HEBM8 +
+BM-2019-3, 2
+|kurzzeitig ok, dann nur noch W25+W26
+
+|307 +
+HEBM8 +
+BM-2019-3, 2
+|W30 +
+HEBM8 +
+BM-2019-3, 4
+|ok
+
+|W30 +
+HEBM8 +
+BM-2019-3, 4
+|507 +
+Muet8i +
+BM-2018-1, 2
+|kurzzeitig ok, dann nur noch 507
+
+|5 +
+Muet8i +
+BM-2018-2, 0
+|W16 +
+SXBM1 +
+BM-2003-9, 5
+|ok
+
+|W16 +
+SXBM1 +
+BM-2003-9, 5
+|25 +
+SXBM1 +
+BM-2003-9, 0
+|ok
+
+|25 +
+SXBM1 +
+BM-2003-9, 0
+|W20+W22 +
+BM-2019-2, 3
+|ok
+
+|W20+W22 +
+BM-2019-2, 3
+|105 +
+HEBM8 +
+BM-2019-3, 0
+|nur W20+W22
+
+|105 +
+HEBM8 +
+BM-2019-3, 0
+|W31 +
+HEBM8 +
+BM-2019-3, 5
+|ok
+
+|W31 +
+HEBM8 +
+BM-2019-3, 5
+|505 +
+Muet8i +
+BM-2018-1, 0
+|nur 505
+
+|===
