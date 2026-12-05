@@ -3,7 +3,7 @@
   <FCC />
   
   <Besetztmelder>
-    <BMMiba3 id="BM-1" adr="1090" einbauOrt="neben Interface">
+    <HEBM8 id="BM-1" adr="1090" einbauOrt="neben Zentrale">
       <Gleis idx="0" bereich="show" name="W1" />
       <Gleis idx="1" bereich="show" name="S" />
       <Gleis idx="2" bereich="show" name="W3" />
@@ -12,7 +12,7 @@
       <Gleis idx="5" bereich="show" name="11" />
       <Gleis idx="6" bereich="show" name="12" />
       <Gleis idx="7" bereich="show" name="1" />
-    </BMMiba3>
+    </HEBM8>
   </Besetztmelder>
 
   <Funktionsdecoder>
