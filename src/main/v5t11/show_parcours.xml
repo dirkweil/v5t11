@@ -2,17 +2,24 @@
 <Parcours>
   <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="11" />
-    <Weiche name="1" stellung="ABZWEIGEND" />
     <Gleis name="W1" />
+  </Fahrstrasse>
+
+  <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
+    <Gleis name="W1" />
+    <Weiche name="1" stellung="ABZWEIGEND" />
     <Weiche name="2" stellung="GERADE" schutz="true" />
     <Gleis name="1" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="11" />
-    <Weiche name="1" stellung="GERADE" />
     <Gleis name="W1" />
+    <Weiche name="1" stellung="GERADE" />
     <Weiche name="2" stellung="ABZWEIGEND" />
+    <Gleis name="W2" />
+  </Fahrstrasse>
+
+  <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="W2" />
     <Gleis name="2" />
   </Fahrstrasse>
@@ -20,9 +27,8 @@
   <Fahrstrasse bereich="show" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="12" />
     <Weiche name="2" stellung="GERADE" />
-    <Gleis name="W2" />
     <Weiche name="1" stellung="ABZWEIGEND" schutz="true" />
-    <Gleis name="2" />
+    <Gleis name="W2" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="show" zaehlrichtung="true">
@@ -33,12 +39,28 @@
     <Gleis name="W3" />
   </Fahrstrasse>
 
+  <Fahrstrasse bereich="show" zaehlrichtung="false">
+    <Gleis name="W3" />
+    <Signal name="N2" stellung="HALT" schutz="true" />
+    <Signal name="N1" stellung="HALT" schutz="true" />
+    <Weiche name="3" stellung="ABZWEIGEND" />
+    <Gleis name="1" />
+  </Fahrstrasse>
+
   <Fahrstrasse bereich="show" zaehlrichtung="true">
     <Gleis name="2" />
     <Signal name="N2" stellung="FAHRT" />
     <Signal name="N1" stellung="HALT" schutz="true" />
     <Weiche name="3" stellung="GERADE" />
     <Gleis name="W3" />
+  </Fahrstrasse>
+
+  <Fahrstrasse bereich="show" zaehlrichtung="false">
+    <Gleis name="W3" />
+    <Signal name="N2" stellung="HALT" schutz="true" />
+    <Signal name="N1" stellung="HALT" schutz="true" />
+    <Weiche name="3" stellung="GERADE" />
+    <Gleis name="2" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="show" zaehlrichtung="true">
@@ -50,26 +72,10 @@
   <Fahrstrasse bereich="show" zaehlrichtung="false">
     <Gleis name="S" />
     <Signal name="F" stellung="LANGSAMFAHRT" />
-    <Gleis name="W3" />
     <Signal name="N1" stellung="HALT" schutz="true" />
     <Signal name="N2" stellung="HALT" schutz="true" />
-    <Weiche name="3" stellung="ABZWEIGEND" />
-    <Gleis name="1" />
-  </Fahrstrasse>
-
-  <Fahrstrasse bereich="show" zaehlrichtung="false">
-    <Gleis name="S" />
-    <Signal name="F" stellung="FAHRT" />
     <Gleis name="W3" />
-    <Signal name="N1" stellung="HALT" schutz="true" />
-    <Signal name="N2" stellung="HALT" schutz="true" />
-    <Weiche name="3" stellung="GERADE" />
-    <Gleis name="2" />
   </Fahrstrasse>
 
-  <AutoFahrstrasse bereich="show" trigger="S">
-    <Fahrstrasse start="S" ende="11" />
-    <Fahrstrasse start="S" ende="12" />
-  </AutoFahrstrasse>
 </Parcours>
 
