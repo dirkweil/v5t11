@@ -137,6 +137,13 @@ public class ParcoursService {
           .forEach(Fahrstrassenelement::associateFahrwegelement);
 
       tmpFs.forEach(this.fahrstrasseRepository::merge);
+
+      // Alte, nicht mehr vorhandene Fahrstrassen entfernen
+      Set<BereichselementId> neueIds = tmpFs.stream().map(Fahrstrasse::getId).collect(Collectors.toSet());
+      this.fahrstrasseRepository.findAll().stream()
+          .filter(fs -> !neueIds.contains(fs.getId()))
+          .forEach(this.fahrstrasseRepository::remove);
+
       success = true;
     } catch (Exception e) {
       if (logStacktrace) {
