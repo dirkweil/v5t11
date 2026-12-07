@@ -69,6 +69,9 @@ public class ParcoursService {
   private volatile SortedMap<BereichselementId, Weiche> weichen = new TreeMap<>();
   private volatile SortedMap<BereichselementId, Fahrstrasse> fahrstrassen = new TreeMap<>();
 
+  // Bereiche, die in den Fahrstrassen des Parcours vorkommen
+  private volatile Set<String> bereiche = Set.of();
+
   private ScheduledExecutorService retryExecutor;
 
   /**
@@ -157,12 +160,18 @@ public class ParcoursService {
     this.fahrstrasseRepository.findAll().forEach(fs -> newFahrstrassen.put(fs.getId(), fs));
     this.fahrstrassen = newFahrstrassen;
 
+    // Bereiche aller Fahrstrassenelemente (Fahrstrassen können bereichsübergreifend sein)
+    this.bereiche = newFahrstrassen.values().stream()
+        .flatMap(fs -> fs.getElemente().stream())
+        .map(fe -> fe.getId().getBereich())
+        .collect(Collectors.toUnmodifiableSet());
+
     SortedMap<BereichselementId, Gleis> newGleise = new TreeMap<>();
-    this.gleisRepository.findAll().forEach(g -> newGleise.put(g.getId(), g));
+    this.gleisRepository.findByBereich(this.bereiche).forEach(g -> newGleise.put(g.getId(), g));
     this.gleise = newGleise;
 
     SortedMap<BereichselementId, Weiche> newWeichen = new TreeMap<>();
-    this.weicheRepository.findAll().forEach(w -> newWeichen.put(w.getId(), w));
+    this.weicheRepository.findByBereich(this.bereiche).forEach(w -> newWeichen.put(w.getId(), w));
     this.weichen = newWeichen;
 
     return success;
