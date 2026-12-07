@@ -12,7 +12,6 @@ import org.jboss.logging.Logger;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
-import de.gedoplan.v5t11.fahrzeuge.persistence.GleisRepository;
 import de.gedoplan.v5t11.util.cdi.Changed;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -33,9 +32,6 @@ public class GleisMessService {
 
   @Inject
   FahrzeugRepository fahrzeugRepository;
-
-  @Inject
-  GleisRepository gleisRepository;
 
   @Inject
   Logger logger;
