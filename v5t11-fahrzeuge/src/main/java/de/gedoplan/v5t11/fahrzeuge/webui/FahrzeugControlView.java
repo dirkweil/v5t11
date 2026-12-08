@@ -310,13 +310,18 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     IntegerField laengeField = new IntegerField("Länge [mm]");
     laengeField.setValue(this.fahrzeug.getLaenge());
 
-    VerticalLayout formLayout = new VerticalLayout(beschreibungField, laengeField);
+    IntegerField anfahrverzoegerungField = new IntegerField("Anfahrverzögerung [ms]");
+    anfahrverzoegerungField.setMin(0);
+    anfahrverzoegerungField.setValue(this.fahrzeug.getAnfahrverzoegerung());
+
+    VerticalLayout formLayout = new VerticalLayout(beschreibungField, laengeField, anfahrverzoegerungField);
     formLayout.setPadding(false);
     dialog.add(formLayout);
 
     Button saveButton = new Button("speichern", event -> {
       this.fahrzeug.setBeschreibung(beschreibungField.getValue());
       this.fahrzeug.setLaenge(laengeField.getValue() == null ? 0 : laengeField.getValue());
+      this.fahrzeug.setAnfahrverzoegerung(anfahrverzoegerungField.getValue() == null ? 0 : Math.max(anfahrverzoegerungField.getValue(), 0));
       if (saveFahrzeug()) {
         dialog.close();
       }

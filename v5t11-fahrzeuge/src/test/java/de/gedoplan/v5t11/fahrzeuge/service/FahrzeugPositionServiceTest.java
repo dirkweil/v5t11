@@ -382,4 +382,31 @@ class FahrzeugPositionServiceTest {
     assertEquals(null, k.get(0).zugFahrzeug());
     assertEquals(-650, k.get(0).kd());
   }
+
+  @Test
+  void deltaOhneAnfahrverzoegerung() {
+    assertEquals(500, FahrzeugPositionService.deltaMillis(1000, 0, 0, 1500));
+  }
+
+  @Test
+  void deltaWaehrendAnfahrverzoegerungNichtPositiv() {
+    // Fahrstufe bei 1000 erhöht, Anlauf bis 3000, Zeitpunkt 2000: noch keine Bewegung
+    assertTrue(FahrzeugPositionService.deltaMillis(1000, 0, 3000, 2000) <= 0);
+  }
+
+  @Test
+  void deltaZaehltNurAbEndeDerAnfahrverzoegerung() {
+    assertEquals(500, FahrzeugPositionService.deltaMillis(1000, 0, 3000, 3500));
+  }
+
+  @Test
+  void deltaBeruecksichtigtFahrbetriebSeit() {
+    assertEquals(200, FahrzeugPositionService.deltaMillis(1000, 2000, 0, 2200));
+  }
+
+  @Test
+  void deltaMitAltemAnlaufendeIgnoriertAnlauf() {
+    // Anlauf lange vorbei, letzte Änderung danach
+    assertEquals(1000, FahrzeugPositionService.deltaMillis(5000, 0, 3000, 6000));
+  }
 }

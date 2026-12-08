@@ -134,6 +134,17 @@ public class Fahrzeug extends SingleIdEntity<String> {
   @JsonbTransient
   private int laenge;
 
+  /**
+   * Anfahrverzögerung in ms.
+   * Zeit zwischen dem Erhöhen der Fahrstufe von 0 und dem tatsächlichen Anfahren des Motors
+   * (z. B. wegen eines Anlauf-Sounds des Sound-Decoders).
+   */
+  @Getter
+  @Setter
+  @JsonbTransient
+  @Column(name = "ANFAHRVERZOEGERUNG")
+  private int anfahrverzoegerung;
+
   @Lob
   @Getter
   @Setter

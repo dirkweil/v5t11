@@ -149,6 +149,11 @@ public class FahrzeugPositionService {
       // Werte vom Decoder in die Position übernehmen
       fahrstufe = decoder.getFahrstufe();
       rueckwaerts = decoder.isRueckwaerts();
+
+      // Anfahren aus dem Stand: Motor läuft erst nach der Anfahrverzögerung (z. B. Anlauf-Sound)
+      if (position.getFahrstufe() == 0 && fahrstufe > 0) {
+        position.setBewegungAbMillis(zeitpunkt + Math.max(fahrzeug.getAnfahrverzoegerung(), 0));
+      }
     }
 
     if (bewegt || fahrstufe != position.getFahrstufe() || rueckwaerts != position.isRueckwaerts()) {
@@ -194,8 +199,8 @@ public class FahrzeugPositionService {
     }
 
     // Zeiten, in denen kein Fahrbetrieb möglich war (Gleisspannung aus, Kurzschluss), zählen nicht
-    long von = Math.max(position.getLastChangeMillis(), this.statusService.getFahrbetriebSeitMillis());
-    long deltaMillis = zeitpunkt - von;
+    long deltaMillis = deltaMillis(position.getLastChangeMillis(), this.statusService.getFahrbetriebSeitMillis(),
+        position.getBewegungAbMillis(), zeitpunkt);
     if (deltaMillis > MAX_DELTA_MS) {
       // Zu große Lücke: keine Bewegung berechnen, aber Zeitbasis neu beginnen, damit das Fahrzeug nicht dauerhaft stehen bleibt
       position.setLastChangeMillis(zeitpunkt);
@@ -213,6 +218,21 @@ public class FahrzeugPositionService {
     }
 
     return berechnePosition(position, gleis, streckeMm, frontOffset(fahrzeug), this.parcoursService::findNachbar);
+  }
+
+  /**
+   * Zeitspanne bestimmen, in der sich ein Fahrzeug tatsächlich bewegt hat.
+   * Sie beginnt frühestens mit der letzten Änderung, dem Beginn des Fahrbetriebs und dem Ende der Anfahrverzögerung.
+   *
+   * @param lastChangeMillis letzte Änderung der Position
+   * @param fahrbetriebSeitMillis Beginn des aktuellen Fahrbetriebs
+   * @param bewegungAbMillis Ende der Anfahrverzögerung ({@code 0}: keine)
+   * @param zeitpunkt Zeitpunkt der Berechnung
+   * @return Zeitspanne in ms; kann negativ sein, wenn die Bewegung noch nicht begonnen hat
+   */
+  static long deltaMillis(long lastChangeMillis, long fahrbetriebSeitMillis, long bewegungAbMillis, long zeitpunkt) {
+    long von = Math.max(Math.max(lastChangeMillis, fahrbetriebSeitMillis), bewegungAbMillis);
+    return zeitpunkt - von;
   }
 
   /**
