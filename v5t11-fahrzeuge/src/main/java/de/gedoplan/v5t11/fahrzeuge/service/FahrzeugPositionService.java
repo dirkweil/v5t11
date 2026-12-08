@@ -212,7 +212,31 @@ public class FahrzeugPositionService {
       return false;
     }
 
-    return berechnePosition(position, gleis, streckeMm, this.parcoursService::findNachbar);
+    return berechnePosition(position, gleis, streckeMm, frontOffset(fahrzeug), this.parcoursService::findNachbar);
+  }
+
+  /**
+   * Muss ein Zug geschoben werden, d. h. liegt die Kette gezogener Fahrzeuge in Fahrtrichtung vorn?
+   */
+  static boolean zugWirdGeschoben(Fahrzeug fahrzeug) {
+    List<Fahrzeug> gezogene = fahrzeug.getGezogeneFahrzeuge();
+    return gezogene != null && !gezogene.isEmpty()
+        && fahrzeug.isZugGegenlaeufig() != fahrzeug.getPosition().isRueckwaerts();
+  }
+
+  /**
+   * Abstand von der Mitte des Zugfahrzeugs bis zur Front des Zuges in Fahrtrichtung (mm).
+   * Beim Ziehen bzw. Einzelfahrzeug ist das die halbe Länge des Zugfahrzeugs, beim Schieben reicht die Kette gezogener
+   * Fahrzeuge bis zur Front.
+   */
+  static long frontOffset(Fahrzeug fahrzeug) {
+    long offset = Math.max(fahrzeug.getLaenge(), 0) / 2L;
+    if (zugWirdGeschoben(fahrzeug)) {
+      for (Fahrzeug gezogen : fahrzeug.getGezogeneFahrzeuge()) {
+        offset += Math.max(gezogen.getLaenge(), 0);
+      }
+    }
+    return offset;
   }
 
   /**
@@ -226,11 +250,35 @@ public class FahrzeugPositionService {
    */
   boolean berechnePosition(FahrzeugPosition position, Gleis gleis, long streckeMm,
       BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
-    boolean inZaehlrichtung = position.isZaehlrichtung() != position.isRueckwaerts();
-    long abstand = inZaehlrichtung ? position.getAbstand() + streckeMm : position.getAbstand() - streckeMm;
+    return berechnePosition(position, gleis, streckeMm, 0, nachbarSuche);
+  }
 
-    Ziel ziel = verschiebePosition(position.getBetriebsnummer(), gleis, abstand, position.isZaehlrichtung(), inZaehlrichtung,
-        nachbarSuche);
+  /**
+   * Position um eine Strecke in Fahrtrichtung verschieben; ggf. auf Nachbargleise wechseln.
+   * Am Ende eines Stumpfgleises (kein Nachbar) stoppt das Fahrzeug, sobald seine Front das Gleisende erreicht.
+   *
+   * @param position Position (Mitte des Zugfahrzeugs), wird ggf. geändert
+   * @param gleis Gleis (entsprechend position.gleisId)
+   * @param streckeMm Strecke im mm
+   * @param frontOffsetMm Abstand von der Mitte des Zugfahrzeugs bis zur Front in Fahrtrichtung in mm
+   * @param nachbarSuche Funktion zur Nachbarsuche (produktiv immer parcoursService::findNachbar)
+   * @return {@code true}, wenn sich die Position geändert hat
+   */
+  boolean berechnePosition(FahrzeugPosition position, Gleis gleis, long streckeMm, long frontOffsetMm,
+      BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
+    String betriebsnummer = position.getBetriebsnummer();
+    boolean inZaehlrichtung = position.isZaehlrichtung() != position.isRueckwaerts();
+
+    // Front verschieben; an einem Gleisende ohne Nachbarn bleibt sie dort stehen
+    long frontAbstand = position.getAbstand() + (inZaehlrichtung ? streckeMm + frontOffsetMm : -streckeMm - frontOffsetMm);
+    Ziel ziel = verschiebePosition(betriebsnummer, gleis, frontAbstand, position.isZaehlrichtung(), inZaehlrichtung, nachbarSuche);
+
+    // Mitte des Zugfahrzeugs aus der Front zurückrechnen (ggf. über Gleisgrenzen)
+    if (frontOffsetMm > 0 && ziel.gleis() != null) {
+      boolean frontInZaehlrichtung = ziel.zaehlrichtung() != position.isRueckwaerts();
+      long mitte = frontInZaehlrichtung ? ziel.abstand() - frontOffsetMm : ziel.abstand() + frontOffsetMm;
+      ziel = verschiebePosition(betriebsnummer, ziel.gleis(), mitte, ziel.zaehlrichtung(), !frontInZaehlrichtung, nachbarSuche);
+    }
 
     return uebernehme(position, ziel);
   }
@@ -279,6 +327,9 @@ public class FahrzeugPositionService {
 
   /**
    * Von einem Ausgangsgleis das Ziel einer Verschiebung berechnen.
+   * {@code abstand} ist der Abstand relativ zum Beginn von {@code gleis}. 
+   * Liegt dieser Abstand außerhalb des Gleises (d. h. {@code<0} oder {@code>laenge}), wird das Gleis als Ziel
+   * ermittelt, auf dem der so bezeichnete Punkt liegt, ggf. über mehrere Gleisgrenzen hinweg.
    *
    * @param betriebsnummer    Betriebsnummer (wird nur für Logging benutzt)
    * @param gleis             Ausgangsgleis
@@ -391,8 +442,7 @@ public class FahrzeugPositionService {
       // Auslösendes Fahrzeug: Einzelfahrzeug bzw. Zugfahrzeug (Ziehen) oder letzter Wagen (Schieben)
       Fahrzeug aFz = f;
       Fahrzeug zFz = null;
-      boolean zugWirdGeschoben = f.isZugGegenlaeufig() != fPosition.isRueckwaerts();
-      if (!f.getGezogeneFahrzeuge().isEmpty() && zugWirdGeschoben) {
+      if (zugWirdGeschoben(f)) {
         aFz = f.getGezogeneFahrzeuge().get(f.getGezogeneFahrzeuge().size() - 1);
         zFz = f;
       }

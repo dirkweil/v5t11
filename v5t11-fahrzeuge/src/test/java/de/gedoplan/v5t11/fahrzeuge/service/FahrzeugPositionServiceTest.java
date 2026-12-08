@@ -129,17 +129,111 @@ class FahrzeugPositionServiceTest {
 
   @Test
   void gleisOhneLaenge() {
+    // Unbekannte Länge zählt als 0; ohne Nachbarn klemmt die Position am Gleisende (= 0)
     Gleis g = gleis("G4@B", null);
     this.position.setGleisId(g.getId());
     this.position.setAbstand(100);
     this.service.berechnePosition(this.position, g, 5000, this.suche);
-    assertEquals(5100, this.position.getAbstand());
+    assertEquals(g.getId(), this.position.getGleisId());
+    assertEquals(0, this.position.getAbstand());
   }
 
   @Test
   void keineAenderung() {
     this.position.setAbstand(100);
     assertFalse(this.service.berechnePosition(this.position, this.g1, 0, this.suche));
+  }
+
+  // ---------- Front am Prellbock ----------
+
+  @Test
+  void stumpfgleisFrontEinzelfahrzeug() {
+    // Fahrzeug 100 mm lang: Front (Mitte + 50) stoppt am Gleisende 500 -> Mitte 450
+    this.position.setGleisId(this.g2.getId());
+    this.position.setAbstand(400);
+    assertTrue(this.service.berechnePosition(this.position, this.g2, 200, 50, this.suche));
+    assertEquals(this.g2.getId(), this.position.getGleisId());
+    assertEquals(450, this.position.getAbstand());
+  }
+
+  @Test
+  void stumpfgleisFrontGeschobenerZug() {
+    // Zug 100 mm + 2 Wagen à 100 mm, Wagen vorn: Front des letzten Wagens 250 mm vor der Mitte des Zugfahrzeugs
+    this.position.setGleisId(this.g2.getId());
+    this.position.setAbstand(200);
+    this.position.setZaehlrichtung(false);
+    this.position.setRueckwaerts(true); // Fahrtrichtung in Zählrichtung
+    assertTrue(this.service.berechnePosition(this.position, this.g2, 300, 250, this.suche));
+    assertEquals(250, this.position.getAbstand());
+    assertFalse(this.position.isZaehlrichtung());
+  }
+
+  @Test
+  void stumpfgleisFrontBereitsAmEnde() {
+    this.position.setGleisId(this.g2.getId());
+    this.position.setAbstand(450);
+    assertFalse(this.service.berechnePosition(this.position, this.g2, 200, 50, this.suche));
+    assertEquals(450, this.position.getAbstand());
+  }
+
+  @Test
+  void stumpfgleisFrontAufNachbargleis() {
+    // Mitte noch auf g1, Front bereits auf g2 (Stumpfgleis): Front stoppt bei 500, Mitte liegt auf g2 bei 350
+    this.position.setAbstand(900);
+    assertTrue(this.service.berechnePosition(this.position, this.g1, 600, 150, this.suche));
+    assertEquals(this.g2.getId(), this.position.getGleisId());
+    assertEquals(350, this.position.getAbstand());
+  }
+
+  @Test
+  void stumpfgleisFrontMitteBleibtAufVorherigemGleis() {
+    // Front stoppt am Ende von g2 (500); Mitte liegt wegen Offset 700 noch auf g1 bei 800
+    this.position.setAbstand(900);
+    assertTrue(this.service.berechnePosition(this.position, this.g1, 600, 700, this.suche));
+    assertEquals(this.g1.getId(), this.position.getGleisId());
+    assertEquals(800, this.position.getAbstand());
+  }
+
+  @Test
+  void stumpfgleisWegfahrenVomPrellbock() {
+    // Rückwärts weg vom Ende: Front (in Fahrtrichtung vorn) ist die andere Seite, keine Behinderung
+    this.position.setGleisId(this.g2.getId());
+    this.position.setAbstand(450);
+    this.position.setRueckwaerts(true);
+    assertTrue(this.service.berechnePosition(this.position, this.g2, 100, 50, this.suche));
+    assertEquals(350, this.position.getAbstand());
+  }
+
+  @Test
+  void frontOffsetEinzelfahrzeug() {
+    assertEquals(50, FahrzeugPositionService.frontOffset(fahrzeug("V1", this.g1, 300, true, false, 5)));
+  }
+
+  @Test
+  void frontOffsetGezogenerZug() {
+    Fahrzeug zug = fahrzeug("Z", this.g1, 300, true, false, 5);
+    zug.getGezogeneFahrzeuge().add(fahrzeug("W1", this.g1, 0, true, false, 0));
+    zug.getGezogeneFahrzeuge().add(fahrzeug("W2", this.g1, 0, true, false, 0));
+    // Kette hinten (zugGegenlaeufig=false, vorwärts): Front ist die des Zugfahrzeugs
+    assertEquals(50, FahrzeugPositionService.frontOffset(zug));
+  }
+
+  @Test
+  void frontOffsetGeschobenerZug() {
+    Fahrzeug zug = fahrzeug("Z", this.g1, 300, true, true, 5);
+    zug.getGezogeneFahrzeuge().add(fahrzeug("W1", this.g1, 0, true, false, 0));
+    zug.getGezogeneFahrzeuge().add(fahrzeug("W2", this.g1, 0, true, false, 0));
+    // zugGegenlaeufig=false, rückwärts: Kette liegt vorn -> halbe Zuglänge + Summe der Wagenlängen
+    assertEquals(250, FahrzeugPositionService.frontOffset(zug));
+
+    // Kette vorn am Zugfahrzeug (zugGegenlaeufig=true) und vorwärts: ebenfalls geschoben
+    zug.setZugGegenlaeufig(true);
+    zug.getPosition().setRueckwaerts(false);
+    assertEquals(250, FahrzeugPositionService.frontOffset(zug));
+
+    // Kette vorn am Zugfahrzeug und rückwärts: gezogen
+    zug.getPosition().setRueckwaerts(true);
+    assertEquals(50, FahrzeugPositionService.frontOffset(zug));
   }
 
   // ---------- Verschiebung für gezogene Fahrzeuge ----------
@@ -168,7 +262,7 @@ class FahrzeugPositionServiceTest {
     var ziel = this.service.verschiebePosition("V2", this.g1, -100, true, false, this.suche);
     assertEquals(this.g3, ziel.gleis());
     assertEquals(700, ziel.abstand());
-    assertFalse(ziel.zaehlrichtung());
+    assertTrue(ziel.zaehlrichtung());
   }
 
   @Test
