@@ -57,16 +57,19 @@ public class FahrzeugPositionService {
   // damit Transaktion und Commit noch innerhalb des Monitors liegen.
 
   /**
-   * Alle nicht gezogenen Fahrzeuge aktualisieren.
+   * Positionen aller Fahrzeuge aktualisieren.
+   * Wird regelmäßig aufgerufen (Hintergrund-Aktualisierung).
    */
   @Scheduled(every = "{v5t11.fahrzeuge.positionsberechnung.intervall}", concurrentExecution = ConcurrentExecution.SKIP)
   synchronized void aktualisiereAlle() {
+    // Keine Fahrspannung oder Kurzschluss -> nichts zu tun
     if (!this.statusService.isFahrbereit()) {
       return;
     }
 
     this.logger.trace("Hintergrund-Positionsberechnung");
 
+    // Alle nicht-gezogenen Fahrzeuge aktualisieren. Aktualisiert die gezogenen dann auch.
     for (Fahrzeug fahrzeug : this.fahrzeugRepository.findOhneZugFahrzeugSortedByBetriebsnummer()) {
       String betriebsnummer = fahrzeug.getBetriebsnummer();
       try {
@@ -78,7 +81,7 @@ public class FahrzeugPositionService {
   }
 
   /**
-   * Reaktion auf Änderungen eines Fahrzeugs (z. B. Fahrstufe oder Fahrtrichtung).
+   * Fahrzeugposition aktualisieren nach Änderung der Fahrstufe oder Fahrtrichtung.
    */
   synchronized void aktualisiere(@Observes(during = TransactionPhase.AFTER_SUCCESS) @Changed Fahrzeug fahrzeug) {
     if (fahrzeug.getZugFahrzeug() != null) {
@@ -86,6 +89,7 @@ public class FahrzeugPositionService {
       return;
     }
 
+    // Zur Berechnung der verstrichenen Zeit Timestamp aus Decoder-Aktualisierung nehmen.
     Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
     if (decoder != null) {
       this.logger.tracef("%s: fahrstufe %d/%s -> %d/%s",
@@ -101,10 +105,12 @@ public class FahrzeugPositionService {
 
   /**
    * Position eines Fahrzeugs aktualisieren.
-   * Das Fahrzeug wird neu gelesen, damit es managed ist.
+   * @param betriebsnummer Betriebsnummer
+   * @param zeitpunkt Timestamp der Aktualisierung oder {@code &lt;=0} für aktuelle Systemzeit.
    */
   @Transactional
   void aktualisiere(String betriebsnummer, long zeitpunkt) {
+    // Das Fahrzeug neu lesen, damit es managed ist.
     Fahrzeug fahrzeug = this.fahrzeugRepository.findById(betriebsnummer).orElse(null);
     if (fahrzeug == null) {
       return;
@@ -128,8 +134,10 @@ public class FahrzeugPositionService {
     }
 
     if (decoder == null || !decoder.isAktiv()) {
+      // Ohne aktiven Decoder: Stillstand
       fahrstufe = 0;
     } else {
+      // Neue Position berechnen
       bewegt = berechnePosition(fahrzeug, position, zeitpunkt);
       if (bewegt) {
         this.logger.debugf("%s: neue Position %s, %d mm, %s",
@@ -138,6 +146,7 @@ public class FahrzeugPositionService {
             position.isZaehlrichtung() ? "iZr" : "gZr");
       }
 
+      // Werte vom Decoder in die Position übernehmen
       fahrstufe = decoder.getFahrstufe();
       rueckwaerts = decoder.isRueckwaerts();
     }
@@ -149,6 +158,7 @@ public class FahrzeugPositionService {
       this.eventFirer.fire(position, Changed.Literal.INSTANCE);
     }
 
+    // Falls bewegt, gezogene Fahrzeuge aktualisieren
     if (bewegt) {
       aktualisiereGezogene(fahrzeug, this.parcoursService::findNachbar);
     }
@@ -156,7 +166,10 @@ public class FahrzeugPositionService {
 
   /**
    * Position aus dem bisherigen Stand (Fahrstufe, Richtung, Zeitpunkt) fortschreiben.
-   *
+   * 
+   * @param fahrzeug Fahrzeug
+   * @param position Position, wird ggf. geändert
+   * @param zeitpunkt Zeitpunkt der Berechnung
    * @return {@code true}, wenn sich die Position geändert hat
    */
   private boolean berechnePosition(Fahrzeug fahrzeug, FahrzeugPosition position, long zeitpunkt) {
@@ -192,28 +205,31 @@ public class FahrzeugPositionService {
       return false;
     }
 
-    // µm/s * ms / 1000000 = mm; erst multiplizieren, dann dividieren
+    // Strecke aus Geschwindigkeit und Zeit berechnen (µm/s * ms / 1000000 = mm)
     long geschwindigkeit = fahrzeug.getGeschwindigkeit(position.getFahrstufe(), position.isRueckwaerts());
     long streckeMm = geschwindigkeit * deltaMillis / 1_000_000L;
     if (streckeMm == 0) {
       return false;
     }
 
-    return bewege(position, gleis, streckeMm, this.parcoursService::findNachbar);
+    return berechnePosition(position, gleis, streckeMm, this.parcoursService::findNachbar);
   }
 
   /**
    * Position um eine Strecke in Fahrtrichtung verschieben; ggf. auf Nachbargleise wechseln.
    *
+   * @param position Position, wird ggf. geändert
+   * @param gleis Gleis (entsprechend position.gleisId)
+   * @param streckeMm Strecke im mm
+   * @param nachbarSuche Funktion zur Nachbarsuche (produktiv immer parcoursService::findNachbar)
    * @return {@code true}, wenn sich die Position geändert hat
    */
-  boolean bewege(FahrzeugPosition position, Gleis gleis, long streckeMm,
+  boolean berechnePosition(FahrzeugPosition position, Gleis gleis, long streckeMm,
       BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
     boolean inZaehlrichtung = position.isZaehlrichtung() != position.isRueckwaerts();
     long abstand = inZaehlrichtung ? position.getAbstand() + streckeMm : position.getAbstand() - streckeMm;
 
-    Ziel ziel = verschiebe(position.getBetriebsnummer(), gleis, abstand, position.isZaehlrichtung(), inZaehlrichtung,
-        false,
+    Ziel ziel = verschiebePosition(position.getBetriebsnummer(), gleis, abstand, position.isZaehlrichtung(), inZaehlrichtung,
         nachbarSuche);
 
     return uebernehme(position, ziel);
@@ -250,25 +266,37 @@ public class FahrzeugPositionService {
   }
 
   /**
-   * Von einem (ggf. außerhalb des Gleises liegenden) Abstand aus auf das passende Gleis wechseln.
-   *
-   * @param abstand           Abstand relativ zum Anfang von {@code gleis}; darf außerhalb von 0..Länge liegen
-   * @param zaehlrichtung     Orientierung des Fahrzeugs im Ausgangsgleis
-   * @param inZaehlrichtung   Richtung, in der der Überhang abgetragen wird
-   * @param laengeErforderlich bei {@code true} ist ein Gleis ohne Länge ein Fehler (Ziel unbekannt)
+   * Länge eines Gleises in mm; unbekannte Länge zählt als 0.
    */
-  Ziel verschiebe(String betriebsnummer, Gleis gleis, long abstand, boolean zaehlrichtung, boolean inZaehlrichtung,
-      boolean laengeErforderlich, BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
-    for (int i = 0; i < MAX_GLEISWECHSEL; ++i) {
-      Integer laenge = gleis.getLaenge();
-      if (laenge == null && laengeErforderlich) {
-        this.logger.errorf("%s: Gleis %s ohne Länge", betriebsnummer, gleis.getId());
-        return new Ziel(null, 0, zaehlrichtung);
-      }
+  private int laenge(Gleis gleis) {
+    Integer laenge = gleis.getLaenge();
+    if (laenge == null) {
+      this.logger.warnf("Gleis %s ohne Länge, rechne mit 0", gleis.getId());
+      return 0;
+    }
+    return laenge;
+  }
 
+  /**
+   * Von einem Ausgangsgleis das Ziel einer Verschiebung berechnen.
+   *
+   * @param betriebsnummer    Betriebsnummer (wird nur für Logging benutzt)
+   * @param gleis             Ausgangsgleis
+   * @param abstand           Abstand relativ zum Anfang von {@code gleis}
+   * @param fahrzeugInZR      Orientierung des Fahrzeugs im Ausgangsgleis
+   * @param verschiebungInZR  Richtung, in der der Überhang abgetragen wird
+   */
+  Ziel verschiebePosition(String betriebsnummer, Gleis gleis, long abstand, boolean fahrzeugInZR, boolean verschiebungInZR,
+      BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
+    // Iterativ Wechsel auf neue Gleise abarbeiten, bis der gewünschte Abstand erreicht ist
+    for (int i = 0; i < MAX_GLEISWECHSEL; ++i) {
+      int laenge = laenge(gleis);
+
+      // Wenn Abstand im Gleis liegt, sind wir fertig.
+      // Sonst ist noch ein Rest abzuarbeiten.
       long ueberhang;
-      if (inZaehlrichtung) {
-        if (laenge == null || abstand <= laenge) {
+      if (verschiebungInZR) {
+        if (abstand <= laenge) {
           break;
         }
         ueberhang = abstand - laenge;
@@ -279,25 +307,22 @@ public class FahrzeugPositionService {
         ueberhang = -abstand;
       }
 
-      Nachbar nachbar = nachbarSuche.apply(gleis, inZaehlrichtung).orElse(null);
-      Integer nachbarLaenge = nachbar == null ? null : nachbar.gleis().getLaenge();
-      if (nachbar != null && !nachbar.zaehlrichtung() && nachbarLaenge == null && laengeErforderlich) {
-        this.logger.errorf("%s: Gleis %s ohne Länge", betriebsnummer, nachbar.gleis().getId());
-        return new Ziel(null, 0, zaehlrichtung);
-      }
-      if (nachbar == null || (!nachbar.zaehlrichtung() && nachbarLaenge == null)) {
+      // Nachbargleis ermitteln
+      Nachbar nachbar = nachbarSuche.apply(gleis, verschiebungInZR).orElse(null);
+      if (nachbar == null) {
         this.logger.warnf("%s: Ende von %s erreicht", betriebsnummer, gleis.getId());
-        abstand = inZaehlrichtung ? laenge : 0;
+        abstand = verschiebungInZR ? laenge : 0;
         break;
       }
 
-      abstand = nachbar.zaehlrichtung() ? ueberhang : nachbarLaenge - ueberhang;
-      zaehlrichtung ^= inZaehlrichtung != nachbar.zaehlrichtung();
-      inZaehlrichtung = nachbar.zaehlrichtung();
+      // Einstieg am Gleisanfang (Zählrichtung): Abstand = Überhang; am Gleisende: Länge - Überhang
+      abstand = nachbar.zaehlrichtung() ? ueberhang : laenge(nachbar.gleis()) - ueberhang;
+      fahrzeugInZR ^= verschiebungInZR != nachbar.zaehlrichtung();
+      verschiebungInZR = nachbar.zaehlrichtung();
       gleis = nachbar.gleis();
     }
 
-    return new Ziel(gleis, abstand, zaehlrichtung);
+    return new Ziel(gleis, abstand, fahrzeugInZR);
   }
 
   /**
@@ -495,8 +520,7 @@ public class FahrzeugPositionService {
         ziel = new Ziel(null, 0, zugZaehlrichtung);
       } else {
         long abstand = kettenInZaehlrichtung ? zugPosition.getAbstand() + s : zugPosition.getAbstand() - s;
-        ziel = verschiebe(gezogen.getBetriebsnummer(), zugGleis, abstand, zugZaehlrichtung, kettenInZaehlrichtung, true,
-            nachbarSuche);
+        ziel = verschiebePosition(gezogen.getBetriebsnummer(), zugGleis, abstand, zugZaehlrichtung, kettenInZaehlrichtung, nachbarSuche);
         if (ziel.gleis() == null) {
           // Alle weiter hinten liegenden Fahrzeuge ebenfalls unbekannt
           unbekannt = true;

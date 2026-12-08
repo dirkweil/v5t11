@@ -65,7 +65,7 @@ class FahrzeugPositionServiceTest {
   @Test
   void innerhalbGleis() {
     this.position.setAbstand(100);
-    assertTrue(this.service.bewege(this.position, this.g1, 200, this.suche));
+    assertTrue(this.service.berechnePosition(this.position, this.g1, 200, this.suche));
     assertEquals(300, this.position.getAbstand());
     assertEquals(this.g1.getId(), this.position.getGleisId());
   }
@@ -74,7 +74,7 @@ class FahrzeugPositionServiceTest {
   void rueckwaertsInnerhalbGleis() {
     this.position.setAbstand(500);
     this.position.setRueckwaerts(true);
-    this.service.bewege(this.position, this.g1, 200, this.suche);
+    this.service.berechnePosition(this.position, this.g1, 200, this.suche);
     assertEquals(300, this.position.getAbstand());
     assertTrue(this.position.isZaehlrichtung());
   }
@@ -82,7 +82,7 @@ class FahrzeugPositionServiceTest {
   @Test
   void wechselInZaehlrichtung() {
     this.position.setAbstand(900);
-    this.service.bewege(this.position, this.g1, 150, this.suche);
+    this.service.berechnePosition(this.position, this.g1, 150, this.suche);
     assertEquals(this.g2.getId(), this.position.getGleisId());
     assertEquals(50, this.position.getAbstand());
     assertTrue(this.position.isZaehlrichtung());
@@ -92,7 +92,7 @@ class FahrzeugPositionServiceTest {
   void wechselGegenZaehlrichtung() {
     this.position.setAbstand(50);
     this.position.setRueckwaerts(true);
-    this.service.bewege(this.position, this.g1, 100, this.suche);
+    this.service.berechnePosition(this.position, this.g1, 100, this.suche);
     // Nachbar g3 wird gegen seine Zählrichtung durchfahren: Abstand vom Ende, Fahrtrichtung bleibt relativ zur Zählung gleich
     assertEquals(this.g3.getId(), this.position.getGleisId());
     assertEquals(750, this.position.getAbstand());
@@ -104,7 +104,7 @@ class FahrzeugPositionServiceTest {
     // g1 in Zählrichtung verlassen, Nachbar g3 wird aber gegen seine Zählrichtung durchfahren
     BiFunction<Gleis, Boolean, Optional<Nachbar>> s = (g, inZ) -> Optional.of(new Nachbar(this.g3, false));
     this.position.setAbstand(900);
-    this.service.bewege(this.position, this.g1, 150, s);
+    this.service.berechnePosition(this.position, this.g1, 150, s);
     assertEquals(this.g3.getId(), this.position.getGleisId());
     assertEquals(750, this.position.getAbstand());
     assertFalse(this.position.isZaehlrichtung());
@@ -113,7 +113,7 @@ class FahrzeugPositionServiceTest {
   @Test
   void ueberMehrereGleise() {
     this.position.setAbstand(900);
-    this.service.bewege(this.position, this.g1, 100 + 500 + 100, this.suche);
+    this.service.berechnePosition(this.position, this.g1, 100 + 500 + 100, this.suche);
     // g1 -> g2 (500) -> kein Nachbar nach g2: klemmt am Ende von g2
     assertEquals(this.g2.getId(), this.position.getGleisId());
     assertEquals(500, this.position.getAbstand());
@@ -123,7 +123,7 @@ class FahrzeugPositionServiceTest {
   void stumpfgleisKlemmt() {
     this.position.setGleisId(this.g2.getId());
     this.position.setAbstand(400);
-    this.service.bewege(this.position, this.g2, 300, this.suche);
+    this.service.berechnePosition(this.position, this.g2, 300, this.suche);
     assertEquals(500, this.position.getAbstand());
   }
 
@@ -132,14 +132,14 @@ class FahrzeugPositionServiceTest {
     Gleis g = gleis("G4@B", null);
     this.position.setGleisId(g.getId());
     this.position.setAbstand(100);
-    this.service.bewege(this.position, g, 5000, this.suche);
+    this.service.berechnePosition(this.position, g, 5000, this.suche);
     assertEquals(5100, this.position.getAbstand());
   }
 
   @Test
   void keineAenderung() {
     this.position.setAbstand(100);
-    assertFalse(this.service.bewege(this.position, this.g1, 0, this.suche));
+    assertFalse(this.service.berechnePosition(this.position, this.g1, 0, this.suche));
   }
 
   // ---------- Verschiebung für gezogene Fahrzeuge ----------
@@ -147,7 +147,7 @@ class FahrzeugPositionServiceTest {
   @Test
   void kettePositionInnerhalbGleis() {
     // Kette gegen Zählrichtung ab Abstand 600
-    var ziel = this.service.verschiebe("V2", this.g1, 600 - 300, true, false, true, this.suche);
+    var ziel = this.service.verschiebePosition("V2", this.g1, 600 - 300, true, false, this.suche);
     assertEquals(this.g1, ziel.gleis());
     assertEquals(300, ziel.abstand());
     assertTrue(ziel.zaehlrichtung());
@@ -156,7 +156,7 @@ class FahrzeugPositionServiceTest {
   @Test
   void ketteUeberGleisende() {
     // Abstand 1200 in Zählrichtung: 200 Überhang auf g2
-    var ziel = this.service.verschiebe("V2", this.g1, 1200, true, true, true, this.suche);
+    var ziel = this.service.verschiebePosition("V2", this.g1, 1200, true, true, this.suche);
     assertEquals(this.g2, ziel.gleis());
     assertEquals(200, ziel.abstand());
     assertTrue(ziel.zaehlrichtung());
@@ -165,7 +165,7 @@ class FahrzeugPositionServiceTest {
   @Test
   void ketteUeberGleisanfangMitRichtungsumkehr() {
     // Abstand -100 gegen Zählrichtung: g3 wird gegen seine Zählrichtung betreten -> 800 - 100
-    var ziel = this.service.verschiebe("V2", this.g1, -100, true, false, true, this.suche);
+    var ziel = this.service.verschiebePosition("V2", this.g1, -100, true, false, this.suche);
     assertEquals(this.g3, ziel.gleis());
     assertEquals(700, ziel.abstand());
     assertFalse(ziel.zaehlrichtung());
@@ -173,16 +173,35 @@ class FahrzeugPositionServiceTest {
 
   @Test
   void ketteStumpfgleisKlemmt() {
-    var ziel = this.service.verschiebe("V2", this.g2, 900, true, true, true, this.suche);
+    var ziel = this.service.verschiebePosition("V2", this.g2, 900, true, true, this.suche);
     assertEquals(this.g2, ziel.gleis());
     assertEquals(500, ziel.abstand());
   }
 
   @Test
-  void ketteGleisOhneLaengeUnbekannt() {
+  void ketteGleisOhneLaengeZaehltAlsNull() {
     Gleis ohne = gleis("G9@B", null);
-    var ziel = this.service.verschiebe("V2", ohne, 100, true, true, true, this.suche);
-    assertEquals(null, ziel.gleis());
+    var ziel = this.service.verschiebePosition("V2", ohne, 100, true, true, this.suche);
+    assertEquals(ohne, ziel.gleis());
+    assertEquals(0, ziel.abstand());
+  }
+
+  @Test
+  void ketteZwischengleisOhneLaengeWirdDurchlaufen() {
+    Gleis ohne = gleis("G9@B", null);
+    BiFunction<Gleis, Boolean, Optional<Nachbar>> suche2 = (g, inZ) -> {
+      if (g == this.g1 && inZ) {
+        return Optional.of(new Nachbar(ohne, true));
+      }
+      if (g == ohne && inZ) {
+        return Optional.of(new Nachbar(this.g2, true));
+      }
+      return Optional.empty();
+    };
+    var ziel = this.service.verschiebePosition("V2", this.g1, 1200, true, true, suche2);
+    assertEquals(this.g2, ziel.gleis());
+    assertEquals(200, ziel.abstand());
+    assertTrue(ziel.zaehlrichtung());
   }
 
   // ---------- Auslöser von Besetztmeldungen ----------
