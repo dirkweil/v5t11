@@ -1,0 +1,27 @@
+= Computerinterface
+Anschluss der Zentrale an den Steuerungsrechner
+
+Hardware::
+
+Die Steuerung wird über USB mit dem Rechner verbunden.
+
+Software::
+
+Der USB-Port wird als serielle Schnittstelle verwendet. Dazu kommt die Open-Source-Bibliothek `jSerialComm` zum Einsatz (https://fazecast.github.io/jSerialComm/, Maven com.fazecast:jSerialComm:2.11.4).
++
+Der zu nutzende Port wird mit der Property `v5t11.portName` konfiguriert:
++
+* Interface-Name (z. B. `ttyACM0`): spezifisches Interface,
+* `none`: simulierte Zentrale,
+* `auto` oder undefiniert: erster Serienport.
+
+WSL-Betrieb::
+
+Die USB Ports werden von Windows nicht automatisch einer WSL-Instanz zur Verfügung gestellt. Um dennoch einen USB Port aus dem WSL heraus nutzen zu können, geht man so vor:
++
+* `usbipd` in Windows installieren (z. B. mit `winget install --interactive --exact dorssel.usbipd-win`).
+* Die Zentrale mit dem Rechner verbinden
+* USB Port als Administrator zur Nutzung freigeben mit `usbipd bind --hardware-id 04d8:000a`.
+* Bei Problemen können alle Ports mit `usbip list` angezeigt werden.
+* Die Verbindung zum WSL geschieht dann (als normaler User) mit `usbipd attach --wsl --auto-attach --hardware-id 04d8:000a`. +
+Dieser Befehl reconnected den Port auch nach einem Abziehen des Kabels oder Ausschalten der Zentrale.
