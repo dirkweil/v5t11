@@ -13,6 +13,7 @@ import io.quarkus.scheduler.Scheduled.ConcurrentExecution;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
@@ -23,6 +24,7 @@ import jakarta.enterprise.event.ObservesAsync;
 import jakarta.enterprise.event.TransactionPhase;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
 /**
@@ -51,6 +53,18 @@ public class FahrzeugPositionService {
 
   @Inject
   Logger logger;
+
+  // Positionskorrektur bei Besetztmeldungen: Schalter und Grenzwerte (mm)
+  @ConfigProperty(name = "v5t11.fahrzeuge.korrektur.aktiv", defaultValue = "false")
+  boolean korrekturAktiv;
+
+  // Kandidaten mit größerer Korrekturdifferenz (Absolutwert) werden nicht berücksichtigt
+  @ConfigProperty(name = "v5t11.fahrzeuge.korrektur.max-abstand", defaultValue = "500")
+  long korrekturMaxAbstand;
+
+  // Mindestabstand der Absolutwerte der beiden besten Kandidaten, damit der beste eindeutig ist
+  @ConfigProperty(name = "v5t11.fahrzeuge.korrektur.min-differenz", defaultValue = "50")
+  long korrekturMinDifferenz;
 
   // Thread-Sicherheit: Die Einstiegsmethoden aktualisiereAlle(), aktualisiere(Fahrzeug) und aktualisiereGezogene(String)
   // sind synchronized. Die @Transactional-Methoden, die sie aufrufen, dürfen selbst nicht synchronized sein,
@@ -290,14 +304,17 @@ public class FahrzeugPositionService {
     boolean inZaehlrichtung = position.isZaehlrichtung() != position.isRueckwaerts();
 
     // Front verschieben; an einem Gleisende ohne Nachbarn bleibt sie dort stehen
-    long frontAbstand = position.getAbstand() + (inZaehlrichtung ? streckeMm + frontOffsetMm : -streckeMm - frontOffsetMm);
-    Ziel ziel = verschiebePosition(betriebsnummer, gleis, frontAbstand, position.isZaehlrichtung(), inZaehlrichtung, nachbarSuche);
+    long frontAbstand = position.getAbstand()
+        + (inZaehlrichtung ? streckeMm + frontOffsetMm : -streckeMm - frontOffsetMm);
+    Ziel ziel = verschiebePosition(betriebsnummer, gleis, frontAbstand, position.isZaehlrichtung(), inZaehlrichtung,
+        nachbarSuche);
 
     // Mitte des Zugfahrzeugs aus der Front zurückrechnen (ggf. über Gleisgrenzen)
     if (frontOffsetMm > 0 && ziel.gleis() != null) {
       boolean frontInZaehlrichtung = ziel.zaehlrichtung() != position.isRueckwaerts();
       long mitte = frontInZaehlrichtung ? ziel.abstand() - frontOffsetMm : ziel.abstand() + frontOffsetMm;
-      ziel = verschiebePosition(betriebsnummer, ziel.gleis(), mitte, ziel.zaehlrichtung(), !frontInZaehlrichtung, nachbarSuche);
+      ziel = verschiebePosition(betriebsnummer, ziel.gleis(), mitte, ziel.zaehlrichtung(), !frontInZaehlrichtung,
+          nachbarSuche);
     }
 
     return uebernehme(position, ziel);
@@ -357,7 +374,8 @@ public class FahrzeugPositionService {
    * @param fahrzeugInZR      Orientierung des Fahrzeugs im Ausgangsgleis
    * @param verschiebungInZR  Richtung, in der der Überhang abgetragen wird
    */
-  Ziel verschiebePosition(String betriebsnummer, Gleis gleis, long abstand, boolean fahrzeugInZR, boolean verschiebungInZR,
+  Ziel verschiebePosition(String betriebsnummer, Gleis gleis, long abstand, boolean fahrzeugInZR,
+      boolean verschiebungInZR,
       BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche) {
     // Iterativ Wechsel auf neue Gleise abarbeiten, bis der gewünschte Abstand erreicht ist
     for (int i = 0; i < MAX_GLEISWECHSEL; ++i) {
@@ -401,9 +419,11 @@ public class FahrzeugPositionService {
    *
    * @param fahrzeug    Fahrzeug, dessen Front die Meldung wahrscheinlich ausgelöst hat
    * @param zugFahrzeug Zugfahrzeug, falls {@code fahrzeug} ein gezogenes Fahrzeug ist, sonst {@code null}
-   * @param kd          Korrekturdifferenz in mm (Soll-Frontposition minus berechnete Frontposition)
+   * @param kd          Korrekturdifferenz in mm (Soll-Frontposition minus berechnete Frontposition),
+   *                    bezogen auf die Zählrichtung des Gleises von {@code fahrzeug}
+   * @param kdFahrt     Korrekturdifferenz in mm bezogen auf die Fahrtrichtung (positiv: Fahrzeug muss weiter nach vorn)
    */
-  record Kandidat(Fahrzeug fahrzeug, Fahrzeug zugFahrzeug, long kd) {
+  record Kandidat(Fahrzeug fahrzeug, Fahrzeug zugFahrzeug, long kd, long kdFahrt) {
     String getDescription() {
       return this.zugFahrzeug() != null
           ? String.format("%s (%s), kd=%d mm",
@@ -430,9 +450,90 @@ public class FahrzeugPositionService {
           this.logger.debugf("  " + k.getDescription());
         }
       }
+
+      Optional<Kandidat> auswahl = waehleKorrekturKandidat(kandidaten, this.korrekturMaxAbstand, this.korrekturMinDifferenz);
+      if (auswahl.isEmpty()) {
+        this.logger.debugf("Gleis %s: keine Positionskorrektur (kein eindeutiger Kandidat)", gleis.getId());
+      } else if (this.korrekturAktiv) {
+        this.logger.debugf("Gleis %s: Positionskorrektur für %s", gleis.getId(), auswahl.get().getDescription());
+        korrigierePosition(auswahl.get());
+      } else {
+        this.logger.debugf("Gleis %s: Positionskorrektur für %s (inaktiv)", gleis.getId(), auswahl.get().getDescription());
+      }
     } catch (Exception e) {
       this.logger.errorf(e, "Fehler bei der Suche nach dem Auslöser der Besetztmeldung für Gleis %s", gleis.getId());
     }
+  }
+
+  /**
+   * Kandidaten auswählen, dessen Position korrigiert werden soll.
+   * <ul>
+   * <li>Kandidaten mit zu großer Korrekturdifferenz (Absolutwert über {@code maxAbstand}) entfallen.
+   * <li>Bleibt nur einer übrig, wird er gewählt.
+   * <li>Bleiben mehrere übrig, wird der mit der kleinsten Korrekturdifferenz gewählt, aber nur, wenn der Abstand der
+   * Absolutwerte zum zweitbesten mindestens {@code minDifferenz} beträgt.
+   * </ul>
+   */
+  static Optional<Kandidat> waehleKorrekturKandidat(List<Kandidat> kandidaten, long maxAbstand, long minDifferenz) {
+    List<Kandidat> naheKandidaten = kandidaten.stream()
+        .filter(k -> Math.abs(k.kd()) <= maxAbstand)
+        .sorted(Comparator.comparingLong(k -> Math.abs(k.kd())))
+        .toList();
+    if (naheKandidaten.isEmpty()) {
+      return Optional.empty();
+    }
+    if (naheKandidaten.size() == 1) {
+      return Optional.of(naheKandidaten.get(0));
+    }
+    long differenz = Math.abs(naheKandidaten.get(1).kd()) - Math.abs(naheKandidaten.get(0).kd());
+    return differenz < minDifferenz ? Optional.empty() : Optional.of(naheKandidaten.get(0));
+  }
+
+  /**
+   * Position des Einzel- bzw. Zugfahrzeugs eines Kandidaten um dessen Korrekturdifferenz ändern und die gezogenen
+   * Fahrzeuge nachführen.
+   */
+  @Transactional
+  void korrigierePosition(Kandidat kandidat) {
+    Fahrzeug ziel = kandidat.zugFahrzeug() != null ? kandidat.zugFahrzeug() : kandidat.fahrzeug();
+    // Neu lesen, damit das Fahrzeug managed ist
+    Fahrzeug fahrzeug = this.fahrzeugRepository.findById(ziel.getBetriebsnummer()).orElse(null);
+    if (fahrzeug == null) {
+      return;
+    }
+
+    FahrzeugPosition position = fahrzeug.getPosition();
+    if (korrigiere(position, kandidat.kdFahrt(), this.parcoursService::findNachbar, this.parcoursService::findGleisById)) {
+      position.setLastChangeMillis(System.currentTimeMillis());
+      this.eventFirer.fire(position, Changed.Literal.INSTANCE);
+      aktualisiereGezogene(fahrzeug, this.parcoursService::findNachbar);
+    }
+  }
+
+  /**
+   * Position entlang der Fahrtrichtung um {@code kdFahrt} mm verschieben (negativ: entgegen der Fahrtrichtung).
+   *
+   * @return {@code true}, wenn sich die Position geändert hat
+   */
+  boolean korrigiere(FahrzeugPosition position, long kdFahrt,
+      BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche,
+      Function<BereichselementId, Optional<Gleis>> gleisSuche) {
+    if (kdFahrt == 0 || position.getGleisId() == null) {
+      return false;
+    }
+    Gleis gleis = gleisSuche.apply(position.getGleisId()).orElse(null);
+    if (gleis == null) {
+      this.logger.warnf("%s: Gleis %s unbekannt, keine Positionskorrektur", position.getBetriebsnummer(), position.getGleisId());
+      return false;
+    }
+
+    boolean fahrtInZaehlrichtung = position.isZaehlrichtung() != position.isRueckwaerts();
+    boolean verschiebungInZaehlrichtung = (kdFahrt > 0) == fahrtInZaehlrichtung;
+    long strecke = Math.abs(kdFahrt);
+    long abstand = position.getAbstand() + (verschiebungInZaehlrichtung ? strecke : -strecke);
+    Ziel ziel = verschiebePosition(position.getBetriebsnummer(), gleis, abstand, position.isZaehlrichtung(),
+        verschiebungInZaehlrichtung, nachbarSuche);
+    return uebernehme(position, ziel);
   }
 
   /**
@@ -444,17 +545,21 @@ public class FahrzeugPositionService {
   List<Kandidat> findeAusloeser(Gleis g, Collection<Fahrzeug> fahrzeuge,
       BiFunction<Gleis, Boolean, Optional<Nachbar>> nachbarSuche,
       Function<BereichselementId, Optional<Gleis>> gleisSuche) {
+    // Nachbarn ermitteln
     Nachbar vor = nachbarSuche.apply(g, false).orElse(null);
     Nachbar nach = nachbarSuche.apply(g, true).orElse(null);
-    this.logger.debugf("*** g=%s, vor=%s, nach=%s",
+    this.logger.tracef("g=%s, vor=%s, nach=%s",
         g.getId(),
         vor != null ? vor.gleis().getId() : null,
         nach != null ? nach.gleis().getId() : null);
 
+    // Kandidaten suchen
     List<Kandidat> ergebnis = new ArrayList<>();
     for (Fahrzeug f : fahrzeuge) {
       FahrzeugPosition fPosition = f.getPosition();
       Fahrzeugdecoder decoder = f.getFahrzeugdecoder();
+
+      // Fahrzeuge ohne Position, ohne Decoder oder ohne Bewegung nicht betrachten
       if (fPosition == null || !f.hatDecoder() || !decoder.isAktiv() || fPosition.getFahrstufe() == 0) {
         continue;
       }
@@ -467,10 +572,10 @@ public class FahrzeugPositionService {
         zFz = f;
       }
 
-      this.logger.debugf("*** aFz=%s, zFz=%s", aFz.getBetriebsnummer(), zFz == null ? null : zFz.getBetriebsnummer());
+      this.logger.tracef("aFz=%s, zFz=%s", aFz.getBetriebsnummer(), zFz == null ? null : zFz.getBetriebsnummer());
 
       FahrzeugPosition aFzPos = aFz.getPosition();
-      this.logger.debugf("*** aFzPos=%s", aFzPos);
+      this.logger.tracef("aFzPos=%s", aFzPos);
       if (aFzPos == null || aFzPos.getGleisId() == null) {
         continue;
       }
@@ -480,14 +585,14 @@ public class FahrzeugPositionService {
       long aFzFront = aFzPos.getAbstand() + (aFzInZaehlrichtung ? 1 : -1) * (aFz.getLaenge() / 2L);
 
       Gleis aFzGleis = gleisSuche.apply(aFzPos.getGleisId()).orElse(null);
-      this.logger.debugf("*** aFzGleis=%s", aFzGleis);
+      this.logger.tracef("aFzGleis=%s", aFzGleis);
       if (aFzGleis == null) {
         continue;
       }
 
       Long soll = null;
       if (aFzPos.getGleisId().equals(g.getId())) {
-        this.logger.debugf("*** aFz liegt auf Gleis %s", g.getId());
+        this.logger.tracef("aFz liegt auf Gleis %s", g.getId());
         // Front liegt (soll) am Gleisanfang bzw. -ende, je nach Fahrtrichtung
         if (aFzInZaehlrichtung) {
           soll = 0L;
@@ -498,16 +603,16 @@ public class FahrzeugPositionService {
         boolean aufNachbar = false;
         if (kommtAuf(aFzPos, vor, aFzInZaehlrichtung)) {
           aufNachbar = true;
-          this.logger.debugf("*** aFz kommt auf Gleis %s von Gleis %s", g.getId(), vor.gleis().getId());
+          this.logger.tracef("aFz kommt von Gleis %s auf Gleis %s", vor.gleis().getId(), g.getId());
         } else if (kommtAuf(aFzPos, nach, aFzInZaehlrichtung)) {
           aufNachbar = true;
-          this.logger.debugf("*** aFz kommt auf Gleis %s von Gleis %s", g.getId(), nach.gleis().getId());
+          this.logger.tracef("aFz kommt von Gleis %s auf Gleis %s", nach.gleis().getId(), g.getId());
         }
         if (!aufNachbar) {
-          this.logger.debugf("*** aFz kommt nicht auf Gleis %s", g.getId());
+          this.logger.tracef("aFz kommt nicht auf Gleis %s", g.getId());
           continue;
         }
-        
+
         // Front liegt (soll) am Ende des Gleises, das an g grenzt
         if (!aFzInZaehlrichtung) {
           soll = 0L;
@@ -521,7 +626,8 @@ public class FahrzeugPositionService {
         continue;
       }
 
-      ergebnis.add(new Kandidat(aFz, zFz, soll - aFzFront));
+      long kd = soll - aFzFront;
+      ergebnis.add(new Kandidat(aFz, zFz, kd, aFzInZaehlrichtung ? kd : -kd));
     }
     return ergebnis;
   }
@@ -590,7 +696,8 @@ public class FahrzeugPositionService {
         ziel = new Ziel(null, 0, zugZaehlrichtung);
       } else {
         long abstand = kettenInZaehlrichtung ? zugPosition.getAbstand() + s : zugPosition.getAbstand() - s;
-        ziel = verschiebePosition(gezogen.getBetriebsnummer(), zugGleis, abstand, zugZaehlrichtung, kettenInZaehlrichtung, nachbarSuche);
+        ziel = verschiebePosition(gezogen.getBetriebsnummer(), zugGleis, abstand, zugZaehlrichtung,
+            kettenInZaehlrichtung, nachbarSuche);
         if (ziel.gleis() == null) {
           // Alle weiter hinten liegenden Fahrzeuge ebenfalls unbekannt
           unbekannt = true;

@@ -322,6 +322,68 @@ class FahrzeugPositionServiceTest {
         id -> Optional.of(Map.of(this.g1.getId(), this.g1, this.g2.getId(), this.g2, this.g3.getId(), this.g3).get(id)));
   }
 
+  private static FahrzeugPositionService.Kandidat kandidat(String nr, long kd) {
+    return new FahrzeugPositionService.Kandidat(new Fahrzeug(nr), null, kd, kd);
+  }
+
+  @Test
+  void korrekturKandidatKeiner() {
+    assertTrue(FahrzeugPositionService.waehleKorrekturKandidat(List.of(), 500, 50).isEmpty());
+  }
+
+  @Test
+  void korrekturKandidatZuWeit() {
+    assertTrue(FahrzeugPositionService.waehleKorrekturKandidat(List.of(kandidat("A", 501), kandidat("B", -800)), 500, 50).isEmpty());
+  }
+
+  @Test
+  void korrekturKandidatEinzigerNaher() {
+    var k = FahrzeugPositionService.waehleKorrekturKandidat(List.of(kandidat("A", -500), kandidat("B", 800)), 500, 50);
+    assertEquals("A", k.get().fahrzeug().getBetriebsnummer());
+  }
+
+  @Test
+  void korrekturKandidatMehrdeutig() {
+    assertTrue(FahrzeugPositionService.waehleKorrekturKandidat(List.of(kandidat("A", 100), kandidat("B", -149)), 500, 50).isEmpty());
+  }
+
+  @Test
+  void korrekturKandidatEindeutigNachAbsolutwert() {
+    var k = FahrzeugPositionService.waehleKorrekturKandidat(List.of(kandidat("A", 300), kandidat("B", -100), kandidat("C", 160)), 500, 50);
+    assertEquals("B", k.get().fahrzeug().getBetriebsnummer());
+  }
+
+  @Test
+  void korrekturVorwaertsInnerhalbGleis() {
+    this.position.setAbstand(400);
+    assertTrue(this.service.korrigiere(this.position, 100, this.suche, id -> Optional.of(this.g1)));
+    assertEquals(500, this.position.getAbstand());
+  }
+
+  @Test
+  void korrekturRueckwaertsInnerhalbGleis() {
+    this.position.setAbstand(400);
+    assertTrue(this.service.korrigiere(this.position, -100, this.suche, id -> Optional.of(this.g1)));
+    assertEquals(300, this.position.getAbstand());
+  }
+
+  @Test
+  void korrekturBeiRueckwaertsfahrtGegenZaehlrichtung() {
+    // Fahrtrichtung gegen die Zählrichtung: Korrektur nach vorn verkleinert den Abstand
+    this.position.setAbstand(400);
+    this.position.setRueckwaerts(true);
+    assertTrue(this.service.korrigiere(this.position, 100, this.suche, id -> Optional.of(this.g1)));
+    assertEquals(300, this.position.getAbstand());
+  }
+
+  @Test
+  void korrekturUeberGleisgrenze() {
+    this.position.setAbstand(950);
+    assertTrue(this.service.korrigiere(this.position, 100, this.suche, id -> Optional.of(this.g1)));
+    assertEquals(this.g2.getId(), this.position.getGleisId());
+    assertEquals(50, this.position.getAbstand());
+  }
+
   @Test
   void ausloeserFahrzeugOhneDecoder() {
     Fahrzeug ohneDecoder = fahrzeug("V9", this.g1, 300, true, false, 5);
