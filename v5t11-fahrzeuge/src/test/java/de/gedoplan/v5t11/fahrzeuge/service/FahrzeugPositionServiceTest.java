@@ -6,6 +6,8 @@ import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugPosition;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeugdecoder;
 import de.gedoplan.v5t11.fahrzeuge.service.ParcoursService.Nachbar;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
+import de.gedoplan.v5t11.util.domain.attribute.DecoderAdr;
+import de.gedoplan.v5t11.util.domain.attribute.SystemTyp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -303,7 +305,7 @@ class FahrzeugPositionServiceTest {
   private Fahrzeug fahrzeug(String nr, Gleis gleis, int abstand, boolean zaehlrichtung, boolean rueckwaerts, int fahrstufe) {
     Fahrzeug f = new Fahrzeug(nr);
     f.setLaenge(100);
-    Fahrzeugdecoder decoder = new Fahrzeugdecoder(null, null, new ArrayList<>(), new ArrayList<>());
+    Fahrzeugdecoder decoder = new Fahrzeugdecoder(null, new DecoderAdr(SystemTyp.DCC, 3), new ArrayList<>(), new ArrayList<>());
     decoder.setAktiv(true);
     f.setFahrzeugdecoder(decoder);
     FahrzeugPosition p = f.getPosition();
@@ -318,6 +320,13 @@ class FahrzeugPositionServiceTest {
   private List<FahrzeugPositionService.Kandidat> ausloeser(Gleis g, Fahrzeug... fahrzeuge) {
     return this.service.findeAusloeser(g, List.of(fahrzeuge), this.suche,
         id -> Optional.of(Map.of(this.g1.getId(), this.g1, this.g2.getId(), this.g2, this.g3.getId(), this.g3).get(id)));
+  }
+
+  @Test
+  void ausloeserFahrzeugOhneDecoder() {
+    Fahrzeug ohneDecoder = fahrzeug("V9", this.g1, 300, true, false, 5);
+    ohneDecoder.setFahrzeugdecoder(new Fahrzeugdecoder(null, new DecoderAdr(SystemTyp.NONE, 0), new ArrayList<>(), new ArrayList<>()));
+    assertTrue(ausloeser(this.g1, ohneDecoder).isEmpty());
   }
 
   @Test

@@ -72,7 +72,7 @@ public class LokControllerPresenter {
     int hornBits = 0;
 
     Fahrzeug fahrzeug = this.lokcontrollerAssignment[lokcontrollerId];
-    if (fahrzeug != null) {
+    if (fahrzeug != null && fahrzeug.hatDecoder()) {
       // TODO
       decoderAdr = fahrzeug.getFahrzeugdecoder().getDecoderAdr();
       for (FahrzeugFunktion f : fahrzeug.getFahrzeugdecoder().getFunktionen()) {

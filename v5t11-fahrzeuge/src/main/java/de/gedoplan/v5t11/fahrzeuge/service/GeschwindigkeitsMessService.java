@@ -135,6 +135,9 @@ public class GeschwindigkeitsMessService {
   public void startHoechstgeschwindigkeitsMessung(Fahrzeug fahrzeug) {
 
     this.fahrzeug = this.fahrzeugRepository.findById(fahrzeug.getId()).get();
+    if (!this.fahrzeug.hatDecoder()) {
+      throw new IllegalStateException("Fahrzeug " + this.fahrzeug.getBetriebsnummer() + " hat keinen Decoder");
+    }
 
     int maxFahrstufe = this.fahrzeug.getFahrzeugdecoder().getDecoderAdr().getSystemTyp().getMaxFahrstufe();
     int faktor = this.fahrzeug.getFahrzeugdecoder().isRueckwaerts() ? -1 : 1;
@@ -159,6 +162,9 @@ public class GeschwindigkeitsMessService {
   public void startProfilMessung(Fahrzeug fahrzeug) {
 
     this.fahrzeug = this.fahrzeugRepository.findById(fahrzeug.getId()).get();
+    if (!this.fahrzeug.hatDecoder()) {
+      throw new IllegalStateException("Fahrzeug " + this.fahrzeug.getBetriebsnummer() + " hat keinen Decoder");
+    }
 
     int maxFahrstufe = this.fahrzeug.getFahrzeugdecoder().getDecoderAdr().getSystemTyp().getMaxFahrstufe();
     int schrittweite = Math.max(5, maxFahrstufe / 12);

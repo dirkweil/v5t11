@@ -157,6 +157,18 @@ public class Fahrzeug extends SingleIdEntity<String> {
   private Fahrzeugdecoder fahrzeugdecoder;
 
   /**
+   * Hat das Fahrzeug einen echten Decoder? Bei Systemtyp {@link SystemTyp#NONE} (z. B. Wagen) ist das nicht der Fall.
+   *
+   * @return {@code true}, wenn ein Decoder mit Adresse und Systemtyp ungleich NONE vorhanden ist
+   */
+  public boolean hatDecoder() {
+    return this.fahrzeugdecoder != null
+      && this.fahrzeugdecoder.getDecoderAdr() != null
+      && this.fahrzeugdecoder.getDecoderAdr().getSystemTyp() != null
+      && this.fahrzeugdecoder.getDecoderAdr().getSystemTyp().isDecoder();
+  }
+
+  /**
    * Geschwindigkeitsprofil.
    * Pro Fahrstufe ein Wert in µm/s.
    * Positive Keys gelten für Vorwärtsfahrt, negative für Rückwärtsfahrt.

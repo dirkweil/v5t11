@@ -194,7 +194,7 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     Image image = new Image("/" + getImage(this.fahrzeug), this.fahrzeug.getBetriebsnummer());
     image.getStyle().set("max-height", "50px").set("margin", "0 1rem");
 
-    Span decoderAdrText = new Span(String.valueOf(decoderAdr()));
+    Span decoderAdrText = new Span(this.fahrzeug.hatDecoder() ? String.valueOf(decoderAdr()) : "kein Decoder");
 
     HorizontalLayout left = new HorizontalLayout(betriebsnummer, image, decoderAdrText);
     left.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -236,10 +236,11 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     subMenu.addItem("Basisdaten", event -> openBasicsDialog());
     subMenu.addItem("Position", event -> openPositionDialog());
     subMenu.addItem("Zugbildung", event -> navigateToTraktion());
-    subMenu.addItem("Funktionen", event -> navigateToFunction());
+    boolean mitDecoder = this.fahrzeug.hatDecoder();
+    subMenu.addItem("Funktionen", event -> navigateToFunction()).setEnabled(mitDecoder);
     subMenu.addItem("Programmierung", event -> navigateToProgram());
-    subMenu.addItem("Geschwindigkeiten", event -> navigateToFahrzeugMessung());
-    subMenu.addItem("Gleislängen", event -> navigateToGleisMessung());
+    subMenu.addItem("Geschwindigkeiten", event -> navigateToFahrzeugMessung()).setEnabled(mitDecoder);
+    subMenu.addItem("Gleislängen", event -> navigateToGleisMessung()).setEnabled(mitDecoder);
     subMenu.addSeparator();
     subMenu.addItem(buildExportAnchor(), event -> { });
     subMenu.addSeparator();
@@ -385,11 +386,13 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
       return false;
     }
 
-    Iterator<FahrzeugFunktion> iterator = this.fahrzeug.getFahrzeugdecoder().getFunktionen().iterator();
-    while (iterator.hasNext()) {
-      FahrzeugFunktion funktion = iterator.next();
-      if (funktion.getMaske() == 0 || funktion.getBeschreibung() == null || funktion.getBeschreibung().strip().isEmpty()) {
-        iterator.remove();
+    if (this.fahrzeug.hatDecoder()) {
+      Iterator<FahrzeugFunktion> iterator = this.fahrzeug.getFahrzeugdecoder().getFunktionen().iterator();
+      while (iterator.hasNext()) {
+        FahrzeugFunktion funktion = iterator.next();
+        if (funktion.getMaske() == 0 || funktion.getBeschreibung() == null || funktion.getBeschreibung().strip().isEmpty()) {
+          iterator.remove();
+        }
       }
     }
 
@@ -423,6 +426,14 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1));
     form.setWidthFull();
     form.setLabelWidth("160px");
+
+    if (!this.fahrzeug.hatDecoder()) {
+      // Fahrzeug ohne Decoder: keine Steuerung möglich, nur Position anzeigen
+      this.positionField = new Span();
+      form.addFormItem(this.positionField, "Position:");
+      this.positionField.setText(getPositionsbeschreibung());
+      return form;
+    }
 
     this.aktivField = new Checkbox("inaktiv");
     this.aktivField.addClassName("toggle-buttons");
@@ -474,7 +485,7 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     zugBereich.build(form, this.fahrzeug);
 
     for (Fahrzeug gezogenes : this.fahrzeug.getGezogeneFahrzeuge()) {
-      if (gezogenes.getFahrzeugdecoder() == null || gezogenes.getFahrzeugdecoder().getFunktionen().isEmpty()) {
+      if (!gezogenes.hatDecoder() || gezogenes.getFahrzeugdecoder().getFunktionen().isEmpty()) {
         continue;
       }
       Span heading = new Span(gezogenes.getBetriebsnummer());
@@ -588,6 +599,13 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     // stattdessen direkt vor jeder Navigation gesetzt (siehe navigateToJsf/saveFahrzeug), wo garantiert ein
     // echter Request/Klick vorliegt.
     this.fahrzeug = this.fahrzeugRepository.findById(this.fahrzeug.getId()).get();
+
+    if (!this.fahrzeug.hatDecoder()) {
+      if (this.positionField != null) {
+        this.positionField.setText(getPositionsbeschreibung());
+      }
+      return;
+    }
 
     Fahrzeugdecoder decoder = this.fahrzeug.getFahrzeugdecoder();
     this.aktivField.setValue(decoder.isAktiv());

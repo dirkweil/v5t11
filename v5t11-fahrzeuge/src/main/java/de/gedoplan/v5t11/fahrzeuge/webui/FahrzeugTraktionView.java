@@ -112,7 +112,7 @@ public class FahrzeugTraktionView extends VerticalLayout implements BeforeEnterO
     Image image = new Image("/" + getImage(this.fahrzeug), this.fahrzeug.getBetriebsnummer());
     image.getStyle().set("max-height", "50px").set("margin", "0 1rem");
 
-    Span decoderAdrText = new Span(String.valueOf(this.fahrzeug.getFahrzeugdecoder().getDecoderAdr()));
+    Span decoderAdrText = new Span(this.fahrzeug.hatDecoder() ? String.valueOf(this.fahrzeug.getFahrzeugdecoder().getDecoderAdr()) : "kein Decoder");
 
     HorizontalLayout left = new HorizontalLayout(betriebsnummer, image, decoderAdrText);
     left.setAlignItems(FlexComponent.Alignment.CENTER);

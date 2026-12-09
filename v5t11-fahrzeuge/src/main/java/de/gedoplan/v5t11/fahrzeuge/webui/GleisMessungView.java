@@ -74,7 +74,7 @@ public class GleisMessungView extends VerticalLayout implements BeforeEnterObser
     getStyle().set("overflow", "auto");
 
     this.fahrzeug = getRefreshedFahrzeug();
-    if (this.fahrzeug == null) {
+    if (this.fahrzeug == null || !this.fahrzeug.hatDecoder()) {
       return;
     }
 
@@ -85,6 +85,9 @@ public class GleisMessungView extends VerticalLayout implements BeforeEnterObser
   public void beforeEnter(BeforeEnterEvent event) {
     if (this.fahrzeug == null) {
       event.forwardTo(FahrzeugListView.class);
+    } else if (!this.fahrzeug.hatDecoder()) {
+      // Ohne Decoder gibt es hier nichts zu tun
+      event.forwardTo(FahrzeugControlView.class);
     }
   }
 

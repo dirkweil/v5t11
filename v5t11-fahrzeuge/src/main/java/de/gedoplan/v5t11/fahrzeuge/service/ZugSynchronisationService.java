@@ -36,7 +36,7 @@ public class ZugSynchronisationService {
   Logger logger;
 
   void fahrzeugChanged(@Observes(during = TransactionPhase.AFTER_SUCCESS) @Changed Fahrzeug fahrzeug) {
-    if (fahrzeug.isRemoved() || fahrzeug.getFahrzeugdecoder() == null) {
+    if (fahrzeug.isRemoved() || !fahrzeug.hatDecoder()) {
       return;
     }
 
@@ -58,7 +58,7 @@ public class ZugSynchronisationService {
     Map<DecoderAdr, Fahrzeug> targets = new LinkedHashMap<>();
     for (Fahrzeug member : fahrzeug.getGezogeneFahrzeuge()) {
       Fahrzeugdecoder decoder = member.getFahrzeugdecoder();
-      if (decoder == null || decoder.getDecoderAdr() == null || decoder.getDecoderAdr().equals(sourceAdr)) {
+      if (!member.hatDecoder() || decoder.getDecoderAdr().equals(sourceAdr)) {
         continue;
       }
       targets.put(decoder.getDecoderAdr(), member);

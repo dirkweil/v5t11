@@ -125,6 +125,15 @@ public class Fahrzeugdecoder {
     this(decoderName, new DecoderAdr(systemTyp, adresse), funktionen, konfigurationen);
   }
 
+  /**
+   * Funktionen und Konfigurationen entfernen (z. B. beim Wechsel auf Systemtyp NONE).
+   */
+  public void clearFunktionenUndKonfigurationen() {
+    this.funktionen.clear();
+    this.konfigurationen.clear();
+    this.fktBits = 0;
+  }
+
   public boolean copyStatus(Fahrzeugdecoder from) {
     if (this.lastChangeMillis >= from.lastChangeMillis) {
       return false;

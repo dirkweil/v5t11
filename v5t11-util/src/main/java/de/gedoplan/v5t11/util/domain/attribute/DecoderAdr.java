@@ -47,6 +47,10 @@ public class DecoderAdr implements Serializable, Comparable<DecoderAdr> {
       return true;
     }
 
+    if (this.systemTyp == SystemTyp.NONE) {
+      return this.adresse == 0;
+    }
+
     if (this.systemTyp == SystemTyp.SX1) {
       return this.adresse >= 1 && this.adresse <= 103;
     }

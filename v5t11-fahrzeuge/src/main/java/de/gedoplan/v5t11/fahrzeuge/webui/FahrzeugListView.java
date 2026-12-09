@@ -194,6 +194,11 @@ public class FahrzeugListView extends VerticalLayout {
 
     IntegerField adresseField = new IntegerField("Adresse");
     adresseField.setValue(3);
+    systemTypField.addValueChangeListener(event -> {
+      boolean mitDecoder = event.getValue() != null && event.getValue().isDecoder();
+      adresseField.setEnabled(mitDecoder);
+      adresseField.setValue(mitDecoder ? Integer.valueOf(3) : Integer.valueOf(0));
+    });
 
     Fahrzeug[] importedHolder = new Fahrzeug[1];
 
@@ -210,8 +215,10 @@ public class FahrzeugListView extends VerticalLayout {
         importedHolder[0] = imported;
         betriebsnummerField.setValue(imported.getBetriebsnummer() == null ? "" : imported.getBetriebsnummer());
         fahrzeugTypField.setValue(imported.getFahrzeugTyp());
-        systemTypField.setValue(imported.getFahrzeugdecoder().getDecoderAdr().getSystemTyp());
-        adresseField.setValue(imported.getFahrzeugdecoder().getDecoderAdr().getAdresse());
+        DecoderAdr importedAdr = imported.getFahrzeugdecoder() == null ? null : imported.getFahrzeugdecoder().getDecoderAdr();
+        SystemTyp importedTyp = importedAdr == null || importedAdr.getSystemTyp() == null ? SystemTyp.NONE : importedAdr.getSystemTyp();
+        systemTypField.setValue(importedTyp);
+        adresseField.setValue(importedAdr == null || !importedTyp.isDecoder() ? 0 : importedAdr.getAdresse());
       } catch (Exception e) {
         Notification.show("Upload fehlgeschlagen").addThemeVariants(NotificationVariant.LUMO_ERROR);
       }
@@ -248,17 +255,20 @@ public class FahrzeugListView extends VerticalLayout {
         .betriebsnummer(betriebsnummer)
         .fahrzeugTyp(fahrzeugTyp)
         .systemTyp(systemTyp)
-        .adresse(adresse == null ? 0 : adresse)
+        .adresse(adresse == null || !systemTyp.isDecoder() ? 0 : adresse)
         .build();
     } else {
       fahrzeug = imported;
       fahrzeug.setBetriebsnummer(betriebsnummer);
       fahrzeug.setFahrzeugTyp(fahrzeugTyp);
+      int adr = adresse == null || !systemTyp.isDecoder() ? 0 : adresse;
       if (fahrzeug.getFahrzeugdecoder() == null) {
-        fahrzeug.setFahrzeugdecoder(new Fahrzeugdecoder(null, new DecoderAdr(systemTyp, adresse == null ? 0 : adresse), new ArrayList<>(), new ArrayList<>()));
+        fahrzeug.setFahrzeugdecoder(new Fahrzeugdecoder(null, new DecoderAdr(systemTyp, adr), new ArrayList<>(), new ArrayList<>()));
       } else {
-        fahrzeug.getFahrzeugdecoder().getDecoderAdr().setSystemTyp(systemTyp);
-        fahrzeug.getFahrzeugdecoder().getDecoderAdr().setAdresse(adresse == null ? 0 : adresse);
+        fahrzeug.getFahrzeugdecoder().setDecoderAdr(new DecoderAdr(systemTyp, adr));
+        if (!systemTyp.isDecoder()) {
+          fahrzeug.getFahrzeugdecoder().clearFunktionenUndKonfigurationen();
+        }
       }
     }
 

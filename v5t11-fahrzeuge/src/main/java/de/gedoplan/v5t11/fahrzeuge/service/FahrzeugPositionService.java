@@ -91,7 +91,7 @@ public class FahrzeugPositionService {
 
     // Zur Berechnung der verstrichenen Zeit Timestamp aus Decoder-Aktualisierung nehmen.
     Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
-    if (decoder != null) {
+    if (fahrzeug.hatDecoder()) {
       this.logger.tracef("%s: fahrstufe %d/%s -> %d/%s",
           fahrzeug.getBetriebsnummer(),
           fahrzeug.getPosition().getFahrstufe(),
@@ -133,7 +133,7 @@ public class FahrzeugPositionService {
       zeitpunkt = position.getLastChangeMillis();
     }
 
-    if (decoder == null || !decoder.isAktiv()) {
+    if (!fahrzeug.hatDecoder() || !decoder.isAktiv()) {
       // Ohne aktiven Decoder: Stillstand
       fahrstufe = 0;
     } else {
@@ -455,7 +455,7 @@ public class FahrzeugPositionService {
     for (Fahrzeug f : fahrzeuge) {
       FahrzeugPosition fPosition = f.getPosition();
       Fahrzeugdecoder decoder = f.getFahrzeugdecoder();
-      if (fPosition == null || decoder == null || !decoder.isAktiv() || fPosition.getFahrstufe() == 0) {
+      if (fPosition == null || !f.hatDecoder() || !decoder.isAktiv() || fPosition.getFahrstufe() == 0) {
         continue;
       }
 

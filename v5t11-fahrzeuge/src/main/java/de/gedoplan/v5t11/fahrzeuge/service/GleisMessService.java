@@ -292,6 +292,9 @@ public class GleisMessService {
   }
 
   private int getGerichteteFahrstufe(Fahrzeug fahrzeug) {
+    if (!fahrzeug.hatDecoder()) {
+      return 0;
+    }
     int fahrstufe = fahrzeug.getFahrzeugdecoder().getFahrstufe();
     if (fahrzeug.getFahrzeugdecoder().isRueckwaerts()) {
       fahrstufe = -fahrstufe;

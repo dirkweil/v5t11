@@ -46,7 +46,7 @@ public class StatusUpdater {
    * @param receivedObject Empfangenes Objekt mit dem neuen Status.
    */
   void fahrzeugReceived(@ObservesAsync @Received Fahrzeugdecoder receivedObject) {
-    if (receivedObject.getDecoderAdr() != null) {
+    if (receivedObject.getDecoderAdr() != null && receivedObject.getDecoderAdr().getSystemTyp().isDecoder()) {
       this.fahrzeugRepository
           .findByDecoderAdr(receivedObject.getDecoderAdr())
           .forEach(fahrzeug -> copyStatus(fahrzeug, receivedObject));
@@ -74,7 +74,7 @@ public class StatusUpdater {
   }
 
   private void copyStatus(Fahrzeug to, Fahrzeugdecoder from) {
-    if (to != null && from.getLastChangeMillis() > to.getFahrzeugdecoder().getLastChangeMillis()) {
+    if (to != null && to.hatDecoder() && from.getLastChangeMillis() > to.getFahrzeugdecoder().getLastChangeMillis()) {
       if (to.getFahrzeugdecoder().copyStatus(from)) {
         if (this.logger.isDebugEnabled()) {
           this.logger.debug(to);

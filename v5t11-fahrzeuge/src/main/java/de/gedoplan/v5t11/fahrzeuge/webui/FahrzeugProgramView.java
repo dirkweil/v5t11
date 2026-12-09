@@ -33,6 +33,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.textfield.TextFieldVariant;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
@@ -108,11 +109,26 @@ public class FahrzeugProgramView extends VerticalLayout implements BeforeEnterOb
       return;
     }
 
-    Grid<FahrzeugKonfiguration> gridComponent = buildGrid();
-    HorizontalLayout headerComponent = buildHeader();
-    refreshHeaderDerived();
+    build();
+  }
 
-    add(headerComponent, gridComponent);
+  /**
+   * UI (neu) aufbauen. Ohne Decoder (Systemtyp NONE) wird nur der Kopfbereich angezeigt.
+   */
+  private void build() {
+    removeAll();
+    this.istFields.clear();
+    this.sollFields.clear();
+
+    HorizontalLayout headerComponent = buildHeader();
+    if (this.fahrzeug.hatDecoder()) {
+      Grid<FahrzeugKonfiguration> gridComponent = buildGrid();
+      refreshHeaderDerived();
+      add(headerComponent, gridComponent);
+    } else {
+      this.grid = null;
+      add(headerComponent);
+    }
   }
 
   @Override
@@ -164,16 +180,31 @@ public class FahrzeugProgramView extends VerticalLayout implements BeforeEnterOb
     systemTypField.setLabel("Systemtyp");
     systemTypField.setItems(SystemTyp.values());
     systemTypField.setValue(decoderAdr().getSystemTyp());
-    systemTypField.addValueChangeListener(event -> {
-      if (event.isFromClient() && event.getValue() != null) {
-        decoderAdr().setSystemTyp(event.getValue());
-        refreshHeaderDerived();
-      }
-    });
 
     IntegerField adresseField = new IntegerField("Adresse");
     adresseField.setRequiredIndicatorVisible(true);
     adresseField.setValue(decoderAdr().getAdresse());
+    adresseField.setEnabled(decoderAdr().getSystemTyp().isDecoder());
+
+    systemTypField.addValueChangeListener(event -> {
+      if (!event.isFromClient() || event.getValue() == null) {
+        return;
+      }
+      SystemTyp neu = event.getValue();
+      SystemTyp alt = event.getOldValue();
+      if (!neu.isDecoder() && alt != null && alt.isDecoder()) {
+        confirmRemoveDecoder(systemTypField, alt);
+      } else if (neu.isDecoder() && (alt == null || !alt.isDecoder())) {
+        // Decoder (wieder) anlegen: Adresse 0 ist für Decoder ungültig, daher Vorgabe 3
+        decoderAdr().setSystemTyp(neu);
+        decoderAdr().setAdresse(3);
+        build();
+      } else {
+        decoderAdr().setSystemTyp(neu);
+        refreshHeaderDerived();
+      }
+    });
+
     adresseField.addValueChangeListener(event -> {
       if (event.isFromClient()) {
         decoderAdr().setAdresse(event.getValue() == null ? 0 : event.getValue());
@@ -201,6 +232,24 @@ public class FahrzeugProgramView extends VerticalLayout implements BeforeEnterOb
     header.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
 
     return header;
+  }
+
+  private void confirmRemoveDecoder(Select<SystemTyp> systemTypField, SystemTyp oldValue) {
+    ConfirmDialog dialog = new ConfirmDialog();
+    dialog.setHeader("Decoder entfernen");
+    dialog.setText("Fahrzeug " + this.fahrzeug.getBetriebsnummer()
+      + " ohne Decoder? Funktionen und Konfigurationen werden gelöscht.");
+    dialog.setCancelable(true);
+    dialog.setConfirmText("entfernen");
+    dialog.setConfirmButtonTheme("error primary");
+    dialog.addConfirmListener(event -> {
+      this.fahrzeug.getFahrzeugdecoder().clearFunktionenUndKonfigurationen();
+      decoderAdr().setSystemTyp(SystemTyp.NONE);
+      decoderAdr().setAdresse(0);
+      build();
+    });
+    dialog.addCancelListener(event -> systemTypField.setValue(oldValue));
+    dialog.open();
   }
 
   private void refreshHeaderDerived() {
@@ -462,17 +511,21 @@ public class FahrzeugProgramView extends VerticalLayout implements BeforeEnterOb
       return;
     }
 
-    List<FahrzeugKonfiguration> list = this.fahrzeug.getFahrzeugdecoder().getKonfigurationen();
-    if (Set.copyOf(list).size() != list.size()) {
-      Notification.show(konfigWertBezeichnung() + " doppelt").addThemeVariants(NotificationVariant.LUMO_ERROR);
-      return;
-    }
+    if (this.fahrzeug.hatDecoder()) {
+      List<FahrzeugKonfiguration> list = this.fahrzeug.getFahrzeugdecoder().getKonfigurationen();
+      if (Set.copyOf(list).size() != list.size()) {
+        Notification.show(konfigWertBezeichnung() + " doppelt").addThemeVariants(NotificationVariant.LUMO_ERROR);
+        return;
+      }
 
-    list.sort(Comparator.comparing(FahrzeugKonfiguration::getNr));
+      list.sort(Comparator.comparing(FahrzeugKonfiguration::getNr));
+    }
 
     this.fahrzeug = this.fahrzeugRepository.merge(this.fahrzeug);
     this.currentFahrzeugHolder.setCurrentFahrzeug(this.fahrzeug);
-    refreshGridItems();
+    if (this.fahrzeug.hatDecoder()) {
+      refreshGridItems();
+    }
   }
 
   private String getImage(Fahrzeug fahrzeug) {

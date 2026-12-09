@@ -306,7 +306,7 @@ public class FCC extends Zentrale {
   private static int decodeAdresse(SystemTyp systemTyp, byte adrHigh, byte adrLow) {
     int adr = Byte.toUnsignedInt(adrHigh) << 6 | (Byte.toUnsignedInt(adrLow) & 0b1111_1100) >>> 2;
     return switch (systemTyp) {
-    case SX1 -> throw new IllegalArgumentException("Ungültiger Systemtyp: " + systemTyp);
+    case SX1, NONE -> throw new IllegalArgumentException("Ungültiger Systemtyp: " + systemTyp);
     case SX2 -> ((adr & 0b0011_1111_1000_0000) >>> 7) * 100 + (adr & 0b0111_1111);
     default -> adr;
     };
@@ -587,7 +587,7 @@ public class FCC extends Zentrale {
 
   private static byte[] encodeAdresse(SystemTyp systemTyp, int adresse) {
     return switch (systemTyp) {
-    case SX1 -> throw new IllegalArgumentException("Ungültiger Systemtyp: " + systemTyp);
+    case SX1, NONE -> throw new IllegalArgumentException("Ungültiger Systemtyp: " + systemTyp);
 
     case SX2 -> {
       int hunderter = adresse / 100;
@@ -718,6 +718,7 @@ public class FCC extends Zentrale {
     };
     case SX2 -> readSX2orDCCFahrzeugdecoderConfig(key, (byte) 0xc2);
     case DCC -> readSX2orDCCFahrzeugdecoderConfig(key, (byte) 0xc6);
+    case NONE -> throw new IllegalArgumentException("Ungültiger Systemtyp: " + systemTyp);
     };
   }
 
@@ -777,6 +778,7 @@ public class FCC extends Zentrale {
     }
     case SX2 -> writeSX2orDCCFahrzeugdecoderConfig(key, (byte) 0xca, value);
     case DCC -> writeSX2orDCCFahrzeugdecoderConfig(key, (byte) 0xce, value);
+    case NONE -> throw new IllegalArgumentException("Ungültiger Systemtyp: " + systemTyp);
     }
 
   }
