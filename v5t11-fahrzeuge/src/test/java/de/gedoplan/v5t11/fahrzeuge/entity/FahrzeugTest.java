@@ -54,6 +54,7 @@ public class FahrzeugTest {
         <fahrzeugTyp>LOK</fahrzeugTyp>
         <beschreibung>Schnellzuglok</beschreibung>
         <laenge>0</laenge>
+        <anfahrverzoegerung>0</anfahrverzoegerung>
         <fahrzeugdecoder>
             <decoderName>Zimo 646</decoderName>
             <decoderAdr>1112@DCC</decoderAdr>

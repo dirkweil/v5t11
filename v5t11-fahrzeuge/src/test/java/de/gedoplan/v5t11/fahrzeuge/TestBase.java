@@ -2,10 +2,12 @@ package de.gedoplan.v5t11.fahrzeuge;
 
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion;
+import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugTyp;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
 import de.gedoplan.v5t11.util.domain.attribute.SystemTyp;
 
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 import org.junit.jupiter.api.BeforeEach;
 
@@ -23,11 +25,12 @@ public class TestBase {
   static boolean dbFilled = false;
 
   @BeforeEach
+  @Transactional 
   void fillDb() {
     if (!dbFilled) {
       if (this.fahrzeugRepository.countAll() != fahrzeuge.length) {
         for (Fahrzeug f : fahrzeuge) {
-          if (this.fahrzeugRepository.findById(f.getId()) == null) {
+          if (this.fahrzeugRepository.findById(f.getId()).isEmpty()) {
             this.fahrzeugRepository.persist(f);
           }
         }
@@ -37,6 +40,7 @@ public class TestBase {
   }
 
   public static final Fahrzeug lok103_003_0 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("103 003-0")
     .systemTyp(SystemTyp.DCC)
     .adresse(1103)
@@ -60,6 +64,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok110_389_4 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("110 389-4")
     .systemTyp(SystemTyp.DCC)
     .adresse(1110)
@@ -84,6 +89,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok112_491_6 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("112 491-6")
     .systemTyp(SystemTyp.DCC)
     .adresse(1112)
@@ -105,6 +111,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok151_032_0 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("151 032-0")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
@@ -112,6 +119,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok194_183_0 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("194 183-0")
     .decoderName("Zimo")
     .systemTyp(SystemTyp.DCC)
@@ -133,6 +141,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok217_001_7 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("217 001-7")
     .systemTyp(SystemTyp.SX2)
     .adresse(1217)
@@ -156,6 +165,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok217_014_0 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("217 014-0")
     .decoderName("DH14B+Sound")
     .systemTyp(SystemTyp.SX2)
@@ -176,6 +186,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok230_001_0 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("230 001-0")
     .systemTyp(SystemTyp.DCC)
     .adresse(1230)
@@ -196,6 +207,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok332_262_5 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("332 262-5")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
@@ -203,6 +215,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok430_119_8 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("430 119-8")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
@@ -210,6 +223,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lokE10_472 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("E10 472")
     .systemTyp(SystemTyp.DCC)
     .adresse(1104)
@@ -232,6 +246,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lokE50_047 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("E50 047")
     .systemTyp(SystemTyp.SX2)
     .adresse(1050)
@@ -250,6 +265,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lokE9103 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("E9103")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
@@ -257,6 +273,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lokV100_1365 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("V100 1365")
     .systemTyp(SystemTyp.SX2)
     .adresse(1365)
@@ -280,6 +297,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lokV200_116 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("V200 116")
     .systemTyp(SystemTyp.DCC)
     .adresse(1200)
@@ -303,6 +321,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lok612_509_0 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("612 509-0")
     .systemTyp(SystemTyp.DCC)
     .adresse(1612)
@@ -319,6 +338,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lokVT_11_5019 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("VT 11.5019")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
@@ -326,6 +346,7 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug lokVT_98_9667 = Fahrzeug.builder()
+    .fahrzeugTyp(FahrzeugTyp.LOK)
     .betriebsnummer("VT 98 9667")
     .systemTyp(SystemTyp.DCC)
     .adresse(1098)
@@ -337,19 +358,6 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(AF, 7, false, false, false, "Innenbeleuchtung"))
     .build();
 
-  // public static final Fahrzeug lokX_VT_98_9731 = new Fahrzeug("X VT 98.9731", "DHL100", SystemTyp.SX1, false, 6, 31);
-  // public static final Fahrzeug lokX_103_118_6 = new Fahrzeug("X 103 118-6", "DHL100", SystemTyp.SX1, false, 13, 31);
-  // public static final Fahrzeug lokX_110_222_7 = new Fahrzeug("X 110 222-7", "DHL100", SystemTyp.SX1, false, 17, 31,
-  // new Fahrzeug.FahrzeugFunktion(1, Fahrzeug.FahrzeugFunktion.FahrzeugFunktionsGruppe.AF, "Horn", true, true));
-  // public static final Fahrzeug lokX_111_205_1 = new Fahrzeug("X 111 205-1", "DHL100", SystemTyp.SX1, false, 15, 31);
-  // public static final Fahrzeug lokX_120_002_1 = new Fahrzeug("X 120 002-1", "Tr66830", SystemTyp.SX1, false, 18, 31);
-  // public static final Fahrzeug lokX_14283 = new Fahrzeug("X 14283", "DHL050", SystemTyp.SX1, false, 3, 31);
-  // public static final Fahrzeug lok151_073_4 = new Fahrzeug("151 073-4", "DH10", SystemTyp.SX2, 1151);
-  // public static final Fahrzeug lokX_212_216_6 = new Fahrzeug("X 212 216-6", "Tr66825", SystemTyp.SX1, false, 5, 31);
-  // public static final Fahrzeug lokX_221_137_3 = new Fahrzeug("X 221 137-3", "Tr66835", SystemTyp.SX1, false, 19, 31);
-  // public static final Fahrzeug lokX_614_083_4 = new Fahrzeug("X 614 083-4", "Tr66832", SystemTyp.SX1, false, 11, 31);
-  // public static final Fahrzeug lokX_89_005 = new Fahrzeug("X 89 005", "DH05", SystemTyp.SX1, false, 7, 31);
-
   public static final Fahrzeug[] fahrzeuge = {
     lok103_003_0,
     lok110_389_4,
@@ -359,7 +367,6 @@ public class TestBase {
     lok217_001_7,
     lok217_014_0,
     lok230_001_0,
-    //    lok323_673_4,
     lok332_262_5,
     lok430_119_8,
     lok612_509_0,
@@ -368,9 +375,8 @@ public class TestBase {
     lokE9103,
     lokV100_1365,
     lokV200_116,
-    //    lokET_90_5019,
     lokVT_11_5019,
-    lokVT_98_9667
+    lokVT_98_9667,
   };
 
 }
