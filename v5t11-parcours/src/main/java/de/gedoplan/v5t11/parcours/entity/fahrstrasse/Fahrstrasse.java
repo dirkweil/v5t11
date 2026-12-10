@@ -640,6 +640,13 @@ public class Fahrstrasse extends Bereichselement {
     FahrstrassenStatus fahrstrassenStatus = getFahrstrassenStatus();
 
     if (fahrstrassenStatus.getReservierungsTyp() == FahrstrassenReservierungsTyp.UNRESERVIERT) {
+      // Übrig gebliebene Referenzen auf diese Fahrstrasse aufräumen (Referenzen anderer Fahrstrassen bleiben unberührt)
+      synchronized (Fahrstrasse.class) {
+        this.elemente.stream()
+            .filter(fse -> !fse.isSchutz())
+            .filter(fse -> getId().equals(fse.getFahrwegelement().getReserviertefahrstrasseId()))
+            .forEach(fse -> fse.reservieren(null));
+      }
       return false;
     }
 
