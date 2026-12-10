@@ -88,7 +88,7 @@ public class FahrstrasseMonitor {
         || fahrstrasse.isNurGleise(idxGrenze + 1)
         || (fahrstrasse.isAlleGleiseFrei(idxGrenze) && fahrstrasse.isMindestensEinGleisDurchfahren(idxGrenze));
 
-    this.log.debugf("  grenze=%s, totalFreigabe=%s", grenze.toString(true), totalFreigabe);
+    this.log.debugf("  grenze=%s, totalFreigabe=%s", grenze != null ? grenze.toString(true) : "-", totalFreigabe);
 
     fahrstrasse.freigeben(totalFreigabe ? null : grenze);
   }
