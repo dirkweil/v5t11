@@ -42,7 +42,7 @@ public abstract class AbstractGleis extends Fahrwegelement {
   @Override
   public boolean copyStatus(Fahrwegelement other) {
     if (other instanceof AbstractGleis source) {
-      return changeBesetzt(source.besetzt);
+      return changeBesetzt(source.besetzt, source.lastChangeMillis);
     }
     return false;
   }
