@@ -454,6 +454,103 @@ class FahrzeugPositionServiceTest {
     assertEquals(-650, k.get(0).kd());
   }
 
+  // Lineares Profil: 1000 µm/s je Fahrstufe (Betrag)
+  private static final java.util.function.IntToLongFunction LINEAR = fs -> Math.abs(fs) * 1000L;
+
+  private static final double INF = Double.POSITIVE_INFINITY;
+
+  @Test
+  void rampeOhneAbvIstKonstantfahrt() {
+    // 10 Stufen * 1000 µm/s * 2 s = 20000 µm = 20 mm
+    var b = FahrzeugPositionService.rampe(2000, 10, 10, INF, INF, LINEAR);
+    assertEquals(20, b.streckeMm());
+    assertEquals(10, b.istFahrstufe());
+  }
+
+  @Test
+  void rampeOhneAbvSpringtSofortAufSoll() {
+    var b = FahrzeugPositionService.rampe(2000, 0, 10, INF, INF, LINEAR);
+    assertEquals(20, b.streckeMm());
+    assertEquals(10, b.istFahrstufe());
+  }
+
+  @Test
+  void rampeAnfahrenLiefertHalbeStreckeBeiLinearemProfil() {
+    // Rate 10 Stufen/s: nach 1 s bei 10 Stufen; Strecke = 0,5 * 10000 µm/s * 1 s = 5 mm
+    var b = FahrzeugPositionService.rampe(1000, 0, 10, 10, 10, LINEAR);
+    assertEquals(5, b.streckeMm());
+    assertEquals(10, b.istFahrstufe(), 1e-9);
+  }
+
+  @Test
+  void rampeAnfahrenMitKonstantfahrtAmEnde() {
+    // 1 s Rampe (5 mm) + 1 s mit 10000 µm/s (10 mm)
+    var b = FahrzeugPositionService.rampe(2000, 0, 10, 10, 10, LINEAR);
+    assertEquals(15, b.streckeMm());
+    assertEquals(10, b.istFahrstufe(), 1e-9);
+  }
+
+  @Test
+  void rampeTeilweiseDurchlaufen() {
+    // Nach 0,5 s: Fahrstufe 5, Strecke = 0,5 * 5000 µm/s * 0,5 s = 1,25 mm -> 1
+    var b = FahrzeugPositionService.rampe(500, 0, 10, 10, 10, LINEAR);
+    assertEquals(1, b.streckeMm());
+    assertEquals(5, b.istFahrstufe(), 1e-9);
+  }
+
+  @Test
+  void rampeBremsenBisStillstandLiefertBremsweg() {
+    // Rate 10 Stufen/s: von 10 auf 0 in 1 s, Strecke 5 mm; danach Stillstand
+    var b = FahrzeugPositionService.rampe(3000, 10, 0, 10, 10, LINEAR);
+    assertEquals(5, b.streckeMm());
+    assertEquals(0, b.istFahrstufe(), 1e-9);
+  }
+
+  @Test
+  void rampeBremstUndBeschleunigtUnterschiedlich() {
+    // Beschleunigen langsam (5 Stufen/s), Bremsen schnell (20 Stufen/s)
+    var an = FahrzeugPositionService.rampe(2000, 0, 10, 5, 20, LINEAR); // 2 s Rampe: 0,5*10000*2 = 10 mm
+    assertEquals(10, an.streckeMm());
+    var ab = FahrzeugPositionService.rampe(2000, 10, 0, 5, 20, LINEAR); // 0,5 s Rampe: 0,5*10000*0,5 = 2,5 mm
+    assertEquals(2, ab.streckeMm());
+  }
+
+  @Test
+  void rampeRichtungswechselBremstErstAufNull() {
+    // Von +10 auf -10, Rate 10: 1 s bremsen (+5 mm), 1 s beschleunigen rückwärts (-5 mm)
+    var b = FahrzeugPositionService.rampe(2000, 10, -10, 10, 10, LINEAR);
+    assertEquals(0, b.streckeMm());
+    assertEquals(-10, b.istFahrstufe(), 1e-9);
+
+    // Nach 1,5 s: +5 mm, dann -1,25 mm -> netto 3,75 mm -> 3
+    var b2 = FahrzeugPositionService.rampe(1500, 10, -10, 10, 10, LINEAR);
+    assertEquals(3, b2.streckeMm());
+    assertEquals(-5, b2.istFahrstufe(), 1e-9);
+  }
+
+  @Test
+  void rampeRueckwaertsHatNegativeStrecke() {
+    var b = FahrzeugPositionService.rampe(1000, 0, -10, 10, 10, LINEAR);
+    assertEquals(-5, b.streckeMm());
+    assertEquals(-10, b.istFahrstufe(), 1e-9);
+  }
+
+  @Test
+  void rampeNutztProfilZwischenStufen() {
+    // Nichtlineares Profil: Stufe 0 -> 0, ab Stufe 1 -> 10000 µm/s
+    var b = FahrzeugPositionService.rampe(1000, 0, 1, 1, 1, fs -> Math.abs(fs) >= 1 ? 10_000L : 0L);
+    // Ramp von 0 nach 1 in 1 s, Geschwindigkeit linear 0 -> 10000: 5 mm
+    assertEquals(5, b.streckeMm());
+  }
+
+  @Test
+  void rampenDauer() {
+    assertEquals(1000, FahrzeugPositionService.rampenDauerMillis(0, 10, 10, 10));
+    assertEquals(2000, FahrzeugPositionService.rampenDauerMillis(10, -10, 10, 10));
+    assertEquals(0, FahrzeugPositionService.rampenDauerMillis(10, 10, 10, 10));
+    assertEquals(0, FahrzeugPositionService.rampenDauerMillis(10, 0, INF, INF));
+  }
+
   @Test
   void deltaOhneAnfahrverzoegerung() {
     assertEquals(500, FahrzeugPositionService.deltaMillis(1000, 0, 0, 1500));

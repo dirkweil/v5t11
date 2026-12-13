@@ -75,6 +75,13 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
   @JsonbTransient 
   private boolean rueckwaerts;
 
+  // Tatsächliche Fahrstufe zum Zeitpunkt lastChangeMillis, vorzeichenbehaftet (negativ: rückwärts).
+  // Sie läuft wegen der Anfahr-/Bremsverzögerung (ABV) der Soll-Fahrstufe (fahrstufe/rueckwaerts) hinterher.
+  // null (z. B. bei bestehenden Datensätzen) bedeutet: entspricht dem Soll.
+  @JsonbTransient
+  @Column(name = "IST_FAHRSTUFE")
+  private Double istFahrstufe;
+
   // Letzte Änderung in Millis seit 1970
   @Getter
   @Setter
@@ -97,6 +104,22 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
   public FahrzeugPosition(String betriebsnummer) {
     this.betriebsnummer = betriebsnummer;
     this.zaehlrichtung = true;
+  }
+
+  /**
+   * Tatsächliche Fahrstufe, vorzeichenbehaftet (negativ: rückwärts).
+   * Ohne gespeicherten Wert gilt die Soll-Fahrstufe.
+   */
+  @JsonbTransient
+  public double getIstFahrstufe() {
+    if (this.istFahrstufe != null) {
+      return this.istFahrstufe;
+    }
+    return this.rueckwaerts ? -this.fahrstufe : this.fahrstufe;
+  }
+
+  public void setIstFahrstufe(double istFahrstufe) {
+    this.istFahrstufe = istFahrstufe;
   }
 
   @Override

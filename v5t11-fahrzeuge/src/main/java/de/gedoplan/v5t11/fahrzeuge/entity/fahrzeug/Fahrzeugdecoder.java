@@ -134,6 +134,51 @@ public class Fahrzeugdecoder {
     this.fktBits = 0;
   }
 
+  /**
+   * Anfahrverzögerung (Beschleunigungszeit) laut Decoder-Konfiguration.
+   * DCC: CV 3, SX2: Par 11; sonst bzw. ohne Konfiguration 0.
+   *
+   * @return Konfigurationswert (ca. Sekunden von Stillstand bis zur max. Fahrstufe)
+   */
+  @JsonbTransient
+  public int getAbvBeschleunigung() {
+    return getAbv(3, 11);
+  }
+
+  /**
+   * Bremsverzögerung laut Decoder-Konfiguration.
+   * DCC: CV 4, SX2: Par 12; sonst bzw. ohne Konfiguration 0.
+   *
+   * @return Konfigurationswert (ca. Sekunden von der max. Fahrstufe bis zum Stillstand)
+   */
+  @JsonbTransient
+  public int getAbvBremsung() {
+    return getAbv(4, 12);
+  }
+
+  private int getAbv(int dccCv, int sx2Par) {
+    if (this.decoderAdr == null || this.decoderAdr.getSystemTyp() == null) {
+      return 0;
+    }
+    return switch (this.decoderAdr.getSystemTyp()) {
+      case DCC -> getKonfigurationSoll(dccCv);
+      case SX2 -> getKonfigurationSoll(sx2Par);
+      default -> 0;
+    };
+  }
+
+  private int getKonfigurationSoll(int nr) {
+    if (this.konfigurationen == null) {
+      return 0;
+    }
+    for (FahrzeugKonfiguration konfiguration : this.konfigurationen) {
+      if (konfiguration.getNr() != null && konfiguration.getNr() == nr) {
+        return konfiguration.getSoll() != null ? Math.max(konfiguration.getSoll(), 0) : 0;
+      }
+    }
+    return 0;
+  }
+
   public boolean copyStatus(Fahrzeugdecoder from) {
     if (this.lastChangeMillis >= from.lastChangeMillis) {
       return false;

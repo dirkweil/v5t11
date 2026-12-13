@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.IntToLongFunction;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.ObservesAsync;
@@ -53,6 +54,11 @@ public class FahrzeugPositionService {
 
   @Inject
   Logger logger;
+
+  // Anfahr-/Bremsverzögerung (DCC: CV 3/4, SX2: Par 11/12): Sekunden je Konfigurationseinheit.
+  // 0 schaltet die Berücksichtigung der ABV ab.
+  @ConfigProperty(name = "v5t11.fahrzeuge.abv.sekunden-pro-einheit", defaultValue = "1.0")
+  double abvSekundenProEinheit;
 
   // Positionskorrektur bei Besetztmeldungen: Schalter und Grenzwerte (mm)
   @ConfigProperty(name = "v5t11.fahrzeuge.korrektur.aktiv", defaultValue = "false")
@@ -137,6 +143,7 @@ public class FahrzeugPositionService {
     boolean rueckwaerts = position.isRueckwaerts();
 
     boolean bewegt = false;
+    double istFahrstufeVorher = position.getIstFahrstufe();
 
     if (zeitpunkt <= 0L) {
       zeitpunkt = System.currentTimeMillis();
@@ -150,6 +157,7 @@ public class FahrzeugPositionService {
     if (!fahrzeug.hatDecoder() || !decoder.isAktiv()) {
       // Ohne aktiven Decoder: Stillstand
       fahrstufe = 0;
+      position.setIstFahrstufe(0);
     } else {
       // Neue Position berechnen
       bewegt = berechnePosition(fahrzeug, position, zeitpunkt);
@@ -164,13 +172,15 @@ public class FahrzeugPositionService {
       fahrstufe = decoder.getFahrstufe();
       rueckwaerts = decoder.isRueckwaerts();
 
-      // Anfahren aus dem Stand: Motor läuft erst nach der Anfahrverzögerung (z. B. Anlauf-Sound)
-      if (position.getFahrstufe() == 0 && fahrstufe > 0) {
+      // Anfahren aus dem Stand: Motor läuft erst nach der Anfahrverzögerung (z. B. Anlauf-Sound).
+      // Ein noch ausrollendes Fahrzeug steht nicht und hat daher keine Anlaufzeit.
+      if (position.getFahrstufe() == 0 && position.getIstFahrstufe() == 0 && fahrstufe > 0) {
         position.setBewegungAbMillis(zeitpunkt + Math.max(fahrzeug.getAnfahrverzoegerung(), 0));
       }
     }
 
-    if (bewegt || fahrstufe != position.getFahrstufe() || rueckwaerts != position.isRueckwaerts()) {
+    if (bewegt || position.getIstFahrstufe() != istFahrstufeVorher
+        || fahrstufe != position.getFahrstufe() || rueckwaerts != position.isRueckwaerts()) {
       position.setFahrstufe(fahrstufe);
       position.setRueckwaerts(rueckwaerts);
       position.setLastChangeMillis(zeitpunkt);
@@ -192,12 +202,14 @@ public class FahrzeugPositionService {
    * @return {@code true}, wenn sich die Position geändert hat
    */
   private boolean berechnePosition(Fahrzeug fahrzeug, FahrzeugPosition position, long zeitpunkt) {
-    if (position.getFahrstufe() == 0 || position.getLastChangeMillis() <= 0) {
+    double ist = position.getIstFahrstufe();
+    if ((position.getFahrstufe() == 0 && ist == 0) || position.getLastChangeMillis() <= 0) {
       return false;
     }
 
     if (!this.statusService.isFahrbereit()) {
-      // Ohne Gleisspannung bzw. bei Kurzschluss bewegt sich nichts
+      // Ohne Gleisspannung bzw. bei Kurzschluss bewegt sich nichts (auch kein Ausrollen)
+      position.setIstFahrstufe(0);
       return false;
     }
 
@@ -215,23 +227,172 @@ public class FahrzeugPositionService {
     // Zeiten, in denen kein Fahrbetrieb möglich war (Gleisspannung aus, Kurzschluss), zählen nicht
     long deltaMillis = deltaMillis(position.getLastChangeMillis(), this.statusService.getFahrbetriebSeitMillis(),
         position.getBewegungAbMillis(), zeitpunkt);
-    if (deltaMillis > MAX_DELTA_MS) {
-      // Zu große Lücke: keine Bewegung berechnen, aber Zeitbasis neu beginnen, damit das Fahrzeug nicht dauerhaft stehen bleibt
+    Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
+    double rateBeschl = rate(decoder, decoder.getAbvBeschleunigung());
+    double rateBrems = rate(decoder, decoder.getAbvBremsung());
+    int soll = position.isRueckwaerts() ? -position.getFahrstufe() : position.getFahrstufe();
+
+    // Bei langer ABV darf die Lücke so groß sein wie die Rampe selbst
+    long maxDelta = Math.max(MAX_DELTA_MS, rampenDauerMillis(ist, soll, rateBeschl, rateBrems));
+    if (deltaMillis > maxDelta) {
+      // Zu große Lücke: keine Bewegung berechnen, aber Zeitbasis neu beginnen, damit das Fahrzeug nicht dauerhaft stehen bleibt.
+      // Die Rampe gilt als abgeschlossen.
       position.setLastChangeMillis(zeitpunkt);
+      position.setIstFahrstufe(soll);
       return false;
     }
     if (deltaMillis <= 0) {
       return false;
     }
 
-    // Strecke aus Geschwindigkeit und Zeit berechnen (µm/s * ms / 1000000 = mm)
-    long geschwindigkeit = fahrzeug.getGeschwindigkeit(position.getFahrstufe(), position.isRueckwaerts());
-    long streckeMm = geschwindigkeit * deltaMillis / 1_000_000L;
-    if (streckeMm == 0) {
+    // Strecke aus Geschwindigkeitsprofil, Rampe und Zeit berechnen
+    Bewegung bewegung = rampe(deltaMillis, ist, soll, rateBeschl, rateBrems,
+        fs -> fahrzeug.getGeschwindigkeit(Math.abs(fs), fs < 0));
+    position.setIstFahrstufe(bewegung.istFahrstufe());
+    if (bewegung.streckeMm() == 0) {
       return false;
     }
 
-    return berechnePosition(position, gleis, streckeMm, frontOffset(fahrzeug), this.parcoursService::findNachbar);
+    // Die Richtung der Bewegung kann von der Soll-Richtung abweichen (Ausrollen nach Richtungswechsel).
+    // Position und Frontabstand beziehen sich auf position.rueckwaerts, daher dieses vorübergehend umsetzen.
+    boolean bewegungRueckwaerts = bewegung.streckeMm() < 0;
+    boolean sollRueckwaerts = position.isRueckwaerts();
+    position.setRueckwaerts(bewegungRueckwaerts);
+    try {
+      return berechnePosition(position, gleis, Math.abs(bewegung.streckeMm()), frontOffset(fahrzeug),
+          this.parcoursService::findNachbar);
+    } finally {
+      position.setRueckwaerts(sollRueckwaerts);
+    }
+  }
+
+  /**
+   * Änderungsrate der Fahrstufe in Stufen/s für eine ABV-Einstellung.
+   *
+   * @param decoder Decoder
+   * @param abv ABV-Wert (CV 3/4 bzw. Par 11/12); {@code 0}: keine Verzögerung
+   * @return Stufen/s; {@link Double#POSITIVE_INFINITY} bei keiner Verzögerung
+   */
+  private double rate(Fahrzeugdecoder decoder, int abv) {
+    double sekunden = abv * this.abvSekundenProEinheit;
+    return sekunden > 0 ? decoder.getDecoderAdr().getSystemTyp().getMaxFahrstufe() / sekunden : Double.POSITIVE_INFINITY;
+  }
+
+  /**
+   * Ergebnis einer Fahrt über ein Zeitintervall.
+   *
+   * @param streckeMm zurückgelegte Strecke in mm (positiv: vorwärts, negativ: rückwärts)
+   * @param istFahrstufe tatsächliche Fahrstufe am Ende des Intervalls (vorzeichenbehaftet)
+   */
+  record Bewegung(long streckeMm, double istFahrstufe) {
+  }
+
+  /**
+   * Dauer, bis die tatsächliche Fahrstufe die Soll-Fahrstufe erreicht hat.
+   *
+   * @param ist tatsächliche Fahrstufe (vorzeichenbehaftet)
+   * @param soll Soll-Fahrstufe (vorzeichenbehaftet)
+   * @param rateBeschl Beschleunigungsrate in Stufen/s
+   * @param rateBrems Bremsrate in Stufen/s
+   * @return Dauer in ms
+   */
+  static long rampenDauerMillis(double ist, int soll, double rateBeschl, double rateBrems) {
+    double sekunden = 0;
+    double aktuell = ist;
+    if (aktuell != 0 && (aktuell < 0) != (soll < 0)) {
+      // Richtungswechsel oder Stopp: erst auf 0 bremsen
+      sekunden += Math.abs(aktuell) / rateBrems;
+      aktuell = 0;
+    }
+    double diff = Math.abs(soll) - Math.abs(aktuell);
+    sekunden += diff > 0 ? diff / rateBeschl : -diff / rateBrems;
+    return (long) Math.ceil(sekunden * 1000);
+  }
+
+  /**
+   * Strecke berechnen, die ein Fahrzeug in einem Zeitintervall zurücklegt, wenn seine tatsächliche Fahrstufe linear
+   * (Anfahr-/Bremsverzögerung) auf die Soll-Fahrstufe zuläuft.
+   * Bei Richtungswechsel wird erst auf 0 gebremst und dann in die neue Richtung beschleunigt.
+   * Das Geschwindigkeitsprofil wird zwischen ganzzahligen Fahrstufen als linear angenommen.
+   *
+   * @param dtMillis Intervalllänge in ms
+   * @param ist tatsächliche Fahrstufe am Intervallbeginn (vorzeichenbehaftet, negativ: rückwärts)
+   * @param soll Soll-Fahrstufe (vorzeichenbehaftet)
+   * @param rateBeschl Beschleunigungsrate in Stufen/s ({@link Double#POSITIVE_INFINITY}: sofort)
+   * @param rateBrems Bremsrate in Stufen/s ({@link Double#POSITIVE_INFINITY}: sofort)
+   * @param geschwindigkeit Geschwindigkeit in µm/s für eine vorzeichenbehaftete ganzzahlige Fahrstufe (Betrag)
+   * @return Strecke und tatsächliche Fahrstufe am Intervallende
+   */
+  static Bewegung rampe(long dtMillis, double ist, int soll, double rateBeschl, double rateBrems,
+      IntToLongFunction geschwindigkeit) {
+    double rest = dtMillis / 1000.0;
+    double aktuell = ist;
+    double streckeUm = 0;
+
+    if (aktuell != 0 && (aktuell < 0) != (soll < 0)) {
+      // Richtungswechsel oder Stopp: erst auf 0 bremsen
+      double[] r = rampenSegment(aktuell, 0, rateBrems, rest, false, geschwindigkeit);
+      streckeUm += r[0];
+      aktuell = r[1];
+      rest = r[2];
+    }
+    if (rest > 0) {
+      double rate = Math.abs(soll) > Math.abs(aktuell) ? rateBeschl : rateBrems;
+      double[] r = rampenSegment(aktuell, soll, rate, rest, true, geschwindigkeit);
+      streckeUm += r[0];
+      aktuell = r[1];
+    }
+    return new Bewegung((long) (streckeUm / 1000.0), aktuell);
+  }
+
+  /**
+   * Teilstück einer Fahrt: Rampe von {@code von} nach {@code nach} (gleiches Vorzeichen bzw. 0 an einem Ende) mit
+   * anschließender Konstantfahrt, soweit die Zeit reicht und {@code konstantAmEnde} gesetzt ist.
+   *
+   * @return {Strecke in µm (vorzeichenbehaftet), Fahrstufe am Ende, verbleibende Zeit in s}
+   */
+  private static double[] rampenSegment(double von, double nach, double rate, double zeit, boolean konstantAmEnde,
+      IntToLongFunction geschwindigkeit) {
+    int vorzeichen = (von != 0 ? von : nach) < 0 ? -1 : 1;
+    double vonBetrag = Math.abs(von);
+    double nachBetrag = Math.abs(nach);
+
+    double benoetigt = Double.isInfinite(rate) ? 0 : Math.abs(nachBetrag - vonBetrag) / rate;
+    double dauerRampe = Math.min(benoetigt, zeit);
+    double endeBetrag = benoetigt <= zeit ? nachBetrag : vonBetrag + Math.signum(nachBetrag - vonBetrag) * rate * zeit;
+
+    double strecke = 0;
+    if (dauerRampe > 0 && endeBetrag != vonBetrag) {
+      strecke += mittlereGeschwindigkeit(vonBetrag, endeBetrag, vorzeichen, geschwindigkeit) * dauerRampe;
+    }
+    double restZeit = zeit - dauerRampe;
+    if (konstantAmEnde && benoetigt <= zeit && restZeit > 0) {
+      // Ziel erreicht: Rest mit konstanter Geschwindigkeit
+      strecke += geschwindigkeit.applyAsLong(vorzeichen * (int) Math.round(nachBetrag)) * restZeit;
+      restZeit = 0;
+    }
+    return new double[] { vorzeichen * strecke, vorzeichen * endeBetrag, restZeit };
+  }
+
+  /**
+   * Mittlere Geschwindigkeit (µm/s) bei linear veränderter Fahrstufe zwischen zwei Beträgen.
+   */
+  private static double mittlereGeschwindigkeit(double a, double b, int vorzeichen, IntToLongFunction geschwindigkeit) {
+    double lo = Math.min(a, b);
+    double hi = Math.max(a, b);
+    double integral = 0;
+    for (int k = (int) Math.floor(lo); k < hi; ++k) {
+      double zellLo = Math.max(lo, k);
+      double zellHi = Math.min(hi, k + 1);
+      if (zellHi <= zellLo) {
+        continue;
+      }
+      double vk = geschwindigkeit.applyAsLong(vorzeichen * k);
+      double vk1 = geschwindigkeit.applyAsLong(vorzeichen * (k + 1));
+      double mitte = (zellLo + zellHi) / 2;
+      integral += (vk + (vk1 - vk) * (mitte - k)) * (zellHi - zellLo);
+    }
+    return integral / (hi - lo);
   }
 
   /**
@@ -560,7 +721,7 @@ public class FahrzeugPositionService {
       Fahrzeugdecoder decoder = f.getFahrzeugdecoder();
 
       // Fahrzeuge ohne Position, ohne Decoder oder ohne Bewegung nicht betrachten
-      if (fPosition == null || !f.hatDecoder() || !decoder.isAktiv() || fPosition.getFahrstufe() == 0) {
+      if (fPosition == null || !f.hatDecoder() || !decoder.isAktiv() || fPosition.getIstFahrstufe() == 0) {
         continue;
       }
 
