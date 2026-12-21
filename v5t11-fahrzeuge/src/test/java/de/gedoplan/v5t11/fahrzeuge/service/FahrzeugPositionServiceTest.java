@@ -552,18 +552,18 @@ class FahrzeugPositionServiceTest {
   }
 
   @Test
-  void deltaOhneAnfahrverzoegerung() {
+  void deltaOhneMotorStartVerzoegerung() {
     assertEquals(500, FahrzeugPositionService.deltaMillis(1000, 0, 0, 1500));
   }
 
   @Test
-  void deltaWaehrendAnfahrverzoegerungNichtPositiv() {
+  void deltaWaehrendMotorStartVerzoegerungNichtPositiv() {
     // Fahrstufe bei 1000 erhöht, Anlauf bis 3000, Zeitpunkt 2000: noch keine Bewegung
     assertTrue(FahrzeugPositionService.deltaMillis(1000, 0, 3000, 2000) <= 0);
   }
 
   @Test
-  void deltaZaehltNurAbEndeDerAnfahrverzoegerung() {
+  void deltaZaehltNurAbEndeDerMotorStartVerzoegerung() {
     assertEquals(500, FahrzeugPositionService.deltaMillis(1000, 0, 3000, 3500));
   }
 

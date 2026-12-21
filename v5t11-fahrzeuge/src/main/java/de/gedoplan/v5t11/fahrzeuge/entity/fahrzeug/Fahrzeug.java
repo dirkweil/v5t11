@@ -135,15 +135,15 @@ public class Fahrzeug extends SingleIdEntity<String> {
   private int laenge;
 
   /**
-   * Anfahrverzögerung in ms.
+   * Motorstartverzögerung in ms.
    * Zeit zwischen dem Erhöhen der Fahrstufe von 0 und dem tatsächlichen Anfahren des Motors
    * (z. B. wegen eines Anlauf-Sounds des Sound-Decoders).
    */
   @Getter
   @Setter
   @JsonbTransient
-  @Column(name = "ANFAHRVERZOEGERUNG")
-  private int anfahrverzoegerung;
+  @Column(name = "MOTOR_START_VERZOEGERUNG")
+  private int motorStartVerzoegerung;
 
   @Lob
   @Getter
@@ -155,6 +155,30 @@ public class Fahrzeug extends SingleIdEntity<String> {
   @Getter(onMethod_ = @JsonbShort)
   @Setter
   private Fahrzeugdecoder fahrzeugdecoder;
+
+  /**
+   * Ist die Motorstartverzögerung aktuell wirksam?
+   * Sie ist es, wenn mindestens eine sie aktivierende Funktion eingeschaltet ist.
+   * Hat das Fahrzeug keine solche Funktion, ist sie immer wirksam.
+   *
+   * @return {@code true}, wenn die Motorstartverzögerung zu berücksichtigen ist
+   */
+  @JsonbTransient
+  public boolean isMotorStartVerzoegerungAktiv() {
+    if (!hatDecoder() || this.fahrzeugdecoder.getFunktionen() == null) {
+      return true;
+    }
+    boolean gefunden = false;
+    for (FahrzeugFunktion f : this.fahrzeugdecoder.getFunktionen()) {
+      if (f.isMsvAktivierend()) {
+        gefunden = true;
+        if ((this.fahrzeugdecoder.getFktBits() & f.getMaske()) == f.getWert()) {
+          return true;
+        }
+      }
+    }
+    return !gefunden;
+  }
 
   /**
    * Hat das Fahrzeug einen echten Decoder? Bei Systemtyp {@link SystemTyp#NONE} (z. B. Wagen) ist das nicht der Fall.

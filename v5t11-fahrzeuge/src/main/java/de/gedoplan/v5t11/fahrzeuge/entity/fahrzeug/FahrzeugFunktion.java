@@ -38,6 +38,11 @@ public class FahrzeugFunktion {
   private boolean horn;
   private boolean fader;
 
+  /**
+   * Aktiviert diese Funktion (wenn eingeschaltet) die Motorstartverzögerung des Fahrzeugs?
+   */
+  private boolean msvAktivierend;
+
   public FahrzeugFunktion(FahrzeugFunktionsGruppe gruppe, int maske, int wert, boolean impuls, boolean horn, boolean fader, String beschreibung) {
     this.gruppe = gruppe;
     this.impuls = impuls;

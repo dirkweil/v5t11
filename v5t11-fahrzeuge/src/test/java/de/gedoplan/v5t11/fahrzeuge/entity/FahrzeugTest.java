@@ -27,6 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import static de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion.FahrzeugFunktionsGruppe.BG;
 import static de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugFunktion.FahrzeugFunktionsGruppe.FG;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
@@ -54,7 +55,7 @@ public class FahrzeugTest {
         <fahrzeugTyp>LOK</fahrzeugTyp>
         <beschreibung>Schnellzuglok</beschreibung>
         <laenge>0</laenge>
-        <anfahrverzoegerung>0</anfahrverzoegerung>
+        <motorStartVerzoegerung>0</motorStartVerzoegerung>
         <fahrzeugdecoder>
             <decoderName>Zimo 646</decoderName>
             <decoderAdr>1112@DCC</decoderAdr>
@@ -64,6 +65,7 @@ public class FahrzeugTest {
                 <impuls>false</impuls>
                 <horn>false</horn>
                 <fader>false</fader>
+                <msvAktivierend>false</msvAktivierend>
             </funktion>
             <funktion maske="2" wert="2">
                 <gruppe>BG</gruppe>
@@ -71,6 +73,7 @@ public class FahrzeugTest {
                 <impuls>true</impuls>
                 <horn>false</horn>
                 <fader>false</fader>
+                <msvAktivierend>false</msvAktivierend>
             </funktion>
             <konfiguration nr="17" soll="192">
                 <beschreibung>Höherwertiger Teil der langen Adresse</beschreibung>
@@ -253,5 +256,35 @@ public class FahrzeugTest {
       Arguments.of("alt (Decoder* auf Top-Level)", lok112_491_6XmlString_2),
       Arguments.of("alt (id/decoder auf Top-Level)", lok112_491_6XmlString_3)
     );
+  }
+
+  private static Fahrzeug msvFahrzeug(boolean msvFunktion, int fktBits) {
+    FahrzeugFunktion licht = new FahrzeugFunktion(FG, 1, false, false, false, "Licht");
+    FahrzeugFunktion motor = new FahrzeugFunktion(FG, 2, false, false, false, "Motor");
+    motor.setMsvAktivierend(msvFunktion);
+    Fahrzeug f = Fahrzeug.builder()
+      .betriebsnummer("MSV 1")
+      .fahrzeugTyp(FahrzeugTyp.LOK)
+      .beschreibung("MSV")
+      .systemTyp(SystemTyp.DCC)
+      .adresse(1)
+      .funktion(licht)
+      .funktion(motor)
+      .build();
+    f.getFahrzeugdecoder().setFktBits(fktBits);
+    return f;
+  }
+
+  @Test
+  void msvImmerAktivOhneAktivierendeFunktion() {
+    assertTrue(msvFahrzeug(false, 0).isMotorStartVerzoegerungAktiv());
+    assertTrue(msvFahrzeug(false, 3).isMotorStartVerzoegerungAktiv());
+  }
+
+  @Test
+  void msvNurBeiEingeschalteterAktivierenderFunktion() {
+    assertFalse(msvFahrzeug(true, 0).isMotorStartVerzoegerungAktiv());
+    assertFalse(msvFahrzeug(true, 1).isMotorStartVerzoegerungAktiv());
+    assertTrue(msvFahrzeug(true, 2).isMotorStartVerzoegerungAktiv());
   }
 }

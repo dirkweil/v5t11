@@ -89,7 +89,7 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
   @Column(name = "LAST_CHANGE_MS")
   private long lastChangeMillis;
 
-  // Zeitpunkt (Millis seit 1970), ab dem sich das Fahrzeug nach einem Anfahren tatsächlich bewegt (Anfahrverzögerung); 0 = keine
+  // Zeitpunkt (Millis seit 1970), ab dem sich das Fahrzeug nach einem Anfahren tatsächlich bewegt (Motorstartverzögerung); 0 = keine
   @Getter
   @Setter
   @JsonbTransient

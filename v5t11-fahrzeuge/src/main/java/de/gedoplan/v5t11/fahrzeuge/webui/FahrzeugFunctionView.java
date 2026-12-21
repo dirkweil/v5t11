@@ -182,7 +182,11 @@ public class FahrzeugFunctionView extends VerticalLayout implements BeforeEnterO
     Checkbox faderField = new Checkbox("Fader", funktion.isFader());
     faderField.addValueChangeListener(event -> funktion.setFader(event.getValue()));
 
-    HorizontalLayout layout = new HorizontalLayout(impulsField, hornField, faderField);
+    Checkbox msvField = new Checkbox("MSV", funktion.isMsvAktivierend());
+    msvField.setTooltipText("Funktion aktiviert die Motorstartverzögerung");
+    msvField.addValueChangeListener(event -> funktion.setMsvAktivierend(event.getValue()));
+
+    HorizontalLayout layout = new HorizontalLayout(impulsField, hornField, faderField, msvField);
     layout.setSpacing(false);
     layout.getStyle()
       .set("flex-wrap", "wrap")

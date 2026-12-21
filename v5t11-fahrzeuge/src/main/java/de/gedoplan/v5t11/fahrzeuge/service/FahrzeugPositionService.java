@@ -172,10 +172,11 @@ public class FahrzeugPositionService {
       fahrstufe = decoder.getFahrstufe();
       rueckwaerts = decoder.isRueckwaerts();
 
-      // Anfahren aus dem Stand: Motor läuft erst nach der Anfahrverzögerung (z. B. Anlauf-Sound).
+      // Anfahren aus dem Stand: Motor läuft erst nach der Motorstartverzögerung (z. B. Anlauf-Sound),
+      // sofern diese durch eine eingeschaltete Funktion aktiv ist.
       // Ein noch ausrollendes Fahrzeug steht nicht und hat daher keine Anlaufzeit.
       if (position.getFahrstufe() == 0 && position.getIstFahrstufe() == 0 && fahrstufe > 0) {
-        position.setBewegungAbMillis(zeitpunkt + Math.max(fahrzeug.getAnfahrverzoegerung(), 0));
+        position.setBewegungAbMillis(zeitpunkt + (fahrzeug.isMotorStartVerzoegerungAktiv() ? Math.max(fahrzeug.getMotorStartVerzoegerung(), 0) : 0));
       }
     }
 
@@ -397,11 +398,11 @@ public class FahrzeugPositionService {
 
   /**
    * Zeitspanne bestimmen, in der sich ein Fahrzeug tatsächlich bewegt hat.
-   * Sie beginnt frühestens mit der letzten Änderung, dem Beginn des Fahrbetriebs und dem Ende der Anfahrverzögerung.
+   * Sie beginnt frühestens mit der letzten Änderung, dem Beginn des Fahrbetriebs und dem Ende der Motorstartverzögerung.
    *
    * @param lastChangeMillis letzte Änderung der Position
    * @param fahrbetriebSeitMillis Beginn des aktuellen Fahrbetriebs
-   * @param bewegungAbMillis Ende der Anfahrverzögerung ({@code 0}: keine)
+   * @param bewegungAbMillis Ende der Motorstartverzögerung ({@code 0}: keine)
    * @param zeitpunkt Zeitpunkt der Berechnung
    * @return Zeitspanne in ms; kann negativ sein, wenn die Bewegung noch nicht begonnen hat
    */
