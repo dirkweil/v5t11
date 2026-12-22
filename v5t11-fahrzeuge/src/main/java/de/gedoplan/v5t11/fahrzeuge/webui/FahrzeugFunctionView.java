@@ -186,7 +186,11 @@ public class FahrzeugFunctionView extends VerticalLayout implements BeforeEnterO
     msvField.setTooltipText("Funktion aktiviert die Motorstartverzögerung");
     msvField.addValueChangeListener(event -> funktion.setMsvAktivierend(event.getValue()));
 
-    HorizontalLayout layout = new HorizontalLayout(impulsField, hornField, faderField, msvField);
+    Checkbox abvOffField = new Checkbox("ABV aus", funktion.isAbvDeaktivierend());
+    abvOffField.setTooltipText("Funktion deaktiviert die Anfahr-/Bremsverzögerung");
+    abvOffField.addValueChangeListener(event -> funktion.setAbvDeaktivierend(event.getValue()));
+
+    HorizontalLayout layout = new HorizontalLayout(impulsField, hornField, faderField, msvField, abvOffField);
     layout.setSpacing(false);
     layout.getStyle()
       .set("flex-wrap", "wrap")

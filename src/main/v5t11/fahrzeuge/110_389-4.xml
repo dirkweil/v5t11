@@ -34,6 +34,7 @@
             <impuls>false</impuls>
             <horn>false</horn>
             <fader>false</fader>
+            <abvDeaktivierend>true</abvDeaktivierend>
         </funktion>
         <funktion maske="16" wert="16">
             <gruppe>BG</gruppe>

@@ -41,7 +41,14 @@ public class FahrzeugFunktion {
   /**
    * Aktiviert diese Funktion (wenn eingeschaltet) die Motorstartverzögerung des Fahrzeugs?
    */
+  @Column(name = "MSV_ON")
   private boolean msvAktivierend;
+
+  /**
+   * Deaktiviert diese Funktion (wenn eingeschaltet) die Anfahr- und Bremsverzögerung (ABV) des Fahrzeugs?
+   */
+  @Column(name = "ABV_OFF")
+  private boolean abvDeaktivierend;
 
   public FahrzeugFunktion(FahrzeugFunktionsGruppe gruppe, int maske, int wert, boolean impuls, boolean horn, boolean fader, String beschreibung) {
     this.gruppe = gruppe;

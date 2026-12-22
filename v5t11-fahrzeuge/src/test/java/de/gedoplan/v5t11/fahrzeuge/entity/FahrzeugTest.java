@@ -66,6 +66,7 @@ public class FahrzeugTest {
                 <horn>false</horn>
                 <fader>false</fader>
                 <msvAktivierend>false</msvAktivierend>
+                <abvDeaktivierend>false</abvDeaktivierend>
             </funktion>
             <funktion maske="2" wert="2">
                 <gruppe>BG</gruppe>
@@ -74,6 +75,7 @@ public class FahrzeugTest {
                 <horn>false</horn>
                 <fader>false</fader>
                 <msvAktivierend>false</msvAktivierend>
+                <abvDeaktivierend>false</abvDeaktivierend>
             </funktion>
             <konfiguration nr="17" soll="192">
                 <beschreibung>Höherwertiger Teil der langen Adresse</beschreibung>
@@ -286,5 +288,17 @@ public class FahrzeugTest {
     assertFalse(msvFahrzeug(true, 0).isMotorStartVerzoegerungAktiv());
     assertFalse(msvFahrzeug(true, 1).isMotorStartVerzoegerungAktiv());
     assertTrue(msvFahrzeug(true, 2).isMotorStartVerzoegerungAktiv());
+  }
+
+  @Test
+  void abvDeaktiviertNurBeiEingeschalteterFunktion() {
+    Fahrzeug f = msvFahrzeug(false, 0);
+    assertFalse(f.isAbvDeaktiviert());
+    f.getFahrzeugdecoder().getFunktionen().get(1).setAbvDeaktivierend(true);
+    assertFalse(f.isAbvDeaktiviert());
+    f.getFahrzeugdecoder().setFktBits(1);
+    assertFalse(f.isAbvDeaktiviert());
+    f.getFahrzeugdecoder().setFktBits(2);
+    assertTrue(f.isAbvDeaktiviert());
   }
 }

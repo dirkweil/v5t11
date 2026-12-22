@@ -181,6 +181,24 @@ public class Fahrzeug extends SingleIdEntity<String> {
   }
 
   /**
+   * Ist die Anfahr- und Bremsverzögerung (ABV) durch eine eingeschaltete Funktion deaktiviert?
+   *
+   * @return {@code true}, wenn mindestens eine die ABV deaktivierende Funktion eingeschaltet ist
+   */
+  @JsonbTransient
+  public boolean isAbvDeaktiviert() {
+    if (!hatDecoder() || this.fahrzeugdecoder.getFunktionen() == null) {
+      return false;
+    }
+    for (FahrzeugFunktion f : this.fahrzeugdecoder.getFunktionen()) {
+      if (f.isAbvDeaktivierend() && (this.fahrzeugdecoder.getFktBits() & f.getMaske()) == f.getWert()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
    * Hat das Fahrzeug einen echten Decoder? Bei Systemtyp {@link SystemTyp#NONE} (z. B. Wagen) ist das nicht der Fall.
    *
    * @return {@code true}, wenn ein Decoder mit Adresse und Systemtyp ungleich NONE vorhanden ist

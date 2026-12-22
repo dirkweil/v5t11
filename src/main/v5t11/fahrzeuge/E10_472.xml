@@ -48,6 +48,7 @@
             <impuls>false</impuls>
             <horn>false</horn>
             <fader>false</fader>
+            <abvDeaktivierend>true</abvDeaktivierend>
         </funktion>
         <funktion maske="64" wert="64">
             <gruppe>BA</gruppe>

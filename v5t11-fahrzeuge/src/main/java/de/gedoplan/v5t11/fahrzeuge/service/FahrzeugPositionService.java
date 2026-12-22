@@ -229,8 +229,10 @@ public class FahrzeugPositionService {
     long deltaMillis = deltaMillis(position.getLastChangeMillis(), this.statusService.getFahrbetriebSeitMillis(),
         position.getBewegungAbMillis(), zeitpunkt);
     Fahrzeugdecoder decoder = fahrzeug.getFahrzeugdecoder();
-    double rateBeschl = rate(decoder, decoder.getAbvBeschleunigung());
-    double rateBrems = rate(decoder, decoder.getAbvBremsung());
+    // Eine eingeschaltete Funktion kann die ABV deaktivieren: dann folgt die Ist- sofort der Soll-Fahrstufe
+    boolean abvAus = fahrzeug.isAbvDeaktiviert();
+    double rateBeschl = abvAus ? Double.POSITIVE_INFINITY : rate(decoder, decoder.getAbvBeschleunigung());
+    double rateBrems = abvAus ? Double.POSITIVE_INFINITY : rate(decoder, decoder.getAbvBremsung());
     int soll = position.isRueckwaerts() ? -position.getFahrstufe() : position.getFahrstufe();
 
     // Bei langer ABV darf die Lücke so groß sein wie die Rampe selbst
