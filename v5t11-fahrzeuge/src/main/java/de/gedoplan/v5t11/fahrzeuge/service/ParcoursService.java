@@ -202,6 +202,8 @@ public class ParcoursService {
     if (gleis != null) {
       copyStatus(gleis, receivedObject);
       this.gleisRepository.merge(gleis);
+    } else {
+      this.logger.warnf("Gleis %s nicht gefunden", receivedObject.toString(true));
     }
   }
 
@@ -211,6 +213,8 @@ public class ParcoursService {
     if (weiche != null) {
       copyStatus(weiche, receivedObject);
       this.weicheRepository.merge(weiche);
+    } else {
+      this.logger.warnf("Weiche %s nicht gefunden", receivedObject.toString(true));
     }
   }
 
