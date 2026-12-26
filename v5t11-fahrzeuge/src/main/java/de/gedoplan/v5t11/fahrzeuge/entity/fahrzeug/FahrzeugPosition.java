@@ -40,27 +40,24 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
    * Id des Gleises, auf dem sich das Fahrzeug befindet.
    * <code>null</code> bedeutet "unbekannt".
    */
-  @Getter
+  @Getter(onMethod_ = @JsonbShort)
   @Setter
-  @JsonbTransient
   private BereichselementId gleisId;
 
   /**
    * Abstand vom Beginn des Gleises.
    * Gemessen in mm vom Beginn des Gleises (in Zählrichtung) zur Mitte des Fahrzeugs.
    */
-  @Getter
+  @Getter(onMethod_ = @JsonbShort)
   @Setter
-  @JsonbTransient
   private int abstand;
 
   /**
    * Ist das Fahrzeug in Zählrichtung auf dem Gleis?
    * Ein Fahrzeug ist in Zählrichtung, wenn es bei Vorwärtsfahrt in Zählrichtung fährt.
    */
-  @Getter
+  @Getter(onMethod_ = @JsonbShort)
   @Setter
-  @JsonbTransient
   private boolean zaehlrichtung;
 
   // Fahrstufe (letzter Stand), 0 falls nicht aktiv
@@ -70,9 +67,8 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
   private int fahrstufe;
 
   // Rückwärtsfahrt (letzter Stand)
-  @Getter
+  @Getter(onMethod_ = @JsonbShort)
   @Setter
-  @JsonbTransient 
   private boolean rueckwaerts;
 
   // Tatsächliche Fahrstufe zum Zeitpunkt lastChangeMillis, vorzeichenbehaftet (negativ: rückwärts).
@@ -83,9 +79,8 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
   private Double istFahrstufe;
 
   // Letzte Änderung in Millis seit 1970
-  @Getter
+  @Getter(onMethod_ = @JsonbShort)
   @Setter
-  @JsonbTransient
   @Column(name = "LAST_CHANGE_MS")
   private long lastChangeMillis;
 
@@ -97,6 +92,7 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
   private long bewegungAbMillis;
 
   // Zugehöriges Fahrzeug (Mapping über Betriebsnummer)
+  @Getter
   @OneToOne(mappedBy = "position")
   @JsonbTransient
   private Fahrzeug fahrzeug;
