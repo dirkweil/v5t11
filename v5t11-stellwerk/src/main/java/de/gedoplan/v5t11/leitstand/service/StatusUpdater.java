@@ -4,8 +4,10 @@ import de.gedoplan.v5t11.leitstand.entity.Leitstand;
 import de.gedoplan.v5t11.leitstand.entity.baustein.Zentrale;
 import de.gedoplan.v5t11.leitstand.entity.fahrstrasse.Fahrstrasse;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Gleis;
+import de.gedoplan.v5t11.leitstand.entity.fahrzeug.FahrzeugPosition;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Signal;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Weiche;
+import de.gedoplan.v5t11.leitstand.persistence.FahrzeugPositionRepository;
 import de.gedoplan.v5t11.leitstand.persistence.GleisRepository;
 import de.gedoplan.v5t11.leitstand.persistence.SignalRepository;
 import de.gedoplan.v5t11.leitstand.persistence.WeicheRepository;
@@ -34,6 +36,9 @@ public class StatusUpdater {
 
   @Inject
   WeicheRepository weicheRepository;
+
+  @Inject
+  FahrzeugPositionRepository fahrzeugPositionRepository;
 
   @Inject
   FahrstrassenManager fahrstrassenManager;
@@ -78,6 +83,40 @@ public class StatusUpdater {
     this.weicheRepository
       .findById(receivedObject.getId())
       .ifPresent(weiche -> copyStatus(weiche, receivedObject));
+  }
+
+  /**
+   * Aktualisierung einer Fahrzeugposition. Ältere Meldungen als der bekannte Stand werden ignoriert; eine Position
+   * ohne Gleis entfernt das Fahrzeug aus dem Bestand.
+   *
+   * @param receivedObject Empfangenes Objekt mit der neuen Position.
+   */
+  void fahrzeugPositionReceived(@Observes @Received FahrzeugPosition receivedObject) {
+    this.logger.debugf("received %s", receivedObject);
+
+    if (receivedObject.getBetriebsnummer() == null) {
+      return;
+    }
+
+    FahrzeugPosition position = this.fahrzeugPositionRepository
+      .findById(receivedObject.getBetriebsnummer())
+      .orElse(null);
+
+    if (position == null) {
+      if (receivedObject.getGleisId() == null) {
+        return;
+      }
+      this.fahrzeugPositionRepository.insert(receivedObject);
+    } else if (position.getLastChangeMillis() > receivedObject.getLastChangeMillis()) {
+      this.logger.debug("veraltet");
+      return;
+    } else if (receivedObject.getGleisId() == null) {
+      this.fahrzeugPositionRepository.delete(position);
+    } else if (!position.copyStatus(receivedObject)) {
+      return;
+    }
+
+    this.eventFirer.fire(receivedObject, Changed.Literal.INSTANCE);
   }
 
   /**

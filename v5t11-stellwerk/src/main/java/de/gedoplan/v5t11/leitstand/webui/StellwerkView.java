@@ -4,6 +4,7 @@ import de.gedoplan.v5t11.leitstand.entity.Leitstand;
 import de.gedoplan.v5t11.leitstand.entity.fahrstrasse.Fahrstrasse;
 import de.gedoplan.v5t11.leitstand.entity.fahrstrasse.Fahrstrassenelement;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Gleis;
+import de.gedoplan.v5t11.leitstand.entity.fahrzeug.FahrzeugPosition;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Signal;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Weiche;
 import de.gedoplan.v5t11.leitstand.entity.stellwerk.Stellwerk;
@@ -14,6 +15,7 @@ import de.gedoplan.v5t11.leitstand.entity.stellwerk.StellwerkGleis;
 import de.gedoplan.v5t11.leitstand.entity.stellwerk.StellwerkLeer;
 import de.gedoplan.v5t11.leitstand.gateway.FahrstrassenGateway;
 import de.gedoplan.v5t11.leitstand.gateway.StatusGateway;
+import de.gedoplan.v5t11.leitstand.persistence.FahrzeugPositionRepository;
 import de.gedoplan.v5t11.leitstand.persistence.SignalRepository;
 import de.gedoplan.v5t11.leitstand.persistence.WeicheRepository;
 import de.gedoplan.v5t11.leitstand.service.FahrstrassenManager;
@@ -171,10 +173,16 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
   @Inject
   VaadinChangePushBroadcaster pushBroadcaster;
 
+  @Inject
+  FahrzeugPositionRepository fahrzeugPositionRepository;
+
   private Stellwerk stellwerk;
   private MainLayout mainLayout;
 
   private final ListMultimap<BereichselementId, StellwerkElement> gleisElemente = MultimapBuilder.hashKeys().arrayListValues().build();
+
+  /** Gleis-Zellen mit Fahrzeuganzeige je Gleis-Id, in Reihenfolge Zeile/Spalte. */
+  private final ListMultimap<BereichselementId, StellwerkGleis> fahrzeugElemente = MultimapBuilder.hashKeys().arrayListValues().build();
   private final ListMultimap<BereichselementId, StellwerkElement> weichenElemente = MultimapBuilder.hashKeys().arrayListValues().build();
   private final ListMultimap<BereichselementId, StellwerkElement> signalElemente = MultimapBuilder.hashKeys().arrayListValues().build();
 
@@ -287,6 +295,7 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
     // SPA-Navigation zwischen zwei Bereichen mehrfach auf derselben View-Instanz laufen (siehe Kommentar in
     // setParameter()) - ohne clear() würden sich Einträge früher besuchter Bereiche unbegrenzt ansammeln.
     this.gleisElemente.clear();
+    this.fahrzeugElemente.clear();
     this.weichenElemente.clear();
     this.signalElemente.clear();
 
@@ -297,6 +306,9 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
       .forEach(element -> {
         if (element instanceof StellwerkGleis stellwerkGleis) {
           this.gleisElemente.put(stellwerkGleis.getId(), stellwerkGleis);
+          if (stellwerkGleis.isFahrzeug()) {
+            this.fahrzeugElemente.put(stellwerkGleis.getId(), stellwerkGleis);
+          }
         }
         if (element instanceof StellwerkEinfachWeiche stellwerkEinfachWeiche) {
           this.weichenElemente.put(element.getId(), element);
@@ -325,6 +337,9 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
         redraw(this.signalElemente.get(signal.getId()));
       } else if (changed instanceof Weiche weiche) {
         redraw(this.weichenElemente.get(weiche.getId()));
+      } else if (changed instanceof FahrzeugPosition) {
+        // Auch das bisherige Gleis und die Verteilung auf mehrere Zellen ändern sich, daher alle Fahrzeug-Zellen
+        redraw(new ArrayList<StellwerkElement>(this.fahrzeugElemente.values()));
       } else if (changed instanceof Fahrstrasse) {
         // Siehe Javadoc von redrawAll(): ein voller Bereichs-Redraw statt eines gezielten, indexbasierten
         // Redraws nur der betroffenen Gleis-Zellen (ersetzt die frühere, fehleranfällige redrawFahrstrassenGleise()).
@@ -359,8 +374,18 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
       return;
     }
 
-    JsonArray drawCommands = this.drawCommandBuilder.createDrawCommands(elemente, this::resolveFahrstrassenVorschlag);
+    JsonArray drawCommands = this.drawCommandBuilder.createDrawCommands(elemente, this::resolveFahrstrassenVorschlag, this::resolveFahrzeug);
     getElement().executeJs("window.stellwerkDrawJsPromise.then(() => drawAll(JSON.parse($0)))", drawCommands.toString());
+  }
+
+  /**
+   * Liefert das Fahrzeug, das in einer Zelle mit Fahrzeuganzeige dargestellt wird. Die Fahrzeuge eines Gleises (nach
+   * Betriebsnummer sortiert) werden der Reihe nach auf die markierten Zellen dieses Gleises verteilt.
+   */
+  private FahrzeugPosition resolveFahrzeug(StellwerkGleis zelle) {
+    int index = this.fahrzeugElemente.get(zelle.getId()).indexOf(zelle);
+    List<FahrzeugPosition> fahrzeuge = this.fahrzeugPositionRepository.findByGleisId(zelle.getId());
+    return index >= 0 && index < fahrzeuge.size() ? fahrzeuge.get(index) : null;
   }
 
   /**

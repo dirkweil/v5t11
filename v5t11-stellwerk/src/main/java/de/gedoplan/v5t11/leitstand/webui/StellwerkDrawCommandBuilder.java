@@ -3,6 +3,7 @@ package de.gedoplan.v5t11.leitstand.webui;
 import de.gedoplan.v5t11.leitstand.entity.fahrstrasse.Fahrstrasse;
 import de.gedoplan.v5t11.leitstand.entity.fahrstrasse.Fahrstrassenelement;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Gleis;
+import de.gedoplan.v5t11.leitstand.entity.fahrzeug.FahrzeugPosition;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Signal;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Weiche;
 import de.gedoplan.v5t11.leitstand.entity.stellwerk.StellwerkDkw2;
@@ -24,6 +25,7 @@ import jakarta.json.JsonObjectBuilder;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 
 /**
@@ -67,6 +69,10 @@ public class StellwerkDrawCommandBuilder {
   public static final String ATTR_FAHRSTRASSEN_ZAEHLRICHTUNG = "z";
   public static final String ATTR_SIGNAL_LICHTER = "l";
   public static final String ATTR_SIGNAL_POSITION = "s";
+  /** Fahrzeug: Objekt mit {@code o} (Text oberhalb), {@code u} (Text unterhalb) und {@code r} (Fahrtrichtung). */
+  public static final String ATTR_FAHRZEUG = "v";
+  /** Tooltip des Canvas. */
+  public static final String ATTR_TOOLTIP = "t";
 
   @Inject
   FahrstrassenManager fahrstrassenManager;
@@ -77,16 +83,20 @@ public class StellwerkDrawCommandBuilder {
    *
    * @param vorschlagResolver liefert für ein Gleis das Fahrstraßen-Vorschlags-Overlay (oder {@code null}, falls
    *          keines gilt) – view-lokaler Zustand, siehe Klassen-Javadoc.
+   * @param fahrzeugResolver liefert für eine Gleis-Zelle mit Fahrzeuganzeige das dort anzuzeigende Fahrzeug (oder
+   *          {@code null}, falls keines anzuzeigen ist)
    */
-  public JsonArray createDrawCommands(Collection<StellwerkElement> elemente, Function<Gleis, FahrstrassenVorschlag> vorschlagResolver) {
+  public JsonArray createDrawCommands(Collection<StellwerkElement> elemente, Function<Gleis, FahrstrassenVorschlag> vorschlagResolver,
+    Function<StellwerkGleis, FahrzeugPosition> fahrzeugResolver) {
     List<Fahrstrasse> reservierteFahrstrassen = this.fahrstrassenManager.getReservierteFahrstrassen();
 
     JsonArrayBuilder builder = Json.createArrayBuilder();
-    elemente.forEach(element -> builder.add(createDrawCommand(element, reservierteFahrstrassen, vorschlagResolver)));
+    elemente.forEach(element -> builder.add(createDrawCommand(element, reservierteFahrstrassen, vorschlagResolver, fahrzeugResolver)));
     return builder.build();
   }
 
-  private JsonObject createDrawCommand(StellwerkElement element, List<Fahrstrasse> reservierteFahrstrassen, Function<Gleis, FahrstrassenVorschlag> vorschlagResolver) {
+  private JsonObject createDrawCommand(StellwerkElement element, List<Fahrstrasse> reservierteFahrstrassen, Function<Gleis, FahrstrassenVorschlag> vorschlagResolver,
+    Function<StellwerkGleis, FahrzeugPosition> fahrzeugResolver) {
     JsonObjectBuilder builder = Json.createObjectBuilder();
     builder.add(ATTR_UIID, element.getUiId());
 
@@ -106,6 +116,13 @@ public class StellwerkDrawCommandBuilder {
       aktiveRichtungen = stellwerkGleis.getRichtungen();
 
       gleis = stellwerkGleis.findGleis();
+
+      if (stellwerkGleis.isFahrzeug() && fahrzeugResolver != null) {
+        FahrzeugPosition fahrzeugPosition = fahrzeugResolver.apply(stellwerkGleis);
+        if (fahrzeugPosition != null) {
+          addFahrzeug(fahrzeugPosition, stellwerkGleis.getRichtungen(), builder);
+        }
+      }
 
     } else if (element instanceof StellwerkEinfachWeiche stellwerkEinfachWeiche) {
       name = stellwerkEinfachWeiche.getName();
@@ -158,6 +175,21 @@ public class StellwerkDrawCommandBuilder {
     }
 
     return builder.build();
+  }
+
+  /**
+   * Fahrzeug eintragen: Texte oberhalb/unterhalb des Gleises, Fahrtrichtung und Tooltip. Die Zählrichtung des Gleises
+   * läuft von der ersten zur zweiten Richtung von {@code lage} (vgl. Fahrstraßen-Dreieck in {@code stellwerk-draw.js}).
+   */
+  static void addFahrzeug(FahrzeugPosition position, List<StellwerkRichtung> richtungen, JsonObjectBuilder builder) {
+    StellwerkRichtung fahrtrichtung = richtungen.get(position.isInZaehlrichtungUnterwegs() ? 1 : 0);
+
+    builder.add(ATTR_FAHRZEUG, Json.createObjectBuilder()
+      .add("o", position.getBetriebsnummerTeil1())
+      .add("u", position.getBetriebsnummerTeil2())
+      .add("r", fahrtrichtung.name()));
+
+    builder.add(ATTR_TOOLTIP, String.format(Locale.GERMAN, "%s (%.2f m vom Gleisanfang)", position.getBetriebsnummer(), position.getAbstand() / 1000.0));
   }
 
   private void addFahrstrasse(Gleis gleis, JsonObjectBuilder builder, List<Fahrstrasse> reservierteFahrstrassen, Function<Gleis, FahrstrassenVorschlag> vorschlagResolver) {

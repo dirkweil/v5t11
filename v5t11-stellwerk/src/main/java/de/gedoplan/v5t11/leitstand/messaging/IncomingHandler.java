@@ -2,6 +2,7 @@ package de.gedoplan.v5t11.leitstand.messaging;
 
 import de.gedoplan.v5t11.leitstand.entity.baustein.Zentrale;
 import de.gedoplan.v5t11.leitstand.entity.fahrstrasse.Fahrstrasse;
+import de.gedoplan.v5t11.leitstand.entity.fahrzeug.FahrzeugPosition;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Gleis;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Signal;
 import de.gedoplan.v5t11.leitstand.entity.fahrweg.Weiche;
@@ -74,6 +75,13 @@ public class IncomingHandler {
   void fahrstrasseChanged(String json) {
     Fahrstrasse obj = JsonbWithVisibility.SHORT.fromJson(json, Fahrstrasse.class);
     this.logger.debugf("Received %s: %s", obj, json);
+    this.eventFirer.fire(obj, Received.Literal.INSTANCE);
+  }
+
+  @Incoming("fahrzeug-position")
+  void fahrzeugPositionChanged(String json) {
+    FahrzeugPosition obj = JsonbWithVisibility.SHORT.fromJson(json, FahrzeugPosition.class);
+    this.logger.tracef("Received %s: %s", obj, json);
     this.eventFirer.fire(obj, Received.Literal.INSTANCE);
   }
 

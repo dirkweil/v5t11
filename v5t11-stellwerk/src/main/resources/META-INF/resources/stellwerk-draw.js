@@ -20,6 +20,8 @@ const COLOR_DEFINITIONS = {
   signalWeiss: ["--stw-signal-weiss", "white"],
   signalAus: ["--stw-signal-aus", "black"],
   signalKontur: ["--stw-signal-kontur", "black"],
+  fahrzeug: ["--stw-fahrzeug", "white"],
+  fahrzeugKontur: ["--stw-fahrzeug-kontur", "black"],
   text: ["--stw-text", "black"],
 };
 
@@ -52,11 +54,54 @@ function drawElement(drawCommand) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, 1000, 1000);
 
+    // Tooltip (z. B. Fahrzeug mit Abstand); leer, wenn der Befehl keinen enthält
+    htmlElement.title = drawCommand.t != null ? drawCommand.t : "";
+
     drawInaktiv(drawCommand.i, ctx);
     drawAktiv(drawCommand.a, drawCommand.b, ctx);
     drawFahrstrasse(drawCommand.f, drawCommand.z, drawCommand.a, ctx);
+    drawFahrzeug(drawCommand.v, ctx);
     drawSignal(drawCommand.s, drawCommand.l, ctx);
     drawName(drawCommand.n, drawCommand.p, ctx);
+  }
+}
+
+/**
+ * Fahrzeug: Pfeil in Fahrtrichtung mittig auf dem Gleis, Betriebsnummer geteilt oberhalb (o) und unterhalb (u).
+ * Der Pfeil ist in Nordrichtung gezeichnet und wird wie die Gleisrichtungen um Vielfache von PI/4 gedreht.
+ */
+function drawFahrzeug(fahrzeug, ctx) {
+  if (fahrzeug != null) {
+    ctx.setTransform(1, 0, 0, 1, 500, 500);
+    ctx.rotate(richtung2PiViertel(fahrzeug.r) * Math.PI / 4);
+
+    ctx.beginPath();
+    ctx.moveTo(0, -300);
+    ctx.lineTo(220, 0);
+    ctx.lineTo(80, 0);
+    ctx.lineTo(80, 300);
+    ctx.lineTo(-80, 300);
+    ctx.lineTo(-80, 0);
+    ctx.lineTo(-220, 0);
+    ctx.closePath();
+    ctx.lineWidth = 40;
+    ctx.strokeStyle = colors.fahrzeugKontur;
+    ctx.fillStyle = colors.fahrzeug;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.font = "bold 230px Arial";
+    ctx.textAlign = "center";
+    ctx.fillStyle = colors.text;
+    if (fahrzeug.o) {
+      ctx.textBaseline = "top";
+      ctx.fillText(fahrzeug.o, 500, 0, 1000);
+    }
+    if (fahrzeug.u) {
+      ctx.textBaseline = "bottom";
+      ctx.fillText(fahrzeug.u, 500, 1000, 1000);
+    }
   }
 }
 

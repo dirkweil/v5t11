@@ -20,6 +20,9 @@
   --stw-signal-aus: black;
   --stw-signal-kontur: black;
 
+  --stw-fahrzeug: white;
+  --stw-fahrzeug-kontur: black;
+
   --stw-text: black;
 }
 

@@ -27,6 +27,11 @@ public class StellwerkGleis extends StellwerkElement {
   @Getter
   boolean label;
 
+  /** An dieser Zelle wird ein Fahrzeug angezeigt, das laut Position auf dem Gleis steht. */
+  @XmlAttribute
+  @Getter
+  boolean fahrzeug;
+
   @Inject
   GleisRepository gleisRepository;
 
