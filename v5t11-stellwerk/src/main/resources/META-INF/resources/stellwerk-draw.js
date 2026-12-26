@@ -22,6 +22,7 @@ const COLOR_DEFINITIONS = {
   signalKontur: ["--stw-signal-kontur", "black"],
   fahrzeug: ["--stw-fahrzeug", "white"],
   fahrzeugKontur: ["--stw-fahrzeug-kontur", "black"],
+  fahrzeugZelle: ["--stw-fahrzeug-zelle", "lightgrey"],
   text: ["--stw-text", "black"],
 };
 
@@ -57,12 +58,23 @@ function drawElement(drawCommand) {
     // Tooltip (z. B. Fahrzeug mit Abstand); leer, wenn der Befehl keinen enthält
     htmlElement.title = drawCommand.t != null ? drawCommand.t : "";
 
+    drawFahrzeugZelle(drawCommand.k, ctx);
     drawInaktiv(drawCommand.i, ctx);
     drawAktiv(drawCommand.a, drawCommand.b, ctx);
     drawFahrstrasse(drawCommand.f, drawCommand.z, drawCommand.a, ctx);
     drawFahrzeug(drawCommand.v, ctx);
     drawSignal(drawCommand.s, drawCommand.l, ctx);
     drawName(drawCommand.n, drawCommand.p, ctx);
+  }
+}
+
+/**
+ * Hintergrund einer Zelle, in der eine Fahrzeugposition angezeigt werden kann.
+ */
+function drawFahrzeugZelle(fahrzeugZelle, ctx) {
+  if (fahrzeugZelle) {
+    ctx.fillStyle = colors.fahrzeugZelle;
+    ctx.fillRect(0, 0, 1000, 1000);
   }
 }
 

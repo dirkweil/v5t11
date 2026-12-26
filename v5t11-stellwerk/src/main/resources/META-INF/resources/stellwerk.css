@@ -22,6 +22,8 @@
 
   --stw-fahrzeug: white;
   --stw-fahrzeug-kontur: black;
+  /* Hintergrund von Zellen, in denen eine Fahrzeugposition angezeigt werden kann */
+  --stw-fahrzeug-zelle: var(--stw-rahmen);
 
   --stw-text: black;
 }

@@ -71,6 +71,8 @@ public class StellwerkDrawCommandBuilder {
   public static final String ATTR_SIGNAL_POSITION = "s";
   /** Fahrzeug: Objekt mit {@code o} (Text oberhalb), {@code u} (Text unterhalb) und {@code r} (Fahrtrichtung). */
   public static final String ATTR_FAHRZEUG = "v";
+  /** Zelle mit Fahrzeuganzeige (auch ohne aktuelles Fahrzeug): erhält einen eigenen Hintergrund. */
+  public static final String ATTR_FAHRZEUG_ZELLE = "k";
   /** Tooltip des Canvas. */
   public static final String ATTR_TOOLTIP = "t";
 
@@ -116,6 +118,10 @@ public class StellwerkDrawCommandBuilder {
       aktiveRichtungen = stellwerkGleis.getRichtungen();
 
       gleis = stellwerkGleis.findGleis();
+
+      if (stellwerkGleis.isFahrzeug()) {
+        builder.add(ATTR_FAHRZEUG_ZELLE, true);
+      }
 
       if (stellwerkGleis.isFahrzeug() && fahrzeugResolver != null) {
         FahrzeugPosition fahrzeugPosition = fahrzeugResolver.apply(stellwerkGleis);
