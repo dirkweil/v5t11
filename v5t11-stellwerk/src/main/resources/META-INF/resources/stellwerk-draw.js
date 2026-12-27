@@ -62,7 +62,7 @@ function drawElement(drawCommand) {
     drawInaktiv(drawCommand.i, ctx);
     drawAktiv(drawCommand.a, drawCommand.b, ctx);
     drawFahrstrasse(drawCommand.f, drawCommand.z, drawCommand.a, ctx);
-    drawFahrzeug(drawCommand.v, ctx);
+    drawFahrzeug(drawCommand.v, drawCommand.a, ctx);
     drawSignal(drawCommand.s, drawCommand.l, ctx);
     drawName(drawCommand.n, drawCommand.p, ctx);
   }
@@ -79,42 +79,68 @@ function drawFahrzeugZelle(fahrzeugZelle, ctx) {
 }
 
 /**
- * Fahrzeug: Pfeil in Fahrtrichtung mittig auf dem Gleis, Betriebsnummer geteilt oberhalb (o) und unterhalb (u).
+ * Fahrzeug: Pfeil in Fahrtrichtung mittig auf dem Gleis, Betriebsnummer geteilt beidseits der Gleisachse (o/u).
  * Der Pfeil ist in Nordrichtung gezeichnet und wird wie die Gleisrichtungen um Vielfache von PI/4 gedreht.
  */
-function drawFahrzeug(fahrzeug, ctx) {
+function drawFahrzeug(fahrzeug, aktiveRichtungen, ctx) {
   if (fahrzeug != null) {
     ctx.setTransform(1, 0, 0, 1, 500, 500);
     ctx.rotate(richtung2PiViertel(fahrzeug.r) * Math.PI / 4);
 
     ctx.beginPath();
-    ctx.moveTo(0, -300);
-    ctx.lineTo(220, 0);
-    ctx.lineTo(80, 0);
-    ctx.lineTo(80, 300);
-    ctx.lineTo(-80, 300);
-    ctx.lineTo(-80, 0);
-    ctx.lineTo(-220, 0);
+    // Breite inkl. Kontur höchstens Gleisbreite (200)
+    ctx.moveTo(0, -250);
+    ctx.lineTo(80, -50);
+    ctx.lineTo(30, -50);
+    ctx.lineTo(30, 250);
+    ctx.lineTo(-30, 250);
+    ctx.lineTo(-30, -50);
+    ctx.lineTo(-80, -50);
     ctx.closePath();
-    ctx.lineWidth = 40;
+    ctx.lineWidth = 30;
     ctx.strokeStyle = colors.fahrzeugKontur;
     ctx.fillStyle = colors.fahrzeug;
     ctx.fill();
     ctx.stroke();
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.font = "bold 230px Arial";
+    // Betriebsnummer entlang der Gleisachse gedreht (analog Gleisnamen), Teil 1 und 2 beidseits der Achse
+    const winkel = richtung2textWinkel(aktiveRichtungen);
+    const diagonal = Math.abs(Math.abs(winkel) - Math.PI / 4) < 0.01;
+    const versatz = diagonal ? 300 : 270;
+    ctx.setTransform(1, 0, 0, 1, 500, 500);
+    ctx.rotate(winkel);
+    ctx.font = diagonal ? "bold 180px Arial" : "bold 230px Arial";
     ctx.textAlign = "center";
     ctx.fillStyle = colors.text;
+    const maxBreite = diagonal ? 700 : 1000;
     if (fahrzeug.o) {
-      ctx.textBaseline = "top";
-      ctx.fillText(fahrzeug.o, 500, 0, 1000);
+      ctx.textBaseline = "bottom";
+      ctx.fillText(fahrzeug.o, 0, -versatz + 115, maxBreite);
     }
     if (fahrzeug.u) {
-      ctx.textBaseline = "bottom";
-      ctx.fillText(fahrzeug.u, 500, 1000, 1000);
+      ctx.textBaseline = "top";
+      ctx.fillText(fahrzeug.u, 0, versatz - 115, maxBreite);
     }
   }
+}
+
+/**
+ * Textwinkel (rad) entlang der Gleisachse: Vielfaches von PI/4 im Bereich (-PI/2, PI/2], senkrecht = -PI/2, sodass
+ * der Text nie auf dem Kopf steht.
+ */
+function richtung2textWinkel(aktiveRichtungen) {
+  if (aktiveRichtungen == null || aktiveRichtungen.length < 2) {
+    return 0;
+  }
+  const p0 = richtung2endPoint(aktiveRichtungen[0]);
+  const p1 = richtung2endPoint(aktiveRichtungen[1]);
+  let winkel = Math.round(Math.atan2(p1.y - p0.y, p1.x - p0.x) / (Math.PI / 4)) * (Math.PI / 4);
+  if (winkel > Math.PI / 2) {
+    winkel -= Math.PI;
+  } else if (winkel <= -Math.PI / 2) {
+    winkel += Math.PI;
+  }
+  return Math.abs(winkel - Math.PI / 2) < 0.01 ? -Math.PI / 2 : winkel;
 }
 
 function drawInaktiv(inaktiveRichtungen, ctx) {
