@@ -309,7 +309,7 @@ public class ParcoursService {
     for (Fahrstrassenelement fse : fahrstrasse.getElemente()) {
       if (fse.getTyp() == FahrstrassenelementTyp.WEICHE) {
         Weiche weiche = this.weichen.get(fse.getId());
-        if (weiche.getStellung() != fse.getWeichenstellung()) {
+        if (weiche == null || weiche.getStellung() != fse.getWeichenstellung()) {
           return false;
         }
       }
