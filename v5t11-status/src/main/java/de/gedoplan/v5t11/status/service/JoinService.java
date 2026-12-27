@@ -30,6 +30,13 @@ public class JoinService {
     join(0);
   }
 
+  /**
+   * Kompletten Status (Zentrale, Gleise, Signale, Weichen, Fahrzeugdecoder) erneut senden.
+   */
+  public void resync() {
+    join(0);
+  }
+
   private void join(long sendUpdatesSinceMillis) {
     this.logger.debugf("Updates ab %tF %<tT.%<tL senden", sendUpdatesSinceMillis);
 

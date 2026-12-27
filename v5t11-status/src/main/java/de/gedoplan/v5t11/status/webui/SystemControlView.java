@@ -6,6 +6,7 @@ import de.gedoplan.v5t11.status.entity.fahrweg.Gleis;
 import de.gedoplan.v5t11.status.entity.fahrweg.geraet.Signal;
 import de.gedoplan.v5t11.status.entity.fahrweg.geraet.Weiche;
 import de.gedoplan.v5t11.status.entity.fahrzeug.Fahrzeugdecoder;
+import de.gedoplan.v5t11.status.service.JoinService;
 import de.gedoplan.v5t11.util.cdi.Changed;
 import de.gedoplan.v5t11.util.cdi.EventFirer;
 import de.gedoplan.v5t11.util.domain.attribute.DecoderAdr;
@@ -62,6 +63,9 @@ public class SystemControlView extends VerticalLayout {
 
   @Inject
   EventFirer eventFirer;
+
+  @Inject
+  JoinService joinService;
 
   @Inject
   VaadinChangePushBroadcaster pushBroadcaster;
@@ -167,6 +171,17 @@ public class SystemControlView extends VerticalLayout {
     FormLayout form = newLabelledFormLayout();
     form.addFormItem(this.connectedField, "Anlagenverbindung:");
     form.addFormItem(this.gleisspannungField, "Gleisspannung:");
+
+    Button resyncButton = new Button("Resync", event -> {
+      try {
+        this.joinService.resync();
+        Notification.show("Status wurde neu gesendet");
+      } catch (RuntimeException e) {
+        Notification.show("Resync fehlgeschlagen: " + e.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);
+      }
+    });
+    form.addFormItem(resyncButton, "Problembehandlung:");
+
     fieldset.add(form);
 
     refreshZentrale();
