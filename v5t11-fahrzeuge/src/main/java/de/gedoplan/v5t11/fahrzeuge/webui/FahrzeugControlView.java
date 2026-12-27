@@ -12,6 +12,8 @@ import de.gedoplan.v5t11.fahrzeuge.gateway.StatusGateway;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
 import de.gedoplan.v5t11.fahrzeuge.service.FahrzeugPositionService;
 import de.gedoplan.v5t11.fahrzeuge.service.ParcoursService;
+import de.gedoplan.v5t11.util.cdi.Changed;
+import de.gedoplan.v5t11.util.cdi.EventFirer;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.domain.attribute.DecoderAdr;
 import de.gedoplan.v5t11.vaadincommon.ui.MainLayout;
@@ -112,6 +114,9 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
 
   @Inject
   FahrzeugPositionService fahrzeugPositionService;
+
+  @Inject
+  EventFirer eventFirer;
 
   @Inject
   VaadinChangePushBroadcaster pushBroadcaster;
@@ -367,7 +372,10 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
       this.fahrzeug.getPosition().setGleisId(gleis == null ? null : gleis.getId());
       this.fahrzeug.getPosition().setAbstand(abstandField.getValue() == null ? 0 : abstandField.getValue());
       this.fahrzeug.getPosition().setZaehlrichtung(richtungField.getValue());
+      this.fahrzeug.getPosition().setLastChangeMillis(System.currentTimeMillis());
       if (saveFahrzeug()) {
+        // Positionsänderung veröffentlichen (Kafka-Message über EventDispatcher)
+        this.eventFirer.fire(this.fahrzeug.getPosition(), Changed.Literal.INSTANCE);
         dialog.close();
       }
     });
