@@ -199,6 +199,10 @@ public class ParcoursService {
   @Transactional
   public void update(Gleis receivedObject) {
     Gleis gleis = this.gleise.get(receivedObject.getId());
+    if (gleis == null) {
+      // Parcours noch nicht geladen: Gleis aus der DB holen
+      gleis = this.gleisRepository.findById(receivedObject.getId()).orElse(null);
+    }
     if (gleis != null) {
       copyStatus(gleis, receivedObject);
       this.gleisRepository.merge(gleis);
@@ -210,6 +214,10 @@ public class ParcoursService {
   @Transactional
   public void update(Weiche receivedObject) {
     Weiche weiche = this.weichen.get(receivedObject.getId());
+    if (weiche == null) {
+      // Parcours noch nicht geladen: Weiche aus der DB holen
+      weiche = this.weicheRepository.findById(receivedObject.getId()).orElse(null);
+    }
     if (weiche != null) {
       copyStatus(weiche, receivedObject);
       this.weicheRepository.merge(weiche);
