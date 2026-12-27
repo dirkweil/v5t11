@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>VT 98 9667</betriebsnummer>
+    <betriebsnummer>VT98 9667</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Schienenbus, dreiteilig</beschreibung>
     <laenge>265</laenge>

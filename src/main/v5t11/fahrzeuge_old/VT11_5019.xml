@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
   <id>3333@DCC</id>
-  <betriebsnummer>Dec-Test</betriebsnummer>
+  <betriebsnummer>VT11 5019</betriebsnummer>
   <konfiguration nr="2" soll="3">
     <beschreibung>Motorspannung in kleinster Fahrstufe</beschreibung>
   </konfiguration>
