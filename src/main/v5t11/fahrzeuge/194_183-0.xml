@@ -3,6 +3,7 @@
     <betriebsnummer>194 183-0</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <laenge>116</laenge>
+    <motorStartVerzoegerung>0</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderName>Zimo MX649F</decoderName>
         <decoderAdr>1194@DCC</decoderAdr>
@@ -12,7 +13,6 @@
             <impuls>false</impuls>
             <horn>false</horn>
             <fader>false</fader>
-            <msvAktivierend>true</msvAktivierend>
         </funktion>
         <funktion maske="2" wert="2">
             <gruppe>BG</gruppe>

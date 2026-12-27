@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Diesel-Lok, Güterverkehr, 120 km/h</beschreibung>
     <laenge>126</laenge>
+    <motorStartVerzoegerung>4000</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderAdr>1230@DCC</decoderAdr>
         <funktion maske="1" wert="1">
@@ -19,7 +20,6 @@
             <impuls>false</impuls>
             <horn>false</horn>
             <fader>false</fader>
-            <msvAktivierend>true</msvAktivierend>
         </funktion>
         <funktion maske="4" wert="4">
             <gruppe>BG</gruppe>

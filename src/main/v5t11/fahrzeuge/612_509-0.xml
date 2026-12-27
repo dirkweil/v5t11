@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Diesel-Triebzug, 3-teilig, 140 km/h</beschreibung>
     <laenge>504</laenge>
+    <motorStartVerzoegerung>0</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderAdr>1612@DCC</decoderAdr>
         <funktion maske="1" wert="1">
@@ -12,7 +13,6 @@
             <impuls>false</impuls>
             <horn>false</horn>
             <fader>false</fader>
-            <msvAktivierend>true</msvAktivierend>
         </funktion>
         <funktion maske="2" wert="2">
             <gruppe>AF</gruppe>

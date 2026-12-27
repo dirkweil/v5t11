@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Schienenbus, dreiteilig</beschreibung>
     <laenge>265</laenge>
+    <motorStartVerzoegerung>0</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderAdr>1098@DCC</decoderAdr>
         <funktion maske="1" wert="1">
@@ -12,7 +13,6 @@
             <impuls>false</impuls>
             <horn>false</horn>
             <fader>false</fader>
-            <msvAktivierend>true</msvAktivierend>
         </funktion>
         <funktion maske="2" wert="2">
             <gruppe>BA</gruppe>

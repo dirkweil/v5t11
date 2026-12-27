@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Schnellzuglok, Regionalverkehr, 160 km/h</beschreibung>
     <laenge>104</laenge>
+    <motorStartVerzoegerung>4000</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderName>Zimo MX648</decoderName>
         <decoderAdr>1112@DCC</decoderAdr>

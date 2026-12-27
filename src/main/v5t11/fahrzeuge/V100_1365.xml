@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Diesel-Lok, Nebenbahnen und Rangierdienst, 100 km/h</beschreibung>
     <laenge>87</laenge>
+    <motorStartVerzoegerung>4000</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderAdr>1365@SX2</decoderAdr>
         <funktion maske="2" wert="2">
@@ -12,7 +13,6 @@
             <impuls>false</impuls>
             <horn>false</horn>
             <fader>false</fader>
-            <msvAktivierend>true</msvAktivierend>
         </funktion>
         <funktion maske="4" wert="4">
             <gruppe>BG</gruppe>

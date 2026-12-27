@@ -3,6 +3,7 @@
     <betriebsnummer>217 001-7</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <laenge>102</laenge>
+    <motorStartVerzoegerung>4000</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderName>D&amp;H SDxxx</decoderName>
         <decoderAdr>1217@SX2</decoderAdr>

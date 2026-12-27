@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Diesel-Lok, Schnellzüge auf nicht elektrifizierten Strecken, 140 km/h</beschreibung>
     <laenge>115</laenge>
+    <motorStartVerzoegerung>3000</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderAdr>1200@DCC</decoderAdr>
         <funktion maske="1" wert="1">

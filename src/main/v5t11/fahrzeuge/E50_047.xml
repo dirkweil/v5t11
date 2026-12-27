@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>E-Lok, Schwerer Güterverkehr, 120 km/h</beschreibung>
     <laenge>122</laenge>
+    <motorStartVerzoegerung>3000</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderAdr>1050@SX2</decoderAdr>
         <funktion maske="1" wert="1">

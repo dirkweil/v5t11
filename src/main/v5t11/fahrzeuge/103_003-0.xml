@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Schnellzuglok, Fernverkehr (IC/TEE), 200 km/h</beschreibung>
     <laenge>126</laenge>
+    <motorStartVerzoegerung>6000</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderName>Trix Sounddecoder</decoderName>
         <decoderAdr>1103@DCC</decoderAdr>

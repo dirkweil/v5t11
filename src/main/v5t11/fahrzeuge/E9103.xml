@@ -4,6 +4,7 @@
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>E-Lok, Güterverkehr (Steilstrecken), 55 km/h</beschreibung>
     <laenge>105</laenge>
+    <motorStartVerzoegerung>0</motorStartVerzoegerung>
     <fahrzeugdecoder>
         <decoderName>DHL100</decoderName>
         <decoderAdr>28@SX1</decoderAdr>
