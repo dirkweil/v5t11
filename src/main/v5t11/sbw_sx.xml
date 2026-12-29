@@ -22,8 +22,8 @@
       <Gleis idx="3" bereich="SBf" name="201" />
       <Gleis idx="4" bereich="SBf" name="2004" />
       <Gleis idx="5" bereich="SBf" name="W2005" />
-      <Gleis idx="6" bereich="SBf" name="2006" />
-      <Gleis idx="7" bereich="SBf" name="2007" />
+      <Gleis idx="6" bereich="HBf" name="607" />
+      <Gleis idx="7" bereich="HBf" name="606" />
     </VM5262>
 
     <SXBM1 id="BM-2014-1" adr="45" einbauOrt="SBf C (mit SX-KS-1)">
@@ -160,19 +160,22 @@
     <Muet8i id="BM-2019-1" adr="1062" einbauOrt="HBf Ausfahrt rechts">
       <Gleis idx="0" bereich="HBf" name="105" />
       <Gleis idx="1" bereich="HBf" name="W27+W28" />
-      <Gleis idx="2" bereich="HBf" name="307" />
+      <Gleis idx="2" bereich="HBf" name="107" />
       <Gleis idx="3" bereich="HBf" name="W29" />
       <Gleis idx="4" bereich="HBf" name="W30" />
       <Gleis idx="5" bereich="HBf" name="W31" />
+      <Gleis idx="6" bereich="HBf" name="707" />
     </Muet8i>
 
     <Muet8i id="BM-2018-1" adr="1040" einbauOrt="Paradestrecke">
-      <Gleis idx="0" bereich="HBf" name="505" />
-      <Gleis idx="1" bereich="HBf" name="506" />
-      <Gleis idx="2" bereich="HBf" name="507" />
+      <Gleis idx="0" bereich="HBf" name="305" />
+      <Gleis idx="1" bereich="HBf" name="306" />
+      <Gleis idx="2" bereich="HBf" name="307" />
       <Gleis idx="3" bereich="SBf" name="W1003" />
       <Gleis idx="4" bereich="SBf" name="1001" />
       <Gleis idx="5" bereich="SBf" name="1002" />
+      <Gleis idx="6" bereich="HBf" name="706" />
+      <Gleis idx="7" bereich="HBf" name="705" />
     </Muet8i>
 
   </Besetztmelder>
