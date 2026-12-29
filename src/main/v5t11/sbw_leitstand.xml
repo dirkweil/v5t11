@@ -306,7 +306,7 @@
 
   <Stellwerk bereich="NBf">
     <Zeile>
-      <Gleis lage="NW,SO" name="305" bereich="HBf" label="true"/>
+      <Gleis lage="NW,SO" name="505" bereich="HBf" label="true"/>
       <Leer anzahl="17"/>
       <Gleis lage="SW,N" name="W1006+1007+W1008" bereich="SBf" label="true"/>
     </Zeile>
