@@ -195,7 +195,7 @@ public class StellwerkDrawCommandBuilder {
       .add("u", position.getBetriebsnummerTeil2())
       .add("r", fahrtrichtung.name()));
 
-    builder.add(ATTR_TOOLTIP, String.format(Locale.GERMAN, "%s (%.2f m vom Gleisanfang)", position.getBetriebsnummer(), position.getAbstand() / 1000.0));
+    builder.add(ATTR_TOOLTIP, String.format(Locale.GERMAN, "%s (%d mm vom Gleisanfang)", position.getBetriebsnummer(), position.getAbstand()));
   }
 
   private void addFahrstrasse(Gleis gleis, JsonObjectBuilder builder, List<Fahrstrasse> reservierteFahrstrassen, Function<Gleis, FahrstrassenVorschlag> vorschlagResolver) {
