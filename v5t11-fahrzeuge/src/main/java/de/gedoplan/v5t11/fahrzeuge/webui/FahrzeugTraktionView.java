@@ -3,6 +3,7 @@ package de.gedoplan.v5t11.fahrzeuge.webui;
 import de.gedoplan.baselibs.utils.util.ResourceUtil;
 import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
+import de.gedoplan.v5t11.fahrzeuge.service.EventDispatcher;
 import de.gedoplan.v5t11.fahrzeuge.service.FahrzeugPositionService;
 import de.gedoplan.v5t11.vaadincommon.ui.MainLayout;
 
@@ -57,6 +58,9 @@ public class FahrzeugTraktionView extends VerticalLayout implements BeforeEnterO
 
   @Inject
   FahrzeugPositionService fahrzeugPositionService;
+
+  @Inject
+  EventDispatcher eventDispatcher;
 
   @Inject
   Validator validator;
@@ -183,6 +187,11 @@ public class FahrzeugTraktionView extends VerticalLayout implements BeforeEnterO
       .toList();
     entfernte.forEach(f -> f.setZugGegenlaeufig(false));
 
+    // Neu eingereihte Fahrzeuge werden nicht mehr gemeldet; ihre bisher gemeldete Position muss entfallen
+    List<Fahrzeug> neuGezogene = neu.stream()
+      .filter(f -> !this.fahrzeug.getGezogeneFahrzeuge().contains(f))
+      .toList();
+
     this.fahrzeug.setZugGegenlaeufig(!neu.isEmpty() && this.zugfahrzeugGegenlaeufigField.getValue());
     for (Fahrzeug f : neu) {
       f.setZugGegenlaeufig(this.gegenlaeufig.getOrDefault(f, f.isZugGegenlaeufig()));
@@ -201,6 +210,7 @@ public class FahrzeugTraktionView extends VerticalLayout implements BeforeEnterO
     neu.forEach(this.fahrzeugRepository::merge);
     this.fahrzeug = this.fahrzeugRepository.merge(this.fahrzeug);
     this.fahrzeugPositionService.aktualisiereGezogene(this.fahrzeug.getBetriebsnummer());
+    this.eventDispatcher.meldeGezogene(neuGezogene);
     this.currentFahrzeugHolder.setCurrentFahrzeug(this.fahrzeug);
 
     navigateToControl();

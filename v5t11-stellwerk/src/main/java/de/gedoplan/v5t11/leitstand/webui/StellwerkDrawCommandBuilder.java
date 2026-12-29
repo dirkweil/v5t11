@@ -25,7 +25,6 @@ import jakarta.json.JsonObjectBuilder;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Function;
 
 /**
@@ -73,8 +72,6 @@ public class StellwerkDrawCommandBuilder {
   public static final String ATTR_FAHRZEUG = "v";
   /** Zelle mit Fahrzeuganzeige (auch ohne aktuelles Fahrzeug): erhält einen eigenen Hintergrund. */
   public static final String ATTR_FAHRZEUG_ZELLE = "k";
-  /** Tooltip des Canvas. */
-  public static final String ATTR_TOOLTIP = "t";
 
   @Inject
   FahrstrassenManager fahrstrassenManager;
@@ -184,7 +181,7 @@ public class StellwerkDrawCommandBuilder {
   }
 
   /**
-   * Fahrzeug eintragen: Betriebsnummer, Fahrtrichtung und Tooltip. Die Zählrichtung des Gleises
+   * Fahrzeug eintragen: Betriebsnummer und Fahrtrichtung. Die Zählrichtung des Gleises
    * läuft von der ersten zur zweiten Richtung von {@code lage} (vgl. Fahrstraßen-Dreieck in {@code stellwerk-draw.js}).
    */
   static void addFahrzeug(FahrzeugPosition position, List<StellwerkRichtung> richtungen, JsonObjectBuilder builder) {
@@ -193,8 +190,6 @@ public class StellwerkDrawCommandBuilder {
     builder.add(ATTR_FAHRZEUG, Json.createObjectBuilder()
       .add("b", position.getBetriebsnummer())
       .add("r", fahrtrichtung.name()));
-
-    builder.add(ATTR_TOOLTIP, String.format(Locale.GERMAN, "%s (%d mm vom Gleisanfang)", position.getBetriebsnummer(), position.getAbstand()));
   }
 
   private void addFahrstrasse(Gleis gleis, JsonObjectBuilder builder, List<Fahrstrasse> reservierteFahrstrassen, Function<Gleis, FahrstrassenVorschlag> vorschlagResolver) {

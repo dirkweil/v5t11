@@ -119,6 +119,9 @@ import org.eclipse.microprofile.rest.client.inject.RestClient;
  * direkt als view-lokales Feld, und {@link #resolveFahrstrassenVorschlag} liefert das Overlay für
  * {@link StellwerkDrawCommandBuilder} ohne Session-Bezug.
  * </ul>
+ * Ein Klick auf eine Zelle mit Gleis zeigt zusätzlich unter dem Control-Panel die Fahrzeuge auf diesem Gleis
+ * (siehe {@link #updateFahrzeugPanel}); die Liste wird bei Positionsänderungen live aktualisiert.
+ * <p>
  * Das Control-Panel wird einmalig in {@link #buildControlPanel} aufgebaut und über {@link MainLayout#setExtraContent}
  * angezeigt (erste echte Nutzung dieses bisher nur dokumentierten Slots) - es überlebt (wie die View-Instanz selbst)
  * SPA-Navigationen zwischen Bereichen unverändert; nur sein Inhalt wird über {@link #updateControlPanel} je nach
@@ -205,6 +208,11 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
   // ---------- Control-Panel-Komponenten (einmalig aufgebaut, siehe buildControlPanel) ----------
 
   private Div controlPanel;
+  private Div fahrzeugPanel;
+  private Span fahrzeugGleisNameSpan;
+  private Div fahrzeugListe;
+  /** Gleis, dessen Fahrzeuge im Fahrzeug-Panel angezeigt werden; {@code null} = Panel ausgeblendet. */
+  private BereichselementId fahrzeugListeGleisId;
   private FontIcon signalIcon;
   private Span signalNameSpan;
   private RadioButtonGroup<SignalStellung> signalStellungField;
@@ -223,6 +231,7 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
   @PostConstruct
   void init() {
     this.controlPanel = buildControlPanel();
+    this.fahrzeugPanel = buildFahrzeugPanel();
   }
 
   @Override
@@ -250,6 +259,8 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
     this.startGleisTimeStamp = -1L;
     clearControlPanel();
     updateControlPanel();
+    this.fahrzeugListeGleisId = null;
+    updateFahrzeugPanel();
   }
 
   @Override
@@ -258,7 +269,7 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
     this.pushBroadcaster.addListener(this.changeListener);
 
     this.mainLayout = (MainLayout) getParent().orElseThrow();
-    this.mainLayout.setExtraContent(this.controlPanel);
+    this.mainLayout.setExtraContent(this.controlPanel, this.fahrzeugPanel);
   }
 
   @Override
@@ -340,6 +351,7 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
       } else if (changed instanceof FahrzeugPosition) {
         // Auch das bisherige Gleis und die Verteilung auf mehrere Zellen ändern sich, daher alle Fahrzeug-Zellen
         redraw(new ArrayList<StellwerkElement>(this.fahrzeugElemente.values()));
+        updateFahrzeugPanel();
       } else if (changed instanceof Fahrstrasse) {
         // Siehe Javadoc von redrawAll(): ein voller Bereichs-Redraw statt eines gezielten, indexbasierten
         // Redraws nur der betroffenen Gleis-Zellen (ersetzt die frühere, fehleranfällige redrawFahrstrassenGleise()).
@@ -422,17 +434,21 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
 
     if (element instanceof StellwerkGleis stellwerkGleis) {
       gleisClicked(stellwerkGleis.findGleis());
+      this.fahrzeugListeGleisId = stellwerkGleis.getId();
     } else if (element instanceof StellwerkEinfachWeiche stellwerkEinfachWeiche) {
       gleisClicked(stellwerkEinfachWeiche.findGleis());
+      this.fahrzeugListeGleisId = stellwerkEinfachWeiche.findGleis().getId();
       weicheClicked(stellwerkEinfachWeiche.getId(), null);
     } else if (element instanceof StellwerkDkw2 stellwerkDkw2) {
       gleisClicked(stellwerkDkw2.findGleis());
+      this.fahrzeugListeGleisId = stellwerkDkw2.findGleis().getId();
       weicheClicked(stellwerkDkw2.getWeicheAId(), stellwerkDkw2.getWeicheBId());
     }
 
     signalClicked(element.getSignalId());
 
     updateControlPanel();
+    updateFahrzeugPanel();
   }
 
   private void gleisClicked(Gleis gleis) {
@@ -683,6 +699,50 @@ public class StellwerkView extends VerticalLayout implements HasUrlParameter<Str
     panel.add(this.fahrstrasseIcon, this.fahrstrasseNameSpan, fahrstrasseButtonsRow);
 
     return panel;
+  }
+
+  private Div buildFahrzeugPanel() {
+    Div panel = new Div();
+    panel.addClassName("controlPanel");
+    panel.getStyle().set("display", "block");
+
+    this.fahrzeugGleisNameSpan = new Span();
+    this.fahrzeugGleisNameSpan.getStyle().set("font-weight", "bold");
+    Button closeButton = new Button(new FontIcon("pi", "pi-times"), event -> {
+      this.fahrzeugListeGleisId = null;
+      updateFahrzeugPanel();
+    });
+    Div header = new Div(this.fahrzeugGleisNameSpan, closeButton);
+    header.getStyle().set("display", "flex").set("justify-content", "space-between").set("align-items", "center");
+
+    this.fahrzeugListe = new Div();
+    panel.add(header, this.fahrzeugListe);
+    return panel;
+  }
+
+  /**
+   * Zeigt die Fahrzeuge des zuletzt angeklickten Gleises (nach Betriebsnummer sortiert) bzw. blendet das Panel aus,
+   * falls noch kein Gleis angeklickt wurde.
+   */
+  private void updateFahrzeugPanel() {
+    this.fahrzeugPanel.setVisible(this.fahrzeugListeGleisId != null);
+    this.fahrzeugListe.removeAll();
+    if (this.fahrzeugListeGleisId == null) {
+      return;
+    }
+
+    this.fahrzeugGleisNameSpan.setText("Fahrzeuge auf Gleis " + this.fahrzeugListeGleisId.getName());
+    List<FahrzeugPosition> fahrzeuge = this.fahrzeugPositionRepository.findByGleisId(this.fahrzeugListeGleisId);
+    if (fahrzeuge.isEmpty()) {
+      this.fahrzeugListe.add(new Div("Keine Fahrzeuge"));
+    } else {
+      fahrzeuge.forEach(fahrzeug -> this.fahrzeugListe.add(new Div(formatFahrzeug(fahrzeug))));
+    }
+  }
+
+  static String formatFahrzeug(FahrzeugPosition fahrzeug) {
+    return fahrzeug.getBetriebsnummer() + " - " + fahrzeug.getAbstand() + " mm, "
+      + (fahrzeug.isInZaehlrichtungUnterwegs() ? "in Zählrichtung" : "gegen Zählrichtung");
   }
 
   private void updateControlPanel() {

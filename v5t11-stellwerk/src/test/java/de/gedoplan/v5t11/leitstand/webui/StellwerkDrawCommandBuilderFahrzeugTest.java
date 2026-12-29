@@ -12,6 +12,7 @@ import jakarta.json.JsonObjectBuilder;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class StellwerkDrawCommandBuilderFahrzeugTest {
 
@@ -24,7 +25,7 @@ class StellwerkDrawCommandBuilderFahrzeugTest {
     JsonObject v = cmd.getJsonObject("v");
     assertEquals("BR 218 001", v.getString("b"));
     assertEquals("O", v.getString("r"));
-    assertEquals("BR 218 001 (1250 mm vom Gleisanfang)", cmd.getString("t"));
+    assertFalse(cmd.containsKey("t"));
   }
 
   @Test

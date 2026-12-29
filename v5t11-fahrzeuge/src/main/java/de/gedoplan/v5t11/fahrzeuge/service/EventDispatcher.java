@@ -15,6 +15,8 @@ import jakarta.enterprise.inject.Default;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.util.Collection;
+
 import org.jboss.logging.Logger;
 
 @ApplicationScoped
@@ -52,6 +54,21 @@ public class EventDispatcher {
       return;
     }
     this.outgoingHandler.publish(position);
+  }
+
+  /**
+   * Fahrzeuge, die neu als gezogene Fahrzeuge in einen Zug eingereiht wurden, aus den gemeldeten Positionen entfernen:
+   * Es wird eine Position ohne Gleis gesendet, die bei den Empfängern den bisherigen Eintrag löscht. Die eigene
+   * Position der Fahrzeuge bleibt unverändert.
+   *
+   * @param fahrzeuge neu gezogene Fahrzeuge
+   */
+  public void meldeGezogene(Collection<Fahrzeug> fahrzeuge) {
+    for (Fahrzeug fahrzeug : fahrzeuge) {
+      FahrzeugPosition entfernt = new FahrzeugPosition(fahrzeug.getBetriebsnummer());
+      entfernt.setLastChangeMillis(System.currentTimeMillis());
+      this.outgoingHandler.publish(entfernt);
+    }
   }
 
   void dispatch(@Observes @Default NavigationItem navigationItem) {
