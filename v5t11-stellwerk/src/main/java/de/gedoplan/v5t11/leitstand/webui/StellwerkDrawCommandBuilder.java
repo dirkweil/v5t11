@@ -69,7 +69,7 @@ public class StellwerkDrawCommandBuilder {
   public static final String ATTR_FAHRSTRASSEN_ZAEHLRICHTUNG = "z";
   public static final String ATTR_SIGNAL_LICHTER = "l";
   public static final String ATTR_SIGNAL_POSITION = "s";
-  /** Fahrzeug: Objekt mit {@code o} (Text oberhalb), {@code u} (Text unterhalb) und {@code r} (Fahrtrichtung). */
+  /** Fahrzeug: Objekt mit {@code b} (Betriebsnummer, oberhalb des Gleises) und {@code r} (Fahrtrichtung, Pfeil unterhalb des Gleises). */
   public static final String ATTR_FAHRZEUG = "v";
   /** Zelle mit Fahrzeuganzeige (auch ohne aktuelles Fahrzeug): erhält einen eigenen Hintergrund. */
   public static final String ATTR_FAHRZEUG_ZELLE = "k";
@@ -184,15 +184,14 @@ public class StellwerkDrawCommandBuilder {
   }
 
   /**
-   * Fahrzeug eintragen: Texte oberhalb/unterhalb des Gleises, Fahrtrichtung und Tooltip. Die Zählrichtung des Gleises
+   * Fahrzeug eintragen: Betriebsnummer, Fahrtrichtung und Tooltip. Die Zählrichtung des Gleises
    * läuft von der ersten zur zweiten Richtung von {@code lage} (vgl. Fahrstraßen-Dreieck in {@code stellwerk-draw.js}).
    */
   static void addFahrzeug(FahrzeugPosition position, List<StellwerkRichtung> richtungen, JsonObjectBuilder builder) {
     StellwerkRichtung fahrtrichtung = richtungen.get(position.isInZaehlrichtungUnterwegs() ? 1 : 0);
 
     builder.add(ATTR_FAHRZEUG, Json.createObjectBuilder()
-      .add("o", position.getBetriebsnummerTeil1())
-      .add("u", position.getBetriebsnummerTeil2())
+      .add("b", position.getBetriebsnummer())
       .add("r", fahrtrichtung.name()));
 
     builder.add(ATTR_TOOLTIP, String.format(Locale.GERMAN, "%s (%d mm vom Gleisanfang)", position.getBetriebsnummer(), position.getAbstand()));

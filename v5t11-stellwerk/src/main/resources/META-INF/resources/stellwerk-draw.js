@@ -79,48 +79,51 @@ function drawFahrzeugZelle(fahrzeugZelle, ctx) {
 }
 
 /**
- * Fahrzeug: Pfeil in Fahrtrichtung mittig auf dem Gleis, Betriebsnummer geteilt beidseits der Gleisachse (o/u).
- * Der Pfeil ist in Nordrichtung gezeichnet und wird wie die Gleisrichtungen um Vielfache von PI/4 gedreht.
+ * Fahrzeug: Betriebsnummer komplett oberhalb des Gleises, Pfeil in Fahrtrichtung unterhalb des Gleises.
+ * Beides wird entlang der Gleisachse gedreht (analog Gleisnamen), "oben" ist dabei negatives y.
  */
 function drawFahrzeug(fahrzeug, aktiveRichtungen, ctx) {
   if (fahrzeug != null) {
-    ctx.setTransform(1, 0, 0, 1, 500, 500);
-    ctx.rotate(richtung2PiViertel(fahrzeug.r) * Math.PI / 4);
+    const winkel = richtung2textWinkel(aktiveRichtungen);
+    const diagonal = Math.abs(Math.abs(winkel) - Math.PI / 4) < 0.01;
 
+    ctx.setTransform(1, 0, 0, 1, 500, 500);
+    ctx.rotate(winkel);
+
+    // Betriebsnummer oberhalb des Gleises
+    if (fahrzeug.b) {
+      const versatz = diagonal ? 300 : 270;
+      ctx.font = diagonal ? "bold 180px Arial" : "bold 230px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = colors.text;
+      ctx.fillText(fahrzeug.b, 0, -versatz + 115, diagonal ? 700 : 1000);
+    }
+
+    // Pfeil unterhalb des Gleises, parallel zur Gleisachse; zeigt nach +x, falls die Fahrtrichtung mit der
+    // Textrichtung übereinstimmt, sonst nach -x (Nordrichtung = 0, Drehung im Uhrzeigersinn wie bei richtung2PiViertel)
+    const fahrtWinkel = richtung2PiViertel(fahrzeug.r) * Math.PI / 4;
+    const richtung = Math.sin(fahrtWinkel - winkel) >= 0 ? 1 : -1;
+    const mitteY = diagonal ? 250 : 240;
+    const skala = diagonal ? 0.8 : 1;
+
+    ctx.translate(0, mitteY);
+    ctx.scale(richtung * skala, skala);
     ctx.beginPath();
-    // Breite inkl. Kontur höchstens Gleisbreite (200)
-    ctx.moveTo(0, -250);
-    ctx.lineTo(80, -50);
-    ctx.lineTo(30, -50);
-    ctx.lineTo(30, 250);
-    ctx.lineTo(-30, 250);
-    ctx.lineTo(-30, -50);
-    ctx.lineTo(-80, -50);
+    // Höhe inkl. Kontur höchstens 220 (Band unterhalb der Gleiskante)
+    ctx.moveTo(250, 0);
+    ctx.lineTo(100, -80);
+    ctx.lineTo(100, -30);
+    ctx.lineTo(-250, -30);
+    ctx.lineTo(-250, 30);
+    ctx.lineTo(100, 30);
+    ctx.lineTo(100, 80);
     ctx.closePath();
     ctx.lineWidth = 30;
     ctx.strokeStyle = colors.fahrzeugKontur;
     ctx.fillStyle = colors.fahrzeug;
     ctx.fill();
     ctx.stroke();
-
-    // Betriebsnummer entlang der Gleisachse gedreht (analog Gleisnamen), Teil 1 und 2 beidseits der Achse
-    const winkel = richtung2textWinkel(aktiveRichtungen);
-    const diagonal = Math.abs(Math.abs(winkel) - Math.PI / 4) < 0.01;
-    const versatz = diagonal ? 300 : 270;
-    ctx.setTransform(1, 0, 0, 1, 500, 500);
-    ctx.rotate(winkel);
-    ctx.font = diagonal ? "bold 180px Arial" : "bold 230px Arial";
-    ctx.textAlign = "center";
-    ctx.fillStyle = colors.text;
-    const maxBreite = diagonal ? 700 : 1000;
-    if (fahrzeug.o) {
-      ctx.textBaseline = "bottom";
-      ctx.fillText(fahrzeug.o, 0, -versatz + 115, maxBreite);
-    }
-    if (fahrzeug.u) {
-      ctx.textBaseline = "top";
-      ctx.fillText(fahrzeug.u, 0, versatz - 115, maxBreite);
-    }
   }
 }
 

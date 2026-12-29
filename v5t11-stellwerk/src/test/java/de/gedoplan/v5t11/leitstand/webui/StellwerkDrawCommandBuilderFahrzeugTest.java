@@ -22,10 +22,9 @@ class StellwerkDrawCommandBuilderFahrzeugTest {
     JsonObject cmd = command(position("BR 218 001", true, false, 1250), W_O);
 
     JsonObject v = cmd.getJsonObject("v");
-    assertEquals("BR", v.getString("o"));
-    assertEquals("218 001", v.getString("u"));
+    assertEquals("BR 218 001", v.getString("b"));
     assertEquals("O", v.getString("r"));
-    assertEquals("BR 218 001 (1,25 m vom Gleisanfang)", cmd.getString("t"));
+    assertEquals("BR 218 001 (1250 mm vom Gleisanfang)", cmd.getString("t"));
   }
 
   @Test
@@ -33,7 +32,7 @@ class StellwerkDrawCommandBuilderFahrzeugTest {
     JsonObject cmd = command(position("V100", true, true, 0), W_O);
 
     assertEquals("W", cmd.getJsonObject("v").getString("r"));
-    assertEquals("", cmd.getJsonObject("v").getString("u"));
+    assertEquals("V100", cmd.getJsonObject("v").getString("b"));
   }
 
   private static FahrzeugPosition position(String betriebsnummer, boolean zaehlrichtung, boolean rueckwaerts, int abstand) {

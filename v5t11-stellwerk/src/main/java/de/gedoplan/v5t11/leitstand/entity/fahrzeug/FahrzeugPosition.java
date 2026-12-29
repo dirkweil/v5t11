@@ -5,7 +5,6 @@ import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.jsonb.JsonbShort;
 
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 import jakarta.json.bind.annotation.JsonbTransient;
 import jakarta.persistence.Access;
@@ -36,7 +35,6 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
 
   public static final String TABLE_NAME = "SW_FAHRZEUG_POSITION";
 
-  private static final Pattern TRENNER = Pattern.compile("[^\\p{L}\\p{N}]+");
 
   @Getter
   @Setter(onMethod_ = @JsonbShort)
@@ -102,29 +100,5 @@ public class FahrzeugPosition extends SingleIdEntity<String> {
    */
   public boolean isInZaehlrichtungUnterwegs() {
     return this.zaehlrichtung != this.rueckwaerts;
-  }
-
-  /**
-   * Erster Teil der Betriebsnummer (vor dem ersten Leer- oder Sonderzeichen).
-   *
-   * @return erster Teil
-   */
-  public String getBetriebsnummerTeil1() {
-    return teile()[0];
-  }
-
-  /**
-   * Zweiter Teil der Betriebsnummer (Rest nach dem ersten Leer- oder Sonderzeichen), leer falls nicht vorhanden.
-   *
-   * @return zweiter Teil
-   */
-  public String getBetriebsnummerTeil2() {
-    return teile()[1];
-  }
-
-  private String[] teile() {
-    String nr = this.betriebsnummer != null ? this.betriebsnummer.strip() : "";
-    String[] teile = TRENNER.split(nr, 2);
-    return new String[] { teile.length > 0 ? teile[0] : "", teile.length > 1 ? teile[1] : "" };
   }
 }

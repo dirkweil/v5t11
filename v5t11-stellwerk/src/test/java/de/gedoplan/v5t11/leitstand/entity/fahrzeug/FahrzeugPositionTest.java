@@ -47,21 +47,4 @@ class FahrzeugPositionTest {
     position.setZaehlrichtung(false);
     assertTrue(position.isInZaehlrichtungUnterwegs());
   }
-
-  @Test
-  void betriebsnummer_wird_geteilt() {
-    assertTeile("218", "001", "218 001");
-    assertTeile("BR", "218 001", "BR 218 001");
-    assertTeile("E10", "1309", "E10-1309");
-    assertTeile("V100", "", "V100");
-    assertTeile("A", "B", " A / B ");
-    assertTeile("", "", null);
-  }
-
-  private static void assertTeile(String teil1, String teil2, String betriebsnummer) {
-    FahrzeugPosition position = new FahrzeugPosition();
-    position.setBetriebsnummer(betriebsnummer);
-    assertEquals(teil1, position.getBetriebsnummerTeil1(), betriebsnummer);
-    assertEquals(teil2, position.getBetriebsnummerTeil2(), betriebsnummer);
-  }
 }
