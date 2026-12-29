@@ -214,7 +214,7 @@ public class GleisMessungView extends VerticalLayout implements BeforeEnterObser
     this.grid.setWidthFull();
 
     this.grid.addColumn(Gleis::getBereich).setHeader("Bereich").setWidth("5rem").setFlexGrow(0);
-    this.grid.addColumn(Gleis::getName).setHeader("Name").setWidth("5rem").setFlexGrow(0);
+    this.grid.addColumn(Gleis::getName).setHeader("Name").setWidth("15rem").setFlexGrow(0);
     this.grid.addColumn(gleis -> formatLaenge(gleis.getLaenge())).setHeader("Länge bisher")
       .setTextAlign(ColumnTextAlign.END).setWidth("7rem").setFlexGrow(0);
     this.grid.addColumn(gleis -> formatLaenge(this.gleisMessService.getMessungen().get(gleis))).setHeader("Länge neu")
