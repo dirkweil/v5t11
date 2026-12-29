@@ -226,7 +226,7 @@
       <Gleis lage="W,O" name="2002" bereich="SBf" anzahl="2"/>
       <Gleis lage="W,SO" name="2002" bereich="SBf"/>
       <Leer anzahl="2" />
-      <Gleis lage="W,O" name="706" bereich="HBf" label="true"/>
+      <Gleis lage="W,O" name="506" bereich="HBf" label="true"/>
       <Gleis lage="W,O" name="1001" bereich="SBf"/>
       <Gleis lage="W,O" name="1001" bereich="SBf" fahrzeug="true"/>
       <Gleis lage="W,O" name="1001" bereich="SBf" label="true"/>
@@ -242,7 +242,7 @@
       <Leer anzahl="4" />
       <Gleis lage="NW,S" name="2002" bereich="SBf"/>
       <Leer anzahl="1" />
-      <Gleis lage="W,O" name="707" bereich="HBf" label="true"/>
+      <Gleis lage="W,O" name="507" bereich="HBf" label="true"/>
       <Gleis lage="W,O" name="1002" bereich="SBf"/>
       <Gleis lage="W,O" name="1002" bereich="SBf" fahrzeug="true"/>
       <Gleis lage="W,NO" name="1002" bereich="SBf" label="true"/>
@@ -306,7 +306,7 @@
 
   <Stellwerk bereich="NBf">
     <Zeile>
-      <Gleis lage="NW,SO" name="505" bereich="HBf" label="true"/>
+      <Gleis lage="NW,SO" name="305" bereich="HBf" label="true"/>
       <Leer anzahl="17"/>
       <Gleis lage="SW,N" name="W1006+1007+W1008" bereich="SBf" label="true"/>
     </Zeile>
@@ -563,8 +563,8 @@
       <Gleis lage="S,N" name="606" bereich="HBf" fahrzeug="true"/>
       <Gleis lage="S,N" name="607" bereich="HBf" fahrzeug="true"/>
       <Leer anzahl="21"/>
-      <Gleis lage="N,S" name="507" bereich="HBf" label="true"/>
-      <Gleis lage="N,S" name="506" bereich="HBf" label="true"/>
+      <Gleis lage="N,S" name="307" bereich="HBf" label="true"/>
+      <Gleis lage="N,S" name="306" bereich="HBf" label="true"/>
       <Weiche lage="NW|N,SO" name="31" bereich="HBf"/>
     </Zeile>
     <Zeile>
@@ -574,10 +574,10 @@
       <Leer anzahl="4"/>
       <Gleis lage="NW,S" name="2004" bereich="SBf"/>
       <Leer anzahl="16"/>
-      <Gleis lage="N,S" name="707" bereich="HBf" signal="W30" signalPos="O"/>
-      <Gleis lage="N,S" name="706" bereich="HBf" signal="F" signalPos="O"/>
+      <Gleis lage="N,S" name="507" bereich="HBf" signal="W30" signalPos="O"/>
+      <Gleis lage="N,S" name="506" bereich="HBf" signal="F" signalPos="O"/>
       <Leer/>
-      <Gleis lage="NW,SO" name="505" bereich="HBf" label="true"/>
+      <Gleis lage="NW,SO" name="305" bereich="HBf" label="true"/>
     </Zeile>
     <Zeile>
       <Leer anzahl="1"/>
@@ -586,10 +586,10 @@
       <Leer anzahl="4"/>
       <Gleis lage="N,S" name="2004" bereich="SBf" fahrzeug="true"/>
       <Leer anzahl="16"/>
-      <Gleis lage="N,S" name="707" bereich="HBf" label="true"/>
-      <Gleis lage="N,S" name="706" bereich="HBf" label="true"/>
+      <Gleis lage="N,S" name="507" bereich="HBf" label="true"/>
+      <Gleis lage="N,S" name="506" bereich="HBf" label="true"/>
       <Leer anzahl="2"/>
-      <Gleis lage="NW,S" name="505" bereich="HBf" signal="G" signalPos="NO"/>
+      <Gleis lage="NW,S" name="305" bereich="HBf" signal="G" signalPos="NO"/>
     </Zeile>
     <Zeile>
       <Leer anzahl="2"/>
@@ -598,10 +598,10 @@
       <Leer anzahl="3"/>
       <Gleis lage="N,SW" name="2004" bereich="SBf"/>
       <Leer anzahl="16"/>
-      <Gleis lage="N,S" name="707" bereich="HBf" fahrzeug="true"/>
-      <Gleis lage="N,S" name="706" bereich="HBf" fahrzeug="true"/>
+      <Gleis lage="N,S" name="507" bereich="HBf" fahrzeug="true"/>
+      <Gleis lage="N,S" name="506" bereich="HBf" fahrzeug="true"/>
       <Leer anzahl="2"/>
-      <Gleis lage="N,S" name="705" bereich="HBf" label="true"/>
+      <Gleis lage="N,S" name="505" bereich="HBf" label="true"/>
     </Zeile>
     <Zeile>
       <Leer anzahl="3"/>
@@ -610,17 +610,17 @@
       <Gleis lage="O,W" name="2004" bereich="SBf"/>
       <Gleis lage="NO,W" name="2004" bereich="SBf" label="true"/>
       <Leer anzahl="17"/>
-      <Gleis lage="N,S" name="707" bereich="HBf"/>
-      <Gleis lage="N,S" name="706" bereich="HBf"/>
+      <Gleis lage="N,S" name="507" bereich="HBf"/>
+      <Gleis lage="N,S" name="506" bereich="HBf"/>
       <Leer anzahl="2"/>
-      <Gleis lage="N,S" name="705" bereich="HBf" fahrzeug="true"/>
+      <Gleis lage="N,S" name="505" bereich="HBf" fahrzeug="true"/>
     </Zeile>
     <Zeile>
       <Leer anzahl="24"/>
-      <Gleis lage="N,SW" name="707" bereich="HBf"/>
-      <Gleis lage="N,SW" name="706" bereich="HBf"/>
+      <Gleis lage="N,SW" name="507" bereich="HBf"/>
+      <Gleis lage="N,SW" name="506" bereich="HBf"/>
       <Leer anzahl="2"/>
-      <Gleis lage="N,SW" name="705" bereich="HBf"/>
+      <Gleis lage="N,SW" name="505" bereich="HBf"/>
     </Zeile>
     <Zeile>
       <Leer anzahl="23"/>

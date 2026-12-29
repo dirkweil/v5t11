@@ -164,7 +164,7 @@
       <Gleis idx="3" bereich="HBf" name="W29" />
       <Gleis idx="4" bereich="HBf" name="W30" />
       <Gleis idx="5" bereich="HBf" name="W31" />
-      <Gleis idx="6" bereich="HBf" name="707" />
+      <Gleis idx="6" bereich="HBf" name="507" />
     </Muet8i>
 
     <Muet8i id="BM-2018-1" adr="1040" einbauOrt="Paradestrecke">
@@ -174,8 +174,8 @@
       <Gleis idx="3" bereich="SBf" name="W1003" />
       <Gleis idx="4" bereich="SBf" name="1001" />
       <Gleis idx="5" bereich="SBf" name="1002" />
-      <Gleis idx="6" bereich="HBf" name="706" />
-      <Gleis idx="7" bereich="HBf" name="705" />
+      <Gleis idx="6" bereich="HBf" name="506" />
+      <Gleis idx="7" bereich="HBf" name="505" />
     </Muet8i>
 
   </Besetztmelder>
@@ -449,10 +449,11 @@
     </AutoSkript>
     
     <AutoSkript bereich="HBf" beschreibung="Sbk2">
-      <Gleis bereich="SBf" name="2007" />
+      <Gleis bereich="SBf" name="W2005" />
+      <Gleis bereich="SBf" name="2004" />
       <Signal name="Sbk2" />
       <Skript sprache="groovy">
-        if (gleis2007.isBesetzt()) {
+        if (gleisW2005.isBesetzt() || gleis2004.isBesetzt()) {
         log.debug("Sbk2: HALT");
         signalSbk2.setStellung(HALT);
         } else {      

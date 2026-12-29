@@ -1161,19 +1161,19 @@
     <Gleis name="W29" />
     <Weiche name="29" stellung="ABZWEIGEND" limit="0" />
     <Weiche name="31" stellung="ABZWEIGEND" schutz="true" />
-    <Gleis name="506" />
+    <Gleis name="306" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true">
-    <Gleis name="506" />
+    <Gleis name="306" />
     <Signal name="F" schutz="true" />
-    <Gleis name="706" />
+    <Gleis name="506" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="false" start-vorsignal="p[F]">
-    <Gleis name="706" />
-    <Signal name="F" stellung="FAHRT" />
     <Gleis name="506" />
+    <Signal name="F" stellung="FAHRT" />
+    <Gleis name="306" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true" umkehrbar="true">
@@ -1186,47 +1186,47 @@
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="W30" />
-    <Gleis name="507" />
+    <Gleis name="307" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true">
-    <Gleis name="507" />
+    <Gleis name="307" />
     <Signal name="W30" schutz="true" />
-    <Gleis name="707" />
+    <Gleis name="507" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="false">
-    <Gleis name="707" />
-    <Signal name="W30" stellung="RANGIERFAHRT" />
     <Gleis name="507" />
+    <Signal name="W30" stellung="RANGIERFAHRT" />
+    <Gleis name="307" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true" umkehrbar="true">
     <Gleis name="W31" />
-    <Gleis name="505" />
+    <Gleis name="305" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true">
-    <Gleis name="505" />
+    <Gleis name="305" />
     <Signal name="G" schutz="true" />
-    <Gleis name="705" />
+    <Gleis name="505" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="false" start-vorsignal="p[G]">
-    <Gleis name="705" />
-    <Signal name="G" stellung="FAHRT" />
     <Gleis name="505" />
+    <Signal name="G" stellung="FAHRT" />
+    <Gleis name="305" />
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="506" />
+    <Gleis name="306" />
     <Gleis name="1001" bereich="SBf" />
   </Fahrstrasse>
 
   <!-- Fahrstrasse(n) zwischen HBf und SBf -->
   <!-- TODO Kombination mit anderen FS-Anteilen funktioniert nicht - Bereichsüberschreitung? -->
   <Fahrstrasse bereich="HBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="707" bereich="HBf" />
+    <Gleis name="507" bereich="HBf" />
     <Gleis name="1002" bereich="SBf" />
   </Fahrstrasse>
 
@@ -1243,14 +1243,14 @@
   </Fahrstrasse>
 
   <Fahrstrasse bereich="HBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="706" bereich="HBf" />
+    <Gleis name="506" bereich="HBf" />
     <Gleis name="1001" bereich="SBf" />
   </Fahrstrasse>
 
   <!-- Fahrstrasse(n) zwischen HBf und NBf -->
   <!-- TODO Kombination mit anderen FS-Anteilen funktioniert nicht - Bereichsüberschreitung? -->
   <Fahrstrasse bereich="HBf" zaehlrichtung="true" umkehrbar="true">
-    <Gleis name="705" bereich="HBf" />
+    <Gleis name="505" bereich="HBf" />
     <Gleis name="102" bereich="NBf" />
   </Fahrstrasse>
 
@@ -1305,11 +1305,11 @@
   </AutoFahrstrasse>
 
   <AutoFahrstrasse bereich="HBf" trigger="607">
-    <Fahrstrasse startBereich="HBf" start="607" endeBereich="HBf" ende="707" />
+    <Fahrstrasse startBereich="HBf" start="607" endeBereich="HBf" ende="507" />
   </AutoFahrstrasse>
 
   <AutoFahrstrasse bereich="SBf" trigger="1001">
-    <Fahrstrasse startBereich="HBf" start="706" endeBereich="HBf" ende="606" />
+    <Fahrstrasse startBereich="HBf" start="506" endeBereich="HBf" ende="606" />
   </AutoFahrstrasse>
 
   <AutoFahrstrasse bereich="NBf" trigger="102">
