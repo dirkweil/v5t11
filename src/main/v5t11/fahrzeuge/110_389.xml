@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>110 389-4</betriebsnummer>
+    <betriebsnummer>110 389</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>E-Lok, Nah- und Eilzüge, 150 km/h</beschreibung>
     <laenge>103</laenge>

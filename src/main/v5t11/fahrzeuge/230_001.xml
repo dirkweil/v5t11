@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>230 001-0</betriebsnummer>
+    <betriebsnummer>230 001</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Diesel-Lok, Güterverkehr, 120 km/h</beschreibung>
     <laenge>126</laenge>

@@ -39,9 +39,9 @@ public class TestBase {
     }
   }
 
-  public static final Fahrzeug lok103_003_0 = Fahrzeug.builder()
+  public static final Fahrzeug lok103_003 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("103 003-0")
+    .betriebsnummer("103 003")
     .systemTyp(SystemTyp.DCC)
     .adresse(1103)
     .funktion(new FahrzeugFunktion(AF, 1, false, false, false, "Maschinenraumbeleuchtung"))
@@ -63,9 +63,9 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(FL, 0b0000_0000_1010_0000, 0b0000_0000_1010_0000, false, false, false, "Doppel-A"))
     .build();
 
-  public static final Fahrzeug lok110_389_4 = Fahrzeug.builder()
+  public static final Fahrzeug lok110_389 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("110 389-4")
+    .betriebsnummer("110 389")
     .systemTyp(SystemTyp.DCC)
     .adresse(1110)
     .funktion(new FahrzeugFunktion(BG, 1, true, false, false, "Pfeife lang"))
@@ -88,9 +88,9 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(FL, 0b0000_0000_1010_0000, 0b0000_0000_1010_0000, false, false, false, "Doppel-A"))
     .build();
 
-  public static final Fahrzeug lok112_491_6 = Fahrzeug.builder()
+  public static final Fahrzeug lok112_491 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("112 491-6")
+    .betriebsnummer("112 491")
     .systemTyp(SystemTyp.DCC)
     .adresse(1112)
     .funktion(new FahrzeugFunktion(FG, 1, false, false, false, "Motor"))
@@ -110,17 +110,17 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(FL, 0b0000_1100_0000_0000, 0b0000_1000_0000_0000, false, false, false, "nur Seite 2"))
     .build();
 
-  public static final Fahrzeug lok151_032_0 = Fahrzeug.builder()
+  public static final Fahrzeug lok151_032 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("151 032-0")
+    .betriebsnummer("151 032")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
     .adresse(20)
     .build();
 
-  public static final Fahrzeug lok194_183_0 = Fahrzeug.builder()
+  public static final Fahrzeug lok194_183 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("194 183-0")
+    .betriebsnummer("194 183")
     .decoderName("Zimo")
     .systemTyp(SystemTyp.DCC)
     .adresse(1194)
@@ -140,9 +140,9 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(BG, 15, true, false, false, "Sanden"))
     .build();
 
-  public static final Fahrzeug lok217_001_7 = Fahrzeug.builder()
+  public static final Fahrzeug lok217_001 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("217 001-7")
+    .betriebsnummer("217 001")
     .systemTyp(SystemTyp.SX2)
     .adresse(1217)
     .funktion(new FahrzeugFunktion(AF, 1, false, false, false, "Führerstandsbeleuchtung"))
@@ -164,9 +164,9 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(FL, 0b0000_0000_1010_0000, 0b0000_0000_1010_0000, false, false, false, "Doppel-A"))
     .build();
 
-  public static final Fahrzeug lok217_014_0 = Fahrzeug.builder()
+  public static final Fahrzeug lok217_014 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("217 014-0")
+    .betriebsnummer("217 014")
     .decoderName("DH14B+Sound")
     .systemTyp(SystemTyp.SX2)
     .adresse(2217)
@@ -185,9 +185,9 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(FL, 0b0000_0000_1010_0000, 0b0000_0000_1010_0000, false, false, false, "Doppel-A"))
     .build();
 
-  public static final Fahrzeug lok230_001_0 = Fahrzeug.builder()
+  public static final Fahrzeug lok230_001 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("230 001-0")
+    .betriebsnummer("230 001")
     .systemTyp(SystemTyp.DCC)
     .adresse(1230)
     .funktion(new FahrzeugFunktion(BG, 1, true, true, false, "Horn kurz"))
@@ -206,17 +206,17 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(FL, 0b0000_0000_1010_0000, 0b0000_0000_1010_0000, false, false, false, "Doppel-A"))
     .build();
 
-  public static final Fahrzeug lok332_262_5 = Fahrzeug.builder()
+  public static final Fahrzeug lok332_262 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("332 262-5")
+    .betriebsnummer("332 262")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
     .adresse(14)
     .build();
 
-  public static final Fahrzeug lok430_119_8 = Fahrzeug.builder()
+  public static final Fahrzeug lok430_119 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("430 119-8")
+    .betriebsnummer("430 119")
     .decoderName("DHL100")
     .systemTyp(SystemTyp.SX1)
     .adresse(16)
@@ -320,9 +320,9 @@ public class TestBase {
     .funktion(new FahrzeugFunktion(FL, 0b0000_0000_0001_1000, 0b0000_0000_0001_0000, false, false, false, "nur rot"))
     .build();
 
-  public static final Fahrzeug lok612_509_0 = Fahrzeug.builder()
+  public static final Fahrzeug lok612_509 = Fahrzeug.builder()
     .fahrzeugTyp(FahrzeugTyp.LOK)
-    .betriebsnummer("612 509-0")
+    .betriebsnummer("612 509")
     .systemTyp(SystemTyp.DCC)
     .adresse(1612)
     .funktion(new FahrzeugFunktion(FG, 1, false, false, false, "Motor"))
@@ -359,17 +359,17 @@ public class TestBase {
     .build();
 
   public static final Fahrzeug[] fahrzeuge = {
-    lok103_003_0,
-    lok110_389_4,
-    lok112_491_6,
-    lok151_032_0,
-    lok194_183_0,
-    lok217_001_7,
-    lok217_014_0,
-    lok230_001_0,
-    lok332_262_5,
-    lok430_119_8,
-    lok612_509_0,
+    lok103_003,
+    lok110_389,
+    lok112_491,
+    lok151_032,
+    lok194_183,
+    lok217_001,
+    lok217_014,
+    lok230_001,
+    lok332_262,
+    lok430_119,
+    lok612_509,
     lokE10_472,
     lokE50_047,
     lokE9103,

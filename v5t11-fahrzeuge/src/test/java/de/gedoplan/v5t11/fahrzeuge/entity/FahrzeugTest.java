@@ -34,8 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @TestProfile(V5T11Test.class)
 public class FahrzeugTest {
 
-  private static final Fahrzeug lok112_491_6 = Fahrzeug.builder()
-    .betriebsnummer("112 491-6")
+  private static final Fahrzeug lok112_491 = Fahrzeug.builder()
+    .betriebsnummer("112 491")
     .fahrzeugTyp(FahrzeugTyp.LOK)
     .beschreibung("Schnellzuglok")
     .systemTyp(SystemTyp.DCC)
@@ -48,10 +48,10 @@ public class FahrzeugTest {
     .build();
 
   // XML passend zum o.a. Fahrzeug
-  private static final String lok112_491_6XmlString = """
+  private static final String lok112_491XmlString = """
     <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <fahrzeug>
-        <betriebsnummer>112 491-6</betriebsnummer>
+        <betriebsnummer>112 491</betriebsnummer>
         <fahrzeugTyp>LOK</fahrzeugTyp>
         <beschreibung>Schnellzuglok</beschreibung>
         <laenge>0</laenge>
@@ -89,10 +89,10 @@ public class FahrzeugTest {
     """;
 
   // XML in vorletzter Form (kein Element für Fahrzeugdecoder)
-  private static final String lok112_491_6XmlString_2 = """
+  private static final String lok112_491XmlString_2 = """
     <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <fahrzeug>
-        <betriebsnummer>112 491-6</betriebsnummer>
+        <betriebsnummer>112 491</betriebsnummer>
         <fahrzeugTyp>LOK</fahrzeugTyp>
         <beschreibung>Schnellzuglok</beschreibung>
         <decoderName>Zimo MX648</decoderName>
@@ -121,10 +121,10 @@ public class FahrzeugTest {
     """;
 
   // XML in vorvorletzter Form (kein Element für Fahrzeugdecoder, id statt decoderAdr, decoder statt decoderName)
-  private static final String lok112_491_6XmlString_3 = """
+  private static final String lok112_491XmlString_3 = """
     <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
     <fahrzeug>
-        <betriebsnummer>112 491-6</betriebsnummer>
+        <betriebsnummer>112 491</betriebsnummer>
         <fahrzeugTyp>LOK</fahrzeugTyp>
         <beschreibung>Schnellzuglok</beschreibung>
         <decoder>Zimo MX648</decoder>
@@ -163,16 +163,16 @@ public class FahrzeugTest {
   @Test
   public void testToXml() throws Exception {
 
-    String xmlString = XmlConverter.toXml(lok112_491_6);
+    String xmlString = XmlConverter.toXml(lok112_491);
     this.logger.debugf("XML string:\n%s", xmlString);
 
-    assertEquals(lok112_491_6XmlString, xmlString);
+    assertEquals(lok112_491XmlString, xmlString);
   }
 
   @Test
   public void testGeschwindigkeitsprofilXml() throws Exception {
     Fahrzeug fahrzeug = Fahrzeug.builder()
-      .betriebsnummer("112 491-6")
+      .betriebsnummer("112 491")
       .fahrzeugTyp(FahrzeugTyp.LOK)
       .systemTyp(SystemTyp.DCC)
       .adresse(1112)
@@ -214,7 +214,7 @@ public class FahrzeugTest {
   })
   public void testGetGeschwindigkeit(int fahrstufe, boolean rueckwaerts, long erwartet) {
     Fahrzeug fahrzeug = Fahrzeug.builder()
-      .betriebsnummer("112 491-6")
+      .betriebsnummer("112 491")
       .fahrzeugTyp(FahrzeugTyp.LOK)
       .systemTyp(SystemTyp.DCC)
       .adresse(1112)
@@ -231,7 +231,7 @@ public class FahrzeugTest {
   @Test
   public void testGetGeschwindigkeitOhneProfil() {
     Fahrzeug fahrzeug = Fahrzeug.builder()
-      .betriebsnummer("112 491-6")
+      .betriebsnummer("112 491")
       .fahrzeugTyp(FahrzeugTyp.LOK)
       .systemTyp(SystemTyp.DCC)
       .adresse(1112)
@@ -247,16 +247,16 @@ public class FahrzeugTest {
     Fahrzeug fahrzeug = XmlConverter.fromXml(Fahrzeug.class, new StringReader(xmlString));
     this.logger.debugf("fahrzeug: %s", fahrzeug);
 
-    assertEquals(lok112_491_6, fahrzeug);
-    assertEquals(lok112_491_6.getBetriebsnummer(), fahrzeug.getBetriebsnummer());
-    assertEquals(lok112_491_6.getFahrzeugdecoder().getDecoderAdr(), fahrzeug.getFahrzeugdecoder().getDecoderAdr());
+    assertEquals(lok112_491, fahrzeug);
+    assertEquals(lok112_491.getBetriebsnummer(), fahrzeug.getBetriebsnummer());
+    assertEquals(lok112_491.getFahrzeugdecoder().getDecoderAdr(), fahrzeug.getFahrzeugdecoder().getDecoderAdr());
   }
 
   private static Stream<Arguments> supplyXmlStrings() {
     return Stream.of(
-      Arguments.of("aktuell", lok112_491_6XmlString),
-      Arguments.of("alt (Decoder* auf Top-Level)", lok112_491_6XmlString_2),
-      Arguments.of("alt (id/decoder auf Top-Level)", lok112_491_6XmlString_3)
+      Arguments.of("aktuell", lok112_491XmlString),
+      Arguments.of("alt (Decoder* auf Top-Level)", lok112_491XmlString_2),
+      Arguments.of("alt (id/decoder auf Top-Level)", lok112_491XmlString_3)
     );
   }
 

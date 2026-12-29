@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>103 003-0</betriebsnummer>
+    <betriebsnummer>103 003</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Schnellzuglok, Fernverkehr (IC/TEE), 200 km/h</beschreibung>
     <laenge>126</laenge>

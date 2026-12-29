@@ -25,11 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @TestMethodOrder(MethodOrderer.MethodName.class)
 public class FahrzeugdecoderTest {
 
-  public static final Fahrzeugdecoder lok103_003_0 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.DCC, 1103));
-  public static final Fahrzeugdecoder lok210_004_8 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX1, 2));
-  public static final Fahrzeugdecoder lok217_001_7 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX2, 1217));
+  public static final Fahrzeugdecoder lok103_003 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.DCC, 1103));
+  public static final Fahrzeugdecoder lok210_004 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX1, 2));
+  public static final Fahrzeugdecoder lok217_001 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX2, 1217));
 
-  public static final Fahrzeugdecoder[] loks = { lok103_003_0, lok210_004_8, lok217_001_7 };
+  public static final Fahrzeugdecoder[] loks = { lok103_003, lok210_004, lok217_001 };
 
   @Inject
   Steuerung steuerung;
@@ -53,7 +53,7 @@ public class FahrzeugdecoderTest {
 
     this.steuerung.getZentrale().setGleisspannung(true);
 
-    Fahrzeugdecoder lok = lok210_004_8;
+    Fahrzeugdecoder lok = lok210_004;
     assertEquals(lok.getId().getSystemTyp(), SystemTyp.SX1, "Lok-Typ von " + lok.getId());
 
     lok.reset();
@@ -86,7 +86,7 @@ public class FahrzeugdecoderTest {
 
     this.steuerung.getZentrale().setGleisspannung(true);
 
-    Fahrzeugdecoder lok = lok217_001_7;
+    Fahrzeugdecoder lok = lok217_001;
     assertEquals(SystemTyp.SX2, lok.getId().getSystemTyp(), "Lok-Typ von " + lok.getId());
 
     lok.reset();
@@ -119,7 +119,7 @@ public class FahrzeugdecoderTest {
 
     this.steuerung.getZentrale().setGleisspannung(true);
 
-    Fahrzeugdecoder lok = lok103_003_0;
+    Fahrzeugdecoder lok = lok103_003;
     assertEquals(SystemTyp.DCC, lok.getId().getSystemTyp(), "Lok-Typ von " + lok.getId());
 
     lok.reset();

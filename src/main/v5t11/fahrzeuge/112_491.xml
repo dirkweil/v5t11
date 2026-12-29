@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>112 491-6</betriebsnummer>
+    <betriebsnummer>112 491</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Schnellzuglok, Regionalverkehr, 160 km/h</beschreibung>
     <laenge>104</laenge>

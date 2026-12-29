@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>612 509-0</betriebsnummer>
+    <betriebsnummer>612 509</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>Diesel-Triebzug, 3-teilig, 140 km/h</beschreibung>
     <laenge>504</laenge>

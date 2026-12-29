@@ -27,11 +27,11 @@ import org.skyscreamer.jsonassert.JSONAssert;
 @TestProfile(V5T11Test.class)
 public class OutgoingMessagingTest {
 
-  public static final Fahrzeugdecoder lok103_003_0 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.DCC, 1103));
-  public static final Fahrzeugdecoder lok210_004_8 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX1, 2));
-  public static final Fahrzeugdecoder lok217_001_7 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX2, 1217));
+  public static final Fahrzeugdecoder lok103_003 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.DCC, 1103));
+  public static final Fahrzeugdecoder lok210_004 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX1, 2));
+  public static final Fahrzeugdecoder lok217_001 = new Fahrzeugdecoder(new DecoderAdr(SystemTyp.SX2, 1217));
 
-  public static final Fahrzeugdecoder[] loks = { lok103_003_0, lok210_004_8, lok217_001_7 };
+  public static final Fahrzeugdecoder[] loks = { lok103_003, lok210_004, lok217_001 };
 
   @Inject
   Steuerung steuerung;
@@ -50,7 +50,7 @@ public class OutgoingMessagingTest {
   @Test
   public void testDecoderJson() throws Exception {
 
-    Fahrzeugdecoder fahrzeugdecoder = lok103_003_0;
+    Fahrzeugdecoder fahrzeugdecoder = lok103_003;
 
     this.outgoingHandler.publish(fahrzeugdecoder);
     String json = this.outgoingHandler.getJson();

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>151 032-0</betriebsnummer>
+    <betriebsnummer>151 032</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <beschreibung>E-Lok, Schwerer Güterverkehr, 120 km/h</beschreibung>
     <laenge>122</laenge>

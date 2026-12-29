@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
-    <betriebsnummer>217 001-7</betriebsnummer>
+    <betriebsnummer>217 001</betriebsnummer>
     <fahrzeugTyp>LOK</fahrzeugTyp>
     <laenge>102</laenge>
     <motorStartVerzoegerung>4000</motorStartVerzoegerung>

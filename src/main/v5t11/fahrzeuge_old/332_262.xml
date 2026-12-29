@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fahrzeug>
   <id>14@SX1</id>
-  <betriebsnummer>332 262-5</betriebsnummer>
+  <betriebsnummer>332 262</betriebsnummer>
   <decoder>DHL100</decoder>
   <konfiguration nr="1" soll="18702">
     <beschreibung>Standard-Parameter
