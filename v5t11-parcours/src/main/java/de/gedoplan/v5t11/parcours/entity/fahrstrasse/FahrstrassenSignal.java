@@ -35,13 +35,6 @@ public class FahrstrassenSignal extends FahrstrassenGeraet implements Cloneable 
       .orElseThrow(() -> new IllegalStateException("Signal nicht vorhanden: " + getId()));
   }
 
-  @Override
-  public void createFahrwegelement() {
-    if (this.signalRepository.findById(getId()).isEmpty()) {
-      this.signalRepository.persist(new Signal(getBereich(), getName()));
-    }
-  }
-
   public Fahrstrassenelement createCopy(SignalStellung stellung) {
     try {
       FahrstrassenSignal copy = (FahrstrassenSignal) clone();

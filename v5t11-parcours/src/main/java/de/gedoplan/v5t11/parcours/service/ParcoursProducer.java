@@ -33,17 +33,37 @@ public class ParcoursProducer {
 
     this.logger.debugf("Parcours aus XML lesen");
 
-    // Parcours aus XML lesen
-    Parcours parcours = configService.readXmlConfig("_parcours.xml", Parcours.class);
-    parcours.injectFields();
-    parcours.addPersistentEntries();
+    long start = System.nanoTime();
 
-    parcours.completeFahrstrassen();
-    parcours.adjustLangsamfahrt();
-    parcours.injectFields();
-    parcours.addPersistentEntries();
+    // Parcours aus XML lesen
+    Parcours parcours = timed("XML lesen", () -> configService.readXmlConfig("_parcours.xml", Parcours.class));
+    timed("injectFields (1)", parcours::injectFields);
+    // Schon hier nötig, da completeFahrstrassen auf die persistenten Gleise zugreift
+    timed("addPersistentEntries (1)", parcours::addPersistentEntries);
+
+    timed("completeFahrstrassen", parcours::completeFahrstrassen);
+    this.logger.infof("Parcours-Laden: %d Fahrstrassen nach completeFahrstrassen", parcours.getFahrstrassen().size());
+    timed("adjustLangsamfahrt", parcours::adjustLangsamfahrt);
+    timed("injectFields (2)", parcours::injectFields);
+    timed("addPersistentEntries (2)", parcours::addPersistentEntries);
+
+    this.logger.infof("Parcours-Laden: Gesamt %d ms", (System.nanoTime() - start) / 1_000_000);
 
     return parcours;
+  }
+
+  private <T> T timed(String phase, java.util.function.Supplier<T> action) {
+    long start = System.nanoTime();
+    T result = action.get();
+    this.logger.infof("Parcours-Laden: %s %d ms", phase, (System.nanoTime() - start) / 1_000_000);
+    return result;
+  }
+
+  private void timed(String phase, Runnable action) {
+    timed(phase, () -> {
+      action.run();
+      return null;
+    });
   }
 
 }

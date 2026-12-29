@@ -39,13 +39,6 @@ public class FahrstrassenWeiche extends FahrstrassenGeraet {
   }
 
   @Override
-  public void createFahrwegelement() {
-    if (this.weicheRepository.findById(getId()).isEmpty()) {
-      this.weicheRepository.persist(new Weiche(getBereich(), getName()));
-    }
-  }
-
-  @Override
   @JsonbTransient
   public int getRank() {
     return this.stellung == WeichenStellung.ABZWEIGEND ? 1 : 0;

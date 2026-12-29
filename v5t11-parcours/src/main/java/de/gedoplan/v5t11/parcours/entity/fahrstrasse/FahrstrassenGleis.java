@@ -37,13 +37,6 @@ public class FahrstrassenGleis extends Fahrstrassenelement {
   }
 
   @Override
-  public void createFahrwegelement() {
-    if (this.gleisRepository.findById(getId()).isEmpty()) {
-      this.gleisRepository.persist(new Gleis(getBereich(), getName()));
-    }
-  }
-
-  @Override
   @JsonbTransient
   public int getRank() {
     return 1;

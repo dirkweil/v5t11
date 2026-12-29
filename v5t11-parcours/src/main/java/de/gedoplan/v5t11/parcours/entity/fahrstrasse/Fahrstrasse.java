@@ -4,9 +4,7 @@ import de.gedoplan.baselibs.utils.inject.InjectionUtil;
 import de.gedoplan.v5t11.parcours.entity.Parcours;
 import de.gedoplan.v5t11.parcours.entity.fahrweg.Gleis;
 import de.gedoplan.v5t11.parcours.entity.fahrweg.ReservierbaresFahrwegelement;
-import de.gedoplan.v5t11.parcours.entity.fahrweg.Signal;
 import de.gedoplan.v5t11.parcours.persistence.FahrstrassenStatusRepository;
-import de.gedoplan.v5t11.parcours.persistence.SignalRepository;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.domain.attribute.FahrstrassenReservierungsTyp;
 import de.gedoplan.v5t11.util.domain.attribute.SignalStellung;
@@ -57,9 +55,6 @@ public class Fahrstrasse extends Bereichselement {
 
   @Inject
   FahrstrassenStatusRepository fahrstrassenStatusRepository;
-
-  @Inject
-  SignalRepository signalRepository;
 
   @Inject
   TransactionChecker transactionChecker;
@@ -454,28 +449,6 @@ public class Fahrstrasse extends Bereichselement {
     return fahrstrasse;
   }
 
-  public void addPersistentEntries() {
-    if (this.fahrstrassenStatusRepository.findById(getId()).isEmpty()) {
-      this.fahrstrassenStatusRepository.persist(new FahrstrassenStatus(getBereich(), getName()));
-    }
-
-    this.elemente.forEach(Fahrstrassenelement::createFahrwegelement);
-
-    if (this.startVorsignalName != null) {
-      Signal signal = new Signal(this.startVorsignalBereich, this.startVorsignalName);
-      if (this.signalRepository.findById(signal.getId()).isEmpty()) {
-        this.signalRepository.persist(signal);
-      }
-    }
-
-    if (this.zielHauptsignalName != null) {
-      Signal signal = new Signal(this.zielHauptsignalBereich, this.zielHauptsignalName);
-      if (this.signalRepository.findById(signal.getId()).isEmpty()) {
-        this.signalRepository.persist(signal);
-      }
-    }
-  }
-
   /*
    * ************************************************************************************************
    * Ab hier folgt die normale Geschäftslogik.
@@ -813,10 +786,12 @@ public class Fahrstrasse extends Bereichselement {
 
     return false;
   }
-  
+
   public void injectFields() {
-    InjectionUtil.injectFields(this);
-    this.elemente.forEach(Fahrstrassenelement::injectFields);
+    if (this.logger == null) {
+      InjectionUtil.injectFields(this);
+      this.elemente.forEach(Fahrstrassenelement::injectFields);
+    }
   }
 
 }

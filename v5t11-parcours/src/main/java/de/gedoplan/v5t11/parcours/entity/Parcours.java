@@ -1,8 +1,20 @@
 package de.gedoplan.v5t11.parcours.entity;
 
+import de.gedoplan.baselibs.persistence.repository.SingleIdEntityRepository;
 import de.gedoplan.baselibs.utils.inject.InjectionUtil;
 import de.gedoplan.v5t11.parcours.entity.fahrstrasse.Fahrstrasse;
+import de.gedoplan.v5t11.parcours.entity.fahrstrasse.FahrstrassenGleis;
+import de.gedoplan.v5t11.parcours.entity.fahrstrasse.FahrstrassenSignal;
+import de.gedoplan.v5t11.parcours.entity.fahrstrasse.FahrstrassenStatus;
+import de.gedoplan.v5t11.parcours.entity.fahrstrasse.FahrstrassenWeiche;
+import de.gedoplan.v5t11.parcours.entity.fahrstrasse.Fahrstrassenelement;
 import de.gedoplan.v5t11.parcours.entity.fahrweg.Gleis;
+import de.gedoplan.v5t11.parcours.entity.fahrweg.Signal;
+import de.gedoplan.v5t11.parcours.entity.fahrweg.Weiche;
+import de.gedoplan.v5t11.parcours.persistence.FahrstrassenStatusRepository;
+import de.gedoplan.v5t11.parcours.persistence.GleisRepository;
+import de.gedoplan.v5t11.parcours.persistence.SignalRepository;
+import de.gedoplan.v5t11.parcours.persistence.WeicheRepository;
 import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 import de.gedoplan.v5t11.util.domain.attribute.FahrstrassenFilter;
 import de.gedoplan.v5t11.util.domain.attribute.FahrstrassenReservierungsTyp;
@@ -12,9 +24,11 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import jakarta.inject.Inject;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -38,6 +52,18 @@ import lombok.Getter;
 public class Parcours {
 
   Logger logger = Logger.getLogger(Parcours.class);
+
+  @Inject
+  FahrstrassenStatusRepository fahrstrassenStatusRepository;
+
+  @Inject
+  GleisRepository gleisRepository;
+
+  @Inject
+  WeicheRepository weicheRepository;
+
+  @Inject
+  SignalRepository signalRepository;
 
   @XmlElement(name = "Fahrstrasse", type = Fahrstrasse.class)
   @Getter
@@ -175,7 +201,47 @@ public class Parcours {
    * Noch nicht erzeugte persistente Elemente erzeugen.
    */
   public void addPersistentEntries() {
-    this.fahrstrassen.forEach(Fahrstrasse::addPersistentEntries);
+    // Eindeutige Ids sammeln; es gibt nur wenige verschiedene Fahrwegelemente, aber sehr viele (Combi-)Fahrstrassen
+    Set<BereichselementId> statusIds = new HashSet<>();
+    Set<BereichselementId> gleisIds = new HashSet<>();
+    Set<BereichselementId> weicheIds = new HashSet<>();
+    Set<BereichselementId> signalIds = new HashSet<>();
+
+    for (Fahrstrasse fahrstrasse : this.fahrstrassen) {
+      statusIds.add(fahrstrasse.getId());
+
+      for (Fahrstrassenelement element : fahrstrasse.getElemente()) {
+        if (element instanceof FahrstrassenGleis) {
+          gleisIds.add(element.getId());
+        } else if (element instanceof FahrstrassenWeiche) {
+          weicheIds.add(element.getId());
+        } else if (element instanceof FahrstrassenSignal) {
+          signalIds.add(element.getId());
+        }
+      }
+
+      if (fahrstrasse.getStartVorsignalName() != null) {
+        signalIds.add(new BereichselementId(fahrstrasse.getStartVorsignalBereich(), fahrstrasse.getStartVorsignalName()));
+      }
+      if (fahrstrasse.getZielHauptsignalName() != null) {
+        signalIds.add(new BereichselementId(fahrstrasse.getZielHauptsignalBereich(), fahrstrasse.getZielHauptsignalName()));
+      }
+    }
+
+    // Je Typ einmal die vorhandenen Ids lesen und nur fehlende anlegen
+    persistMissing(this.fahrstrassenStatusRepository, statusIds, id -> new FahrstrassenStatus(id.getBereich(), id.getName()));
+    persistMissing(this.gleisRepository, gleisIds, id -> new Gleis(id.getBereich(), id.getName()));
+    persistMissing(this.weicheRepository, weicheIds, id -> new Weiche(id.getBereich(), id.getName()));
+    persistMissing(this.signalRepository, signalIds, id -> new Signal(id.getBereich(), id.getName()));
+  }
+
+  private static <E extends Bereichselement> void persistMissing(
+      SingleIdEntityRepository<BereichselementId, E> repository,
+      Set<BereichselementId> ids,
+      Function<BereichselementId, E> factory) {
+    Set<BereichselementId> missing = new HashSet<>(ids);
+    repository.findAll().forEach(e -> missing.remove(e.getId()));
+    missing.forEach(id -> repository.persist(factory.apply(id)));
   }
 
   /**

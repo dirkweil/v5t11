@@ -90,11 +90,6 @@ public abstract class Fahrstrassenelement extends Bereichselement implements Clo
   public abstract ReservierbaresFahrwegelement getFahrwegelement();
 
   /**
-   * Fahrwegelement anlegen.
-   */
-  public abstract void createFahrwegelement();
-
-  /**
    * Rang für Anordnung von Fahrstrassenvorschlägen liefern.
    *
    * @return Rang der Fahrstrasse (kleiner = besser passend)
