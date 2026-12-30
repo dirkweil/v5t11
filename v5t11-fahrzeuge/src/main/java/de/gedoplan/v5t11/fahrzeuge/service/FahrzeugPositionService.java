@@ -287,7 +287,7 @@ public class FahrzeugPositionService {
    * @param streckeMm zurückgelegte Strecke in mm (positiv: vorwärts, negativ: rückwärts)
    * @param istFahrstufe tatsächliche Fahrstufe am Ende des Intervalls (vorzeichenbehaftet)
    */
-  record Bewegung(long streckeMm, double istFahrstufe) {
+  public record Bewegung(long streckeMm, double istFahrstufe) {
   }
 
   /**
@@ -299,7 +299,7 @@ public class FahrzeugPositionService {
    * @param rateBrems Bremsrate in Stufen/s
    * @return Dauer in ms
    */
-  static long rampenDauerMillis(double ist, int soll, double rateBeschl, double rateBrems) {
+  public static long rampenDauerMillis(double ist, int soll, double rateBeschl, double rateBrems) {
     double sekunden = 0;
     double aktuell = ist;
     if (aktuell != 0 && (aktuell < 0) != (soll < 0)) {
@@ -326,7 +326,7 @@ public class FahrzeugPositionService {
    * @param geschwindigkeit Geschwindigkeit in µm/s für eine vorzeichenbehaftete ganzzahlige Fahrstufe (Betrag)
    * @return Strecke und tatsächliche Fahrstufe am Intervallende
    */
-  static Bewegung rampe(long dtMillis, double ist, int soll, double rateBeschl, double rateBrems,
+  public static Bewegung rampe(long dtMillis, double ist, int soll, double rateBeschl, double rateBrems,
       IntToLongFunction geschwindigkeit) {
     double rest = dtMillis / 1000.0;
     double aktuell = ist;
@@ -416,7 +416,7 @@ public class FahrzeugPositionService {
   /**
    * Muss ein Zug geschoben werden, d. h. liegt die Kette gezogener Fahrzeuge in Fahrtrichtung vorn?
    */
-  static boolean zugWirdGeschoben(Fahrzeug fahrzeug) {
+  public static boolean zugWirdGeschoben(Fahrzeug fahrzeug) {
     List<Fahrzeug> gezogene = fahrzeug.getGezogeneFahrzeuge();
     return gezogene != null && !gezogene.isEmpty()
         && fahrzeug.isZugGegenlaeufig() != fahrzeug.getPosition().isRueckwaerts();
@@ -427,7 +427,7 @@ public class FahrzeugPositionService {
    * Beim Ziehen bzw. Einzelfahrzeug ist das die halbe Länge des Zugfahrzeugs, beim Schieben reicht die Kette gezogener
    * Fahrzeuge bis zur Front.
    */
-  static long frontOffset(Fahrzeug fahrzeug) {
+  public static long frontOffset(Fahrzeug fahrzeug) {
     long offset = Math.max(fahrzeug.getLaenge(), 0) / 2L;
     if (zugWirdGeschoben(fahrzeug)) {
       for (Fahrzeug gezogen : fahrzeug.getGezogeneFahrzeuge()) {
