@@ -47,9 +47,6 @@ public abstract class ConfigBase {
   public static final String PROPERTY_KAFKA_HOST = "v5t11.kafka.host";
   public static final String PROPERTY_KAFKA_PORT = "v5t11.kafka.port";
 
-  public static final String PROPERTY_MQTT_HOST = "v5t11.mqtt.host";
-  public static final String PROPERTY_MQTT_PORT = "v5t11.mqtt.port";
-
   public static final String PROPERTY_STATUS_REST_URL = "v5t11.status/mp-rest/url";
 
   public static final String PROPERTY_PARCOURS_REST_URL = "v5t11.parcours/mp-rest/url";
@@ -93,16 +90,6 @@ public abstract class ConfigBase {
   @ConfigProperty(name = PROPERTY_KAFKA_PORT)
   @Getter
   int kafkaPort;
-
-  @Inject
-  @ConfigProperty(name = PROPERTY_MQTT_HOST)
-  @Getter
-  String mqttHost;
-
-  @Inject
-  @ConfigProperty(name = PROPERTY_MQTT_PORT)
-  @Getter
-  int mqttPort;
 
   @Inject
   @ConfigProperty(name = PROPERTY_STATUS_REST_URL)
