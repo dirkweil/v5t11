@@ -61,15 +61,15 @@ public class FahrzeugPositionService {
   double abvSekundenProEinheit;
 
   // Positionskorrektur bei Besetztmeldungen: Schalter und Grenzwerte (mm)
-  @ConfigProperty(name = "v5t11.fahrzeuge.korrektur.aktiv", defaultValue = "false")
+  @ConfigProperty(name = "v5t11.fahrzeuge.positionskorrektur.aktiv", defaultValue = "false")
   boolean korrekturAktiv;
 
   // Kandidaten mit größerer Korrekturdifferenz (Absolutwert) werden nicht berücksichtigt
-  @ConfigProperty(name = "v5t11.fahrzeuge.korrektur.max-abstand", defaultValue = "500")
+  @ConfigProperty(name = "v5t11.fahrzeuge.positionskorrektur.max-abstand", defaultValue = "500")
   long korrekturMaxAbstand;
 
   // Mindestabstand der Absolutwerte der beiden besten Kandidaten, damit der beste eindeutig ist
-  @ConfigProperty(name = "v5t11.fahrzeuge.korrektur.min-differenz", defaultValue = "50")
+  @ConfigProperty(name = "v5t11.fahrzeuge.positionskorrektur.min-differenz", defaultValue = "50")
   long korrekturMinDifferenz;
 
   // Thread-Sicherheit: Die Einstiegsmethoden aktualisiereAlle(), aktualisiere(Fahrzeug) und aktualisiereGezogene(String)
