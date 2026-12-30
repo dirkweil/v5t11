@@ -24,8 +24,7 @@ public class BootStrap {
     Leitstand leitstand,
     NavigationPresenter navigationPresenter,
     DataSource dataSource,
-    @ConfigProperty(name = "kafka.bootstrap.servers", defaultValue = "(dev service; see url above)") String kafkaUrl,
-    @ConfigProperty(name = "stellwerk-ui.enabled", defaultValue = "true") boolean stellwerkUIEnabled) {
+    @ConfigProperty(name = "kafka.bootstrap.servers", defaultValue = "(dev service; see url above)") String kafkaUrl) {
 
     log.infof("app: %s:%s", configService.getArtifactId(), configService.getVersion());
 
