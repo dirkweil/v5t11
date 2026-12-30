@@ -49,6 +49,24 @@ public interface StatusGateway extends Serializable {
   @Consumes(MediaType.MEDIA_TYPE_WILDCARD)
   public void setLokcontrollerAssignment(@PathParam("id") String id, @QueryParam("lokId") DecoderAdr lokId, @QueryParam("hornBits") int hornBits);
 
+  // Gleise
+  /**
+   * Besetztzustand aller Gleise abgleichen (nur für die Simulation).
+   * <p>
+   * Die genannten Gleise werden auf besetzt, alle anderen auf frei gesetzt.
+   * <p>
+   * Fehler: {@link jakarta.ws.rs.WebApplicationException} mit Status 409, wenn status im Echtbetrieb läuft (dauerhaft),
+   * mit Status 400 bei unbekannten Ids; {@link jakarta.ws.rs.ProcessingException} bei Verbindungsproblemen (vorübergehend).
+   *
+   * @param besetzteGleise Ids der besetzten Gleise (Format <code>name@bereich</code>)
+   * @return Anzahl der geänderten Gleise
+   */
+  @PUT
+  @Consumes(MediaType.APPLICATION_JSON)
+  @Produces(MediaType.TEXT_PLAIN)
+  @Path("gleis/besetzt-abgleich")
+  public int abgleichenGleisBesetzt(List<String> besetzteGleise);
+
   // Zentrale
   @GET
   @Produces(MediaType.APPLICATION_JSON)
