@@ -43,6 +43,13 @@ public class FahrzeugSimulation {
   }
 
   /**
+   * Fahrzeug anhalten (z. B. bei ausgeschalteter Gleisspannung). Es steht danach ohne Ausrollen.
+   */
+  public void halte() {
+    this.istFahrstufe = 0;
+  }
+
+  /**
    * Fahrzeug um ein Zeitintervall fortschreiben.
    * <p>
    * Die tatsächliche Fahrstufe läuft der Soll-Fahrstufe mit Anfahr-/Bremsverzögerung hinterher. Erreicht die Front des
