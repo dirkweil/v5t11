@@ -1,0 +1,99 @@
+= Simulation ohne Modellbahn
+
+. Zweck
++
+Mit der Simulation lässt sich _v5t11_ ohne echte Modellbahn betreiben, z. B. um die Fahrzeugverfolgung, Fahrstrassen oder die Gleisbild-Anzeige zu entwickeln und auszuprobieren.
++
+Die Simulation ersetzt die Fahrzeuge: Sie fahren entlang des Parcours und lösen dabei Besetztmeldungen aus, so wie es auf der echten Anlage die Besetztmelder tun.
+
+. Aufbau
++
+Die Simulation besteht aus zwei Teilen:
++
+* `v5t11-status` läuft mit der simulierten Zentrale (`v5t11.portName=none`).
+Diese bestätigt gesetzte Weichen, Signale und Fahrzeugdecoder, meldet aber von sich aus keine Besetztmelder.
+Dazu bietet `v5t11-status` den Endpunkt `PUT /rs/gleis/besetzt-abgleich`, der den Besetztzustand aller Gleise abgleicht (siehe unten).
+* `v5t11-fahrzeuge` enthält die eigentliche Fahrzeugsimulation (Paket `simulation`).
+Sie kennt Geschwindigkeitsprofil, Anfahr- und Bremsverzögerung (ABV) und Motorstartverzögerung der Fahrzeuge und führt für jedes Zugfahrzeug bzw. Einzelfahrzeug dessen "wahre" Position.
+In einem festen Takt schreibt sie diese Positionen fort, bestimmt die dabei belegten Gleise und meldet sie an `v5t11-status`.
++
+Die "wahre" Position ist unabhängig von der geschätzten Position der Fahrzeugverfolgung (`FahrzeugPositionService`).
+Dadurch entstehen realistische Abweichungen, die die Positionskorrektur bei Besetztmeldungen ausgleichen muss.
+
+. Einschalten
++
+. In `v5t11-status` die simulierte Zentrale wählen: `v5t11.portName=none`.
+. In `v5t11-fahrzeuge` die Simulation einschalten: `v5t11.fahrzeuge.simulation.aktiv=true`.
+. Gleisspannung einschalten, z. B. in der Systemsteuerung von `v5t11-status` oder per `PUT /rs/zentrale` mit dem Body `true`.
+Ohne Gleisspannung stehen alle Fahrzeuge, und es wird nichts belegt.
+. Fahrzeuge auf die Gleise setzen (siehe unten). Fahrzeuge ohne bekannte Position werden nicht simuliert.
++
+Die Properties stehen als Vorlage in `src/main/v5t11/v5t11.properties`.
++
+[cols="2,1,3"]
+|===
+|Property|Default|Bedeutung
+
+|`v5t11.portName` (`v5t11-status`)
+|`auto`
+|`none` schaltet auf die simulierte Zentrale um. Voraussetzung für die Simulation.
+
+|`v5t11.fahrzeuge.simulation.aktiv`
+|`false`
+|Schaltet die Fahrzeugsimulation ein.
+
+|`v5t11.fahrzeuge.simulation.intervall`
+|`100ms`
+|Takt, in dem die Positionen fortgeschrieben und gemeldet werden.
+
+|`v5t11.fahrzeuge.abv.sekunden-pro-einheit`
+|`1.0`
+|Gilt auch für die Fahrzeugverfolgung, damit beide mit denselben Parametern rechnen.
+|===
+
+. Fahrzeuge aufs Gleis setzen
++
+Die Simulation startet mit den Positionen, die in der Datenbank stehen (`FahrzeugPosition`), und führt danach ihren eigenen Zustand.
+Ein Fahrzeug ohne Position oder an einem anderen Ort lässt sich so setzen:
++
+* In der Fahrzeugsteuerung über das Menü _bearbeiten_ → _Auf Gleis setzen (Simulation)_. Der Eintrag erscheint nur bei eingeschalteter Simulation.
+* Per REST: `PUT /rs/simulation/fahrzeug/{betriebsnummer}/position?gleis=<name>@<bereich>&abstand=<mm>&zaehlrichtung=<true|false>`
++
+Das Fahrzeug steht danach dort, sowohl in der Simulation als auch in der Fahrzeugverfolgung.
+Gezogene Fahrzeuge lassen sich nicht einzeln setzen; ihre Position ergibt sich aus dem Zugfahrzeug.
+
+. Den simulierten Zustand ansehen
++
+`GET /rs/simulation/fahrzeug` liefert für jedes simulierte Fahrzeug die "wahre" Position (Gleis, Abstand, Richtung), die Fahrstufe und die Geschwindigkeit in mm/s.
+Damit lässt sich die Abweichung der Fahrzeugverfolgung (Topic `fahrzeug-position`) prüfen.
++
+Beide Endpunkte antworten mit `404`, solange die Simulation nicht eingeschaltet ist oder sich abgeschaltet hat.
+
+. Verhalten der simulierten Fahrzeuge
++
+* Fahrstufe und Richtung kommen vom Fahrzeugdecoder. Die tatsächliche Fahrstufe folgt der eingestellten mit Anfahr- und Bremsverzögerung und der Motorstartverzögerung.
+* Die Geschwindigkeit ergibt sich aus dem Geschwindigkeitsprofil des Fahrzeugs.
+* Das Fahrzeug folgt dem Parcours entlang der Gleise. An Weichen gilt die aktuelle Weichenstellung (Nachbarsuche des Parcours wie in der Fahrzeugverfolgung).
+* Signale haben keine Wirkung. Ein Signal auf "Halt" hält die Lok nicht an, wie auf der echten Anlage ohne Zugbeeinflussung.
+* Am Ende des Fahrwegs (Gleis ohne Nachbar) fährt das Fahrzeug bis zum Gleisende vor und bleibt dort stehen. Es bleibt dort besetzt, auch wenn die Fahrstufe weiter > 0 ist.
+* Ein Fahrzeug belegt seine gesamte Länge, ein Zugverbund die Gesamtlänge von Zugfahrzeug und gezogenen Fahrzeugen. Ein Gleis wird frei, sobald das Zugende es verlassen hat. Alle Fahrzeuge eines Zuges gelten als stromverbrauchend.
+* Ohne Gleisspannung oder bei Kurzschluss stehen alle Fahrzeuge, und es werden keine Gleise belegt.
+* Die Simulation läuft in Echtzeit. Es gibt keinen Zeitfaktor.
+
+. Besetztabgleich in `v5t11-status`
++
+`PUT /rs/gleis/besetzt-abgleich` erwartet ein JSON-Array mit den Ids (`name@bereich`) der besetzten Gleise.
+Alle genannten Gleise werden auf besetzt gesetzt, alle anderen auf frei. Geändert und publiziert (Kafka `status`) werden nur tatsächliche Änderungen.
++
+* Der Endpunkt arbeitet nur mit der simulierten Zentrale. Im Echtbetrieb antwortet er mit `409`.
+* Bei einer ungültigen oder unbekannten Gleis-Id antwortet er mit `400`, ohne etwas zu ändern.
+* Die Besetztmelder-Bausteine (Verdrahtung, Entprellung) werden dabei nicht durchlaufen. Der Abgleich setzt direkt das Gleis.
+
+. Grenzen und Fallstricke
++
+* Im Simulationsmodus bestimmt die Simulation den Besetztzustand *aller* Gleise. Ein per UI von `v5t11-status` manuell gesetzter Zustand wird im nächsten Takt überschrieben.
+* Die Simulation sendet den Zustand in jedem Takt erneut, weil `v5t11-status` den Gleisstatus bei einer Neuauswertung der Besetztmelder auf "frei" zurücksetzen kann (z. B. beim Einschalten der Gleisspannung). Kurzzeitig kann ein Gleis daher bis zum nächsten Takt frei erscheinen.
+* Meldet `v5t11-status` `409` (Echtbetrieb), schaltet sich die Simulation dauerhaft bis zum Neustart ab und schreibt einen Fehler ins Log.
+Ist `v5t11-status` nicht erreichbar, versucht sie es im nächsten Takt erneut und warnt höchstens einmal pro Minute.
+* Die "wahre" Fahrzeugbewegung rechnet mit denselben Parametern wie die Fahrzeugverfolgung (keine absichtliche Streuung). Abweichungen entstehen nur durch die unterschiedliche Zustandsführung und den Takt.
+* Der Zustand der Simulation liegt nur im Speicher. Nach einem Neustart von `v5t11-fahrzeuge` startet sie wieder mit den Positionen aus der Datenbank, also der zuletzt geschätzten Position der Verfolgung.

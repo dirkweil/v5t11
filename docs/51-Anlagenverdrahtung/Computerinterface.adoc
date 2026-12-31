@@ -12,7 +12,7 @@ Der USB-Port wird als serielle Schnittstelle verwendet. Dazu kommt die Open-Sour
 Der zu nutzende Port wird mit der Property `v5t11.portName` konfiguriert:
 +
 * Interface-Name (z. B. `ttyACM0`): spezifisches Interface,
-* `none`: simulierte Zentrale,
+* `none`: simulierte Zentrale (zusammen mit der Fahrzeugsimulation siehe `docs/10-Implementierung/simulation.adoc`),
 * `auto` oder undefiniert: erster Serienport.
 
 WSL-Betrieb::
