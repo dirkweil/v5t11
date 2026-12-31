@@ -34,6 +34,12 @@ public class JoinService {
    * Kompletten Status (Zentrale, Gleise, Signale, Weichen, Fahrzeugdecoder) erneut senden.
    */
   public void resync() {
+    /* Q&D-Hack: Alle LastChangeMillis auf aktuelle Zeit setzen */
+    long now = System.currentTimeMillis();
+    this.steuerung.getGleise().forEach(x -> x.setLastChangeMillis(now));
+    this.steuerung.getSignale().forEach(x -> x.setLastChangeMillis(now));
+    this.steuerung.getWeichen().forEach(x -> x.setLastChangeMillis(now));
+    this.steuerung.getFahrzeugdecoder().forEach(x -> x.setLastChangeMillis(now));
     join(0);
   }
 
