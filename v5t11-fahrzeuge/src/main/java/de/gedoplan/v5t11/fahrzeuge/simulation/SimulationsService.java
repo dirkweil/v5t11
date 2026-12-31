@@ -1,11 +1,21 @@
 package de.gedoplan.v5t11.fahrzeuge.simulation;
 
+import de.gedoplan.v5t11.fahrzeuge.entity.fahrweg.Gleis;
+import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeug;
+import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.FahrzeugPosition;
 import de.gedoplan.v5t11.fahrzeuge.gateway.StatusGateway;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
+import de.gedoplan.v5t11.fahrzeuge.service.FahrzeugPositionService;
 import de.gedoplan.v5t11.fahrzeuge.service.ParcoursService;
 import de.gedoplan.v5t11.fahrzeuge.service.StatusService;
+import de.gedoplan.v5t11.fahrzeuge.simulation.Gleisweg.Ort;
+import de.gedoplan.v5t11.util.cdi.Changed;
+import de.gedoplan.v5t11.util.cdi.EventFirer;
+import de.gedoplan.v5t11.util.domain.attribute.BereichselementId;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -53,6 +63,12 @@ public class SimulationsService {
   StatusService statusService;
 
   @Inject
+  FahrzeugPositionService fahrzeugPositionService;
+
+  @Inject
+  EventFirer eventFirer;
+
+  @Inject
   @RestClient
   StatusGateway statusGateway;
 
@@ -90,6 +106,74 @@ public class SimulationsService {
     }
 
     abgleichen(belegt);
+  }
+
+  /**
+   * Fahrzeug auf ein Gleis setzen.
+   * <p>
+   * Das Fahrzeug steht danach dort, sowohl in der Simulation ("wahre" Position) als auch in der Positionsverfolgung
+   * (geschätzte Position). So sind beide anfangs konsistent, wie wenn man eine Lok auf die echte Anlage stellt und
+   * dem System sagt, wo sie steht.
+   *
+   * @param betriebsnummer Betriebsnummer des Einzel- bzw. Zugfahrzeugs
+   * @param gleisId Gleis
+   * @param abstand Abstand der Fahrzeugmitte vom Gleisanfang in mm
+   * @param zaehlrichtung Fährt das Fahrzeug vorwärts in Zählrichtung?
+   * @throws NoSuchElementException wenn das Fahrzeug unbekannt ist
+   * @throws IllegalArgumentException wenn Gleis oder Abstand ungültig sind oder das Fahrzeug ein gezogenes Fahrzeug ist
+   */
+  public synchronized void setzePosition(String betriebsnummer, BereichselementId gleisId, int abstand, boolean zaehlrichtung) {
+    Gleis gleis = this.parcoursService.findGleisById(gleisId)
+        .orElseThrow(() -> new IllegalArgumentException("Unbekanntes Gleis: " + gleisId));
+    if (abstand < 0 || (gleis.getLaenge() != null && abstand > gleis.getLaenge())) {
+      throw new IllegalArgumentException(
+          String.format("Abstand %d mm liegt außerhalb von Gleis %s (Länge %s mm)", abstand, gleisId, gleis.getLaenge()));
+    }
+
+    aktualisierePosition(betriebsnummer, gleis, abstand, zaehlrichtung);
+    this.engine.setzePosition(betriebsnummer, new Ort(gleis, abstand, zaehlrichtung));
+  }
+
+  @Transactional
+  void aktualisierePosition(String betriebsnummer, Gleis gleis, int abstand, boolean zaehlrichtung) {
+    Fahrzeug fahrzeug = this.fahrzeugRepository.findById(betriebsnummer)
+        .orElseThrow(() -> new NoSuchElementException("Unbekanntes Fahrzeug: " + betriebsnummer));
+    if (fahrzeug.getZugFahrzeug() != null) {
+      throw new IllegalArgumentException(
+          betriebsnummer + " ist ein gezogenes Fahrzeug; die Position ergibt sich aus dem Zugfahrzeug "
+              + fahrzeug.getZugFahrzeug().getBetriebsnummer());
+    }
+
+    FahrzeugPosition position = fahrzeug.getPosition();
+    position.setGleisId(gleis.getId());
+    position.setAbstand(abstand);
+    position.setZaehlrichtung(zaehlrichtung);
+    position.setIstFahrstufe(0);
+    position.setLastChangeMillis(System.currentTimeMillis());
+    this.eventFirer.fire(position, Changed.Literal.INSTANCE);
+    this.fahrzeugPositionService.aktualisiereGezogene(betriebsnummer);
+  }
+
+  /**
+   * "Wahre" Zustände der simulierten Fahrzeuge.
+   */
+  public synchronized List<FahrzeugSimulationInfo> getInfos() {
+    return infos();
+  }
+
+  @Transactional
+  List<FahrzeugSimulationInfo> infos() {
+    List<FahrzeugSimulationInfo> ergebnis = new ArrayList<>();
+    for (FahrzeugSimulation simulation : this.engine.getSimulationen().values()) {
+      Ort mitte = simulation.getMitte();
+      double ist = simulation.getIstFahrstufe();
+      long geschwindigkeit = this.fahrzeugRepository.findById(simulation.getBetriebsnummer())
+          .map(f -> f.getGeschwindigkeit((int) Math.abs(Math.round(ist)), ist < 0) / 1000L)
+          .orElse(0L);
+      ergebnis.add(new FahrzeugSimulationInfo(simulation.getBetriebsnummer(), mitte.gleis().getId().toString(),
+          mitte.abstand(), mitte.zaehlrichtung(), ist, ist < 0 ? -geschwindigkeit : geschwindigkeit));
+    }
+    return ergebnis;
   }
 
   @Transactional

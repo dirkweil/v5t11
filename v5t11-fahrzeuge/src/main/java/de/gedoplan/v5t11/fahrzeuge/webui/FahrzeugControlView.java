@@ -11,6 +11,7 @@ import de.gedoplan.v5t11.fahrzeuge.entity.fahrzeug.Fahrzeugdecoder;
 import de.gedoplan.v5t11.fahrzeuge.gateway.StatusGateway;
 import de.gedoplan.v5t11.fahrzeuge.persistence.FahrzeugRepository;
 import de.gedoplan.v5t11.fahrzeuge.service.FahrzeugPositionService;
+import de.gedoplan.v5t11.fahrzeuge.simulation.SimulationsService;
 import de.gedoplan.v5t11.fahrzeuge.service.ParcoursService;
 import de.gedoplan.v5t11.util.cdi.Changed;
 import de.gedoplan.v5t11.util.cdi.EventFirer;
@@ -63,6 +64,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -114,6 +116,9 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
 
   @Inject
   FahrzeugPositionService fahrzeugPositionService;
+
+  @Inject
+  SimulationsService simulationsService;
 
   @Inject
   EventFirer eventFirer;
@@ -239,7 +244,10 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     MenuItem bearbeiten = menuBar.addItem("bearbeiten");
     SubMenu subMenu = bearbeiten.getSubMenu();
     subMenu.addItem("Basisdaten", event -> openBasicsDialog());
-    subMenu.addItem("Position", event -> openPositionDialog());
+    subMenu.addItem("Position", event -> openPositionDialog(false));
+    if (this.simulationsService.isAktiv()) {
+      subMenu.addItem("Auf Gleis setzen (Simulation)", event -> openPositionDialog(true));
+    }
     subMenu.addItem("Zugbildung", event -> navigateToTraktion());
     boolean mitDecoder = this.fahrzeug.hatDecoder();
     subMenu.addItem("Funktionen", event -> navigateToFunction()).setEnabled(mitDecoder);
@@ -341,9 +349,15 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
 
   // ---------- Position-Dialog ----------
 
-  private void openPositionDialog() {
+  /**
+   * Dialog zum Bearbeiten der Position.
+   *
+   * @param simulation {@code true}: Fahrzeug in der Simulation auf das Gleis setzen. Es steht danach dort, in der
+   *        Simulation und in der Positionsverfolgung.
+   */
+  private void openPositionDialog(boolean simulation) {
     Dialog dialog = new Dialog();
-    dialog.setHeaderTitle("Position bearbeiten");
+    dialog.setHeaderTitle(simulation ? "Auf Gleis setzen (Simulation)" : "Position bearbeiten");
 
     ComboBox<Gleis> gleisField = new ComboBox<>("Gleis");
     gleisField.setItems(this.parcoursService.getGleise());
@@ -369,6 +383,12 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
 
     Button saveButton = new Button("speichern", event -> {
       Gleis gleis = gleisField.getValue();
+      if (simulation) {
+        if (setzeInSimulation(gleis, abstandField.getValue(), richtungField.getValue())) {
+          dialog.close();
+        }
+        return;
+      }
       this.fahrzeug.getPosition().setGleisId(gleis == null ? null : gleis.getId());
       this.fahrzeug.getPosition().setAbstand(abstandField.getValue() == null ? 0 : abstandField.getValue());
       this.fahrzeug.getPosition().setZaehlrichtung(richtungField.getValue());
@@ -384,6 +404,29 @@ public class FahrzeugControlView extends VerticalLayout implements HasDynamicTit
     dialog.getFooter().add(cancelButton, saveButton);
 
     dialog.open();
+  }
+
+  private boolean setzeInSimulation(Gleis gleis, Integer abstand, boolean zaehlrichtung) {
+    if (gleis == null) {
+      Notification.show("Bitte ein Gleis wählen").addThemeVariants(NotificationVariant.LUMO_ERROR);
+      return false;
+    }
+
+    try {
+      this.simulationsService.setzePosition(this.fahrzeug.getBetriebsnummer(), gleis.getId(),
+        abstand == null ? 0 : abstand, zaehlrichtung);
+    } catch (IllegalArgumentException | NoSuchElementException e) {
+      Notification.show(e.getMessage()).addThemeVariants(NotificationVariant.LUMO_ERROR);
+      return false;
+    }
+
+    // Die Position wurde in der Simulation in einer eigenen Transaktion geändert; Fahrzeug neu lesen
+    this.fahrzeugRepository.findById(this.fahrzeug.getBetriebsnummer()).ifPresent(neu -> {
+      this.fahrzeug = neu;
+      this.currentFahrzeugHolder.setCurrentFahrzeug(neu);
+    });
+    refreshAll();
+    return true;
   }
 
   private boolean saveFahrzeug() {

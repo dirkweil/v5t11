@@ -41,6 +41,11 @@ public class StatusGatewayMock implements StatusGateway {
   }
 
   @Override
+  public int abgleichenGleisBesetzt(List<String> besetzteGleise) {
+    throw new UnsupportedOperationException();
+  }
+
+  @Override
   public Zentrale getZentrale() {
     return new Zentrale();
   }
